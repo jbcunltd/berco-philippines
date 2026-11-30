@@ -59,10 +59,29 @@
 <div class="wrap">
 
 <header>
-  <p class="kicker">JBC UNLTD CORP &middot; 27 November 2026</p>
-  <h1>Send this to Bluehost</h1>
-  <p class="sub">The bank says Bluehost took USD 1,942.56. Bluehost's own order list says nothing arrived. That gap is the case.</p>
+  <p class="kicker">JBC UNLTD CORP &middot; updated 30 November 2026</p>
+  <h1>Bluehost has switched us off</h1>
+  <p class="sub">skybassinc.com went dark this morning. It is not a crash. Bluehost suspended the account, and the bank still says they took USD 1,942.56.</p>
 </header>
+
+<div class="card alarm">
+  <h2>What is actually down</h2>
+  <p><strong>www.skybassinc.com is suspended, not broken.</strong> Bluehost is serving their
+  &ldquo;Account Suspended&rdquo; page from 162.241.230.57. Checked 30 November, 11:26am.</p>
+  <table>
+    <tr><td>skybassinc.com</td><td class="r" style="color:var(--red);font-weight:600">SUSPENDED</td></tr>
+    <tr><td>Skybass webmail and cPanel</td><td class="r" style="color:var(--red);font-weight:600">SUSPENDED</td></tr>
+    <tr><td>bercohome.com</td><td class="r ok">live</td></tr>
+    <tr><td>jbcunltdcorp.com</td><td class="r ok">live</td></tr>
+  </table>
+  <p class="note" style="margin-top:12px"><strong>Correction to what this page said on the 27th.</strong>
+  It told you the websites were all on Vercel and unaffected. That was wrong about Skybass.
+  Berco and the corporate site are on Vercel and are fine. Skybass is the one brand site still
+  served from Bluehost, so the suspension took it off the internet.</p>
+  <p class="note">The mail server still answers on port 25, so the mailboxes may still be taking
+  delivery. I could not prove it either way without sending from a real address, so treat Skybass
+  email as unreliable until Bluehost confirms.</p>
+</div>
 
 <div class="card step">
   <h3>Open the chat</h3>
@@ -76,10 +95,9 @@
 
 <div class="card step">
   <h3>Paste this</h3>
-  <blockquote id="s1">My card ending 2038 was charged USD 647.52 three times, on 22, 24 and 26 November 2026. My bank has confirmed the merchant descriptor is WEB*BLUEHOST. My account 53722115 shows no order for any of those dates, the most recent order in my history is 4 November for 2.16 dollars. Please search by card and find which account those three charges were applied to. If they were not applied to anything, refund all three. Separately, the WordPress Choice Plus Hosting and cPanel Email Plus on account 53722115 both expired on 27 November and have not renewed, and I need that resolved today.</blockquote>
+  <blockquote id="s1">Account 53722115. My website skybassinc.com is showing your Account Suspended page this morning and my business email is on the same account. I need it unsuspended today. You already hold my money: my card ending 2038 was charged USD 647.52 three times, on 22, 24 and 26 November 2026, and my bank has confirmed the descriptor is WEB*BLUEHOST. My order history shows nothing for any of those dates, the most recent order is 4 November for 2.16 dollars. So please do two things. First, apply that money to the renewal and lift the suspension now. Second, search by card and tell me which account those three charges landed on, because they did not land on mine.</blockquote>
   <button class="copy" data-t="s1">Copy this message</button>
-  <p class="note">Two things to get out of them before you close the chat: a <strong>ticket number</strong>, and a
-  straight answer on whether the hosting and the email are still live.</p>
+  <p class="note">Three things before you close the chat: a <strong>ticket number</strong>, the <strong>reason given for the suspension</strong>, and <strong>when the site will be back</strong>. If they say the suspension is for non-payment, that is them admitting the three charges never reached the account.</p>
 </div>
 
 <div class="card alarm">
@@ -129,7 +147,22 @@
     <li><strong>jbc@jbcunltdcorp.com</strong></li>
   </ul>
   <p class="note" style="margin-top:14px">All four resolve to the same Bluehost mail server, box5152 at 162.241.230.57.
-  The websites themselves are on Vercel and are not affected, so this is about the email and the DNS zones only.</p>
+  Berco and the corporate site are on Vercel and are unaffected. <strong>Skybass is not</strong>, and that is the part that is down.</p>
+</div>
+
+<div class="card">
+  <h2>The permanent fix, and it is small</h2>
+  <p>The whole Skybass site already exists on Vercel and is running right now at
+  <strong>skybass-philippines.vercel.app</strong>. Both skybassinc.com and www.skybassinc.com are
+  already added and verified in that Vercel project. The only thing still pointing at Bluehost is
+  the DNS.</p>
+  <p>So Skybass does not need Bluehost for the website at all. It needs one change at
+  <strong>GoDaddy</strong>, where the domain is registered, to stop using Bluehost&rsquo;s
+  nameservers. I can prepare every record first, including keeping the email pointed exactly where
+  it is now, so nothing else moves. <strong>It needs your GoDaddy login, so tell me when you want
+  to do it and I will walk you through it one step at a time.</strong></p>
+  <p class="note">Domain itself is safe either way. It is registered to April 2027 and the
+  suspension does not touch it.</p>
 </div>
 
 <div class="card step">
