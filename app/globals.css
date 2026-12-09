@@ -1209,3 +1209,19 @@ footer{ content-visibility:auto; contain-intrinsic-size: auto 600px }
     display: inline-flex; align-items: center; justify-content: center; gap: 8px }
   .mobilebar .mb-chat svg { width: 18px; height: 18px; flex: none }
 }
+
+  /* ── One-question-at-a-time inquiry (2026-12-09, ledger §137) ── */
+  .qs-head{ display:flex; flex-direction:column; gap:8px }
+  .qs-count{ font-size:11px; letter-spacing:.16em; text-transform:uppercase; font-weight:600; color:var(--ink-soft) }
+  .qs-bar{ display:block; height:3px; background:var(--hair); border-radius:2px; overflow:hidden }
+  .qs-bar span{ display:block; height:100%; background:var(--champ-ink); transition:width .35s ease }
+  .qs-step{ border:0; padding:0; margin:0; min-width:0 }
+  .qs-step legend,.qs-q{ font-family:var(--serif); font-size:clamp(24px,3.4vw,32px); line-height:1.15; color:var(--ink); padding:0; margin:0 0 16px; outline:none }
+  .qs-opts{ display:flex; flex-wrap:wrap; gap:10px }
+  .qs-opt{ min-height:48px; padding:12px 18px; font:inherit; font-size:15px; color:var(--ink); background:var(--ground);
+    border:1px solid rgba(43,38,32,.22); border-radius:999px; cursor:pointer; transition:border-color .2s, background .2s }
+  .qs-opt:hover{ border-color:var(--ink) }
+  .qs-opt.on{ background:var(--ink); color:var(--ground); border-color:var(--ink) }
+  .qs-opt:focus-visible,.qs-back:focus-visible{ outline:2px solid var(--champ-ink); outline-offset:2px }
+  .qs-back{ align-self:flex-start; min-height:44px; padding:10px 0; font:inherit; font-size:14px; color:var(--ink-soft);
+    background:none; border:0; cursor:pointer; text-decoration:underline; text-underline-offset:3px }

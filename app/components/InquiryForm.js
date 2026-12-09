@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const PLANS = ['Kitchen', 'Wardrobe', 'Bathroom vanity', 'Living / TV wall', 'Dining',
   'Whole home', 'Interior systems', 'Not sure yet']
@@ -28,6 +28,21 @@ export default function InquiryForm() {
   const [failMsg, setFailMsg] = useState('')
   const doneRef = useRef(null)
   const alertRef = useRef(null)
+  // One question per screen (test started 2026-12-09, ledger §137): two taps, then
+  // name and mobile LAST, once the visitor has already invested in the answer.
+  const [step, setStep] = useState(0)
+  const stepRef = useRef(null)
+  const moved = useRef(false)
+  useEffect(() => {
+    if (!moved.current) { moved.current = true; return }
+    stepRef.current && stepRef.current.focus()
+  }, [step])
+
+  const pick = (k, val) => {
+    setV((p) => ({ ...p, [k]: val }))
+    if (errors[k]) setErrors((p) => ({ ...p, [k]: undefined }))
+    setStep((n) => n + 1)
+  }
 
   const set = (k) => (e) => {
     setV((p) => ({ ...p, [k]: e.target.value }))
@@ -72,8 +87,12 @@ export default function InquiryForm() {
     if (res.status === 422 && data.errors) {
       setErrors(data.errors)
       setState('idle')
-      const first = document.querySelector('.fld [aria-invalid="true"]')
-      if (first) first.focus()
+      if (data.errors.plan) { setStep(0); return }
+      if (data.errors.when) { setStep(1); return }
+      requestAnimationFrame(() => {
+        const first = document.querySelector('.fld [aria-invalid="true"]')
+        if (first) first.focus()
+      })
       return
     }
 
@@ -120,9 +139,39 @@ export default function InquiryForm() {
         </div>
       )}
 
-      {/* Four fields to send, two of them a single tap. This audience is ~90% mobile, so
-          anything that is not needed to call someone back sits behind the disclosure
-          below rather than in front of them. */}
+      <div className="qs-head">
+        <span className="qs-count">Step {step + 1} of 3</span>
+        <span className="qs-bar" aria-hidden="true"><span style={{ width: `${((step + 1) / 3) * 100}%` }} /></span>
+      </div>
+
+      {step === 0 && (
+        <fieldset className="qs-step">
+          <legend ref={stepRef} tabIndex={-1}>What are you planning?</legend>
+          <div className="qs-opts">
+            {PLANS.map((p) => (
+              <button type="button" key={p} className={`qs-opt${v.plan === p ? ' on' : ''}`}
+                aria-pressed={v.plan === p} onClick={() => pick('plan', p)}>{p}</button>
+            ))}
+          </div>
+          <Err k="plan" />
+        </fieldset>
+      )}
+
+      {step === 1 && (
+        <fieldset className="qs-step">
+          <legend ref={stepRef} tabIndex={-1}>When do you need it?</legend>
+          <div className="qs-opts">
+            {WHENS.map((w) => (
+              <button type="button" key={w} className={`qs-opt${v.when === w ? ' on' : ''}`}
+                aria-pressed={v.when === w} onClick={() => pick('when', w)}>{w}</button>
+            ))}
+          </div>
+          <Err k="when" />
+        </fieldset>
+      )}
+
+      {step === 2 && (<>
+      <p className="qs-q" ref={stepRef} tabIndex={-1}>Where can we reach you?</p>
       <div className="fldrow">
         <p className="fld">
           <label htmlFor="name">Your name <span aria-hidden="true">*</span></label>
@@ -133,25 +182,6 @@ export default function InquiryForm() {
           <label htmlFor="phone">Mobile <span aria-hidden="true">*</span></label>
           <input type="tel" inputMode="tel" autoComplete="tel" placeholder="0917 000 0000" required {...field('phone')} />
           <Err k="phone" />
-        </p>
-      </div>
-
-      <div className="fldrow">
-        <p className="fld">
-          <label htmlFor="plan">What are you planning? <span aria-hidden="true">*</span></label>
-          <select required {...field('plan')}>
-            <option value="">Choose one</option>
-            {PLANS.map((p) => <option key={p} value={p}>{p}</option>)}
-          </select>
-          <Err k="plan" />
-        </p>
-        <p className="fld">
-          <label htmlFor="when">When do you need it? <span aria-hidden="true">*</span></label>
-          <select required {...field('when')}>
-            <option value="">Choose one</option>
-            {WHENS.map((w) => <option key={w} value={w}>{w}</option>)}
-          </select>
-          <Err k="when" />
         </p>
       </div>
 
@@ -176,6 +206,8 @@ export default function InquiryForm() {
         </div>
       </details>
 
+      </>)}
+
       {/* Honeypot — hidden from people, irresistible to bots. */}
       <p className="hp" aria-hidden="true">
         <label htmlFor="company">Company</label>
@@ -183,13 +215,17 @@ export default function InquiryForm() {
           value={v.company} onChange={set('company')} />
       </p>
 
-      <div className="formacts">
+      {step > 0 && (
+        <button type="button" className="qs-back" onClick={() => setStep((n) => n - 1)}>← Back</button>
+      )}
+
+      {step === 2 && <div className="formacts">
         <button className="btn" type="submit" disabled={state === 'sending'}>
           {state === 'sending' ? 'Sending…' : 'Send inquiry →'}
         </button>
         <p className="formnote">We reply within one working day. Your details are used to answer
           this inquiry and nothing else. We do not sell or share them.</p>
-      </div>
+      </div>}
     </form>
   )
 }
