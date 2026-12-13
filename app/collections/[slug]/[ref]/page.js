@@ -153,7 +153,7 @@ export default function Reference({ params }) {
 
         <div className="refhead reveal">
           <div className="refmeta">
-            <span className="eyebrow">{c.name} · {im.proposal ? 'design proposal' : 'design reference'}</span>
+            <span className="eyebrow">{c.name} · {im.proposal ? '3D design' : 'design reference'}</span>
             <h1>{im.title}</h1>
           </div>
           <div className="refnav">
@@ -166,7 +166,7 @@ export default function Reference({ params }) {
           <p className="refblurb">{im.blurb}</p>
           <PriceGuide slug={params.slug} compact />
           <p className="refnote">{im.proposal
-            ? 'We drew this design for a client. It is a proposal, not a completed Berco project. Yours is drawn, measured and specified to your own room.'
+            ? 'This is a 3D design we made for a client, not a finished project. We will make a design based on your own space and measurements.'
             : 'This is a design reference, a starting point for your own space, not a completed Berco project. Every Berco kitchen or wardrobe is drawn, measured and specified to your room.'}</p>
           <div className="acts">
             <a className="btn" href="/contact">Book a design consultation →</a>

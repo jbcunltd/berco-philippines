@@ -4,15 +4,15 @@ import Pic from '../components/Pic'
 import SiteFooter from '../components/SiteFooter'
 
 const SITE = 'https://www.bercohome.com'
-const DESC = 'What custom kitchens, wardrobes, pantries and pull-out storage cost in the Philippines, with the materials behind each price. Installation included.'
+const DESC = 'See prices for custom kitchens, closets, pantry cabinets and kitchen organizers in the Philippines. Materials are listed and installation is included.'
 
 export const metadata = {
-  title: 'Custom Cabinetry Prices Philippines | Berco',
+  title: 'Kitchen and Closet Cabinet Prices Philippines | Berco',
   description: DESC,
   alternates: { canonical: '/prices' },
   openGraph: {
     type: 'website', url: `${SITE}/prices`, siteName: 'Berco',
-    title: 'Custom Cabinetry Prices Philippines | Berco', description: DESC,
+    title: 'Kitchen and Closet Cabinet Prices Philippines | Berco', description: DESC,
     images: [{ url: `${SITE}/img/collections/kitchens/charcoal-taupe-l-shaped-kitchen-v2-philippines.jpg`, alt: 'Berco kitchen design proposal' }],
   },
   robots: { index: true, follow: true },
@@ -27,8 +27,16 @@ const breadcrumb = {
   ],
 }
 
-// Rooms with no single piece on the list yet still get their range.
+// Cabinets with no sample on the list yet still get their range.
 const OTHERS = [...PRICES.living, ...PRICES.bathrooms, ...PRICES['whole-home']]
+
+const FAQ = [
+  ['Is this the final price?', 'These are sample prices. Your final price depends on the size, design and materials you choose. We will send you a quotation after we measure your space.'],
+  ['Is installation included?', 'Yes, installation is already in the price.'],
+  ['Are these photos of finished projects?', 'The kitchen, pantry and buffet photos are 3D designs we made for clients, not finished projects.'],
+  ['Are appliances included?', 'No. Please let us know which appliances you have so we can fit the cabinets around them.'],
+  ['Do you do demolition or renovation?', 'No. We design, supply and install cabinets only.'],
+]
 
 function Item({ it }) {
   return (
@@ -43,8 +51,8 @@ function Item({ it }) {
           {it.specs.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
         </dl>
         <div className="pitem-a">
-          <a href={`https://m.me/bercophilippines?ref=web_prices_${it.id}`} target="_blank" rel="noopener" aria-label={`Ask about: ${it.name}`}>Ask about this</a>
-          {it.href && <a href={it.href} aria-label={`See the drawings: ${it.name}`}>See the drawings</a>}
+          <a href={`https://m.me/bercophilippines?ref=web_prices_${it.id}`} target="_blank" rel="noopener" aria-label={`Get a quote: ${it.name}`}>Get a quote</a>
+          {it.href && <a href={it.href} aria-label={`View design: ${it.name}`}>View design</a>}
         </div>
       </div>
     </article>
@@ -76,24 +84,24 @@ export default function Prices() {
 
       <section className="band pgintro pricehead"><div className="shell">
         <div className="masthead"><span><a href="/" className="crumb">Berco</a> · Prices</span><span>{PRICED_ON}</span></div>
-        <h1>What it costs.</h1>
-        <p className="lead">Pieces we have priced for homes in the Philippines, and what went into each one. Installation is included. Use them to set a budget before you talk to us.</p>
+        <h1>Our Prices</h1>
+        <p className="lead">See how much our kitchens, closets and cabinets cost. All prices include installation.</p>
         <div className="pricejump">
           {SECTIONS.map((s) => <a href={`#${s.id}`} key={s.id}>{s.name}</a>)}
-          <a href="#other-rooms">Other rooms</a>
+          <a href="#other-rooms">More Cabinets</a>
         </div>
       </div></section>
 
       {SECTIONS.map((s) => (
         <section className="band" id={s.id} key={s.id}><div className="shell">
-          <div className="sh"><h2>{s.name}.</h2></div>
+          <div className="sh"><h2>{s.name}</h2></div>
           {s.note && <p className="lead-txt">{s.note}</p>}
           <div className="pitems">{s.items.map((it) => <Item it={it} key={it.id} />)}</div>
         </div></section>
       ))}
 
       <section className="band" id="other-rooms"><div className="shell">
-        <div className="sh"><h2>Other rooms.</h2></div>
+        <div className="sh"><h2>More Cabinets</h2></div>
         <div className="pricegrid">
           {OTHERS.map((r) => (
             <div className="pricecard" key={r.name}><h3>{r.name}</h3><p className="pricerange">{r.range}</p><p>{r.line}</p></div>
@@ -102,19 +110,16 @@ export default function Prices() {
       </div></section>
 
       <section className="band"><div className="shell">
-        <div className="sh"><h2>How to read these prices.</h2></div>
-        <ul className="pricehow">
-          <li>They are a guide, not a quotation. Your measurements, layout, finishes and hardware set the final figure.</li>
-          <li>Room pictures are design proposals we drew for clients. They are not photos of finished projects.</li>
-          <li>Where there is no picture, we have not published the drawing.</li>
-          <li>Demolition and renovation are not part of our work, and appliances are not included.</li>
-        </ul>
+        <div className="sh"><h2>Frequently Asked Questions</h2></div>
+        <div className="pricefaq">
+          {FAQ.map(([q, a]) => <div key={q}><h3>{q}</h3><p>{a}</p></div>)}
+        </div>
       </div></section>
 
       <section id="book" className="final band"><div className="shell">
-        <h2>Send us your measurements and we will tell you where your project lands.</h2>
-        <a className="btn" href="/contact">Book a design consultation →</a>
-        <p className="fee">The design consultation is free. The site measurement visit is paid, and credited to your project when you go ahead.</p>
+        <h2>Need a quote for your space?</h2>
+        <a className="btn" href="/contact">Book a free consultation →</a>
+        <p className="fee">Design consultation is free. Site visits have a fee, which we deduct from your total when you proceed with your project.</p>
       </div></section>
 
       </main>

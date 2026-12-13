@@ -1254,5 +1254,7 @@ footer{ content-visibility:auto; contain-intrinsic-size: auto 600px }
 .pitem dd{ margin:0 }
 .pitem-a{ display:flex; flex-wrap:wrap; gap:0 22px; border-top:1px solid var(--hair); padding-top:4px }
 .pitem-a a{ display:inline-flex; align-items:center; min-height:44px; font-size:14px; color:var(--champ-ink); text-underline-offset:3px }
-.pricehow{ margin:0; padding-left:20px; max-width:66ch; color:var(--ink-soft); font-size:15px; line-height:1.6 }
-.pricehow li{ margin:0 0 10px }
+.pricefaq{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:26px clamp(28px,4vw,56px) }
+.pricefaq h3{ font-family:var(--sans); font-size:16px; font-weight:500; margin:0 0 6px }
+.pricefaq p{ font-size:15px; line-height:1.6; color:var(--ink-soft); margin:0; max-width:56ch }
+.pricenote a{ color:var(--champ-ink); text-underline-offset:3px }

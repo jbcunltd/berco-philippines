@@ -17,15 +17,15 @@ export default function PriceGuide({ slug, compact }) {
         ))}
       </div>
       <p className="pricenote">
-        {compact ? 'What projects like this usually cost, not the price of this exact design. ' : ''}
-        Installation included. Priced {PRICED_ON}. This is a guide, not a quotation: your measurements, layout, finishes and hardware set the final figure. Renovation and demolition are not part of our work.
+        {compact ? 'Price range for similar projects. ' : ''}
+        Installation included. Final price depends on the size, design and materials. Demolition and renovation are not included. Prices as of {PRICED_ON}. <a href="/prices">See all prices</a>
       </p>
     </>
   )
   if (compact) return <div className="priceinline">{body}</div>
   return (
     <section className="band" id="prices"><div className="shell">
-      <div className="sh reveal"><h2>What it costs.</h2><span className="eyebrow">Price guide</span></div>
+      <div className="sh reveal"><h2>How much does it cost?</h2><span className="eyebrow">Price guide</span></div>
       <div className="reveal">{body}</div>
     </div></section>
   )
