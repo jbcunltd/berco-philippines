@@ -13,6 +13,8 @@
 // Rooms are rounded UP to the next 10,000 and pull-outs to the next 5,000, at
 // December 2026 prices. Recompute together with collections/prices.js.
 
+import { rangeText } from './range'
+
 const C = '/img/collections/'
 const K = `${C}kitchens/`
 const G = '/img/prices/'
@@ -541,4 +543,4 @@ export const SECTIONS = [
 ]
 
 // Flat list for the product grid and the product pages.
-export const PRODUCTS = SECTIONS.flatMap((s) => s.items.filter((it) => !it.waiting).map((it) => ({ ...it, cat: s.id, catName: s.name, note: s.note })))
+export const PRODUCTS = SECTIONS.flatMap((s) => s.items.filter((it) => !it.waiting).map((it) => ({ ...it, price: rangeText(it.price), specs: it.specs.map(([k, v]) => [k, rangeText(v)]), cat: s.id, catName: s.name, note: s.note })))

@@ -1302,6 +1302,7 @@ footer{ content-visibility:auto; contain-intrinsic-size: auto 600px }
 .plist li small{ display:block; font-size:13px; color:var(--ink-soft) }
 .plist li a{ display:inline-block; padding:8px 12px 4px 0; font-size:14px; color:var(--champ-ink); text-underline-offset:3px }
 .plist li strong{ font-weight:600; white-space:nowrap; font-variant-numeric:tabular-nums }
+@media (max-width:560px){ .plist li{ flex-direction:column; gap:2px } .plist li strong{ order:1 } .plist li > span{ display:contents } .plist li a{ order:2 } }
 .plist-cta{ display:inline-flex; align-items:center; min-height:44px; margin-bottom:16px }
 .prep{ margin:0 auto 26px; padding:0 0 0 1.2em; max-width:44ch; text-align:left; line-height:1.7 }
 .qs-help{ margin:0 0 16px; font-size:14px; color:var(--ink-soft) }

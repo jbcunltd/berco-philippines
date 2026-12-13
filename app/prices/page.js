@@ -30,7 +30,7 @@ const breadcrumb = {
 }
 
 const FAQ = [
-  ['Is this the final price?', 'These are sample prices. Your final price depends on the size, design and materials you choose. We will send you a quotation after we measure your space.'],
+  ['Is this the final price?', 'These are sample price ranges. Your final price depends on the size, design and materials you choose. We will send you a quotation after we measure your space.'],
   ['How long is a quotation valid?', 'Quotations are valid for 30 days. After 30 days, please ask us for a new quotation, because prices may change.'],
   ['Is installation included?', 'Yes, installation is already in the price.'],
   ['Is the countertop included?', 'It depends on the kitchen. Tap View design or open the product to see if the countertop and backsplash are included. For other kitchens, please message us.'],
