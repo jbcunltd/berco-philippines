@@ -102,7 +102,7 @@ export const POLICIES = {
     keywords: ['Berco privacy policy', 'data privacy Philippines', 'cookie policy Berco'],
     updated: '3 October 2026',
     sections: [
-      { h: 'When you send an inquiry', p: 'The contact form asks for your name and mobile number, what you are planning and roughly when. Email address, location and a message are optional. The form works without them. We ask for a mobile number because that is how we actually follow up.' },
+      { h: 'When you send an inquiry', p: 'The contact form asks for your name and mobile number, what you are planning, your budget and roughly when. Email address, location and a message are optional. The form works without them. We ask for a mobile number because that is how we actually follow up.' },
       { h: 'Where it goes', p: 'Submissions are delivered to our team as an email, through a sending service called Resend. There is no customer database behind this website and no account for you to create. Your details arrive in an inbox and stay there, the same as if you had emailed us directly.' },
       { h: 'Cookies and measurement', p: 'Three tools measure how the site is used. Each one works differently, so we list them separately.', list: [
         'Vercel Web Analytics counts page views. It sets no cookies and does not identify you, so it runs whether or not you accept.',

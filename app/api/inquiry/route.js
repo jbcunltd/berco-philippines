@@ -16,6 +16,8 @@ const FROM = process.env.INQUIRY_FROM || 'Berco Website <onboarding@resend.dev>'
 
 const PLANS = ['Kitchen', 'Wardrobe', 'Bathroom vanity', 'Living / TV wall', 'Dining',
   'Whole home', 'Interior systems', 'Not sure yet']
+const BUDGETS = ['Below ₱300,000', '₱300,000 to ₱600,000', '₱600,000 to ₱1 million',
+  '₱1 million to ₱3 million', 'Above ₱3 million']
 const WHENS = ['Within 3 months', '3–6 months', '6–12 months', 'Just exploring']
 
 const clean = (v, max) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max)
@@ -28,6 +30,7 @@ function validate(b) {
   const phone = clean(b.phone, 40)
   const location = clean(b.location, 120)
   const plan = clean(b.plan, 60)
+  const budget = clean(b.budget, 60)
   const when = clean(b.when, 60)
   const message = clean(b.message, 4000)
 
@@ -38,9 +41,10 @@ function validate(b) {
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) f.email = 'Please check your email address.'
   if (phone.replace(/\D/g, '').length < 7) f.phone = 'Please enter a number we can reach you on.'
   if (!PLANS.includes(plan)) f.plan = 'Please choose what you are planning.'
+  if (!BUDGETS.includes(budget)) f.budget = 'Please choose your budget.'
   if (!WHENS.includes(when)) f.when = 'Please choose a timeline.'
 
-  return { fields: { name, email, phone, location, plan, when, message }, errors: f }
+  return { fields: { name, email, phone, location, plan, budget, when, message }, errors: f }
 }
 
 export async function POST(req) {
@@ -74,7 +78,7 @@ export async function POST(req) {
     <p style="margin:0 0 14px"><strong>New inquiry from bercohome.com</strong></p>
     <table style="border-collapse:collapse;font-size:14px">
       ${row('Name', fields.name)}${row('Email', fields.email)}${row('Mobile', fields.phone)}
-      ${row('Location', fields.location)}${row('Planning', fields.plan)}${row('Timeline', fields.when)}
+      ${row('Location', fields.location)}${row('Planning', fields.plan)}${row('Budget', fields.budget)}${row('Timeline', fields.when)}
     </table>
     ${fields.message ? `<p style="margin:18px 0 6px;color:#6b6257;font-size:14px">Message</p>
       <p style="margin:0;white-space:pre-wrap;font-size:14px">${esc(fields.message)}</p>` : ''}
@@ -84,7 +88,7 @@ export async function POST(req) {
     `New inquiry from bercohome.com`, ``,
     `Name:     ${fields.name}`, `Email:    ${fields.email}`, `Mobile:   ${fields.phone}`,
     fields.location ? `Location: ${fields.location}` : '',
-    `Planning: ${fields.plan}`, `Timeline: ${fields.when}`, ``,
+    `Planning: ${fields.plan}`, `Budget:   ${fields.budget}`, `Timeline: ${fields.when}`, ``,
     fields.message ? `Message:\n${fields.message}` : '(no message)',
   ].filter(Boolean).join('\n')
 
@@ -96,7 +100,7 @@ export async function POST(req) {
         from: FROM,
         to: [TO],
         ...(fields.email ? { reply_to: fields.email } : {}),
-        subject: `Inquiry: ${fields.plan}, ${fields.when}, ${fields.name}`,
+        subject: `Inquiry: ${fields.plan}, ${fields.budget}, ${fields.when}, ${fields.name}`,
         html,
         text,
       }),

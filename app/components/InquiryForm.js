@@ -4,9 +4,11 @@ import { useEffect, useRef, useState } from 'react'
 
 const PLANS = ['Kitchen', 'Wardrobe', 'Bathroom vanity', 'Living / TV wall', 'Dining',
   'Whole home', 'Interior systems', 'Not sure yet']
+const BUDGETS = ['Below ₱300,000', '₱300,000 to ₱600,000', '₱600,000 to ₱1 million',
+  '₱1 million to ₱3 million', 'Above ₱3 million']
 const WHENS = ['Within 3 months', '3–6 months', '6–12 months', 'Just exploring']
 
-const EMPTY = { name: '', email: '', phone: '', location: '', plan: '', when: '', message: '', company: '' }
+const EMPTY = { name: '', email: '', phone: '', location: '', plan: '', budget: '', when: '', message: '', company: '' }
 
 // If the route cannot send, we hand the visitor a mail composer already filled in with
 // everything they typed. A lead that took two minutes to write should never be lost to
@@ -15,7 +17,7 @@ function composeFallback(v) {
   const body = [
     `Name: ${v.name}`, `Email: ${v.email}`, `Mobile: ${v.phone}`,
     v.location && `Location: ${v.location}`,
-    `Planning: ${v.plan}`, `Timeline: ${v.when}`,
+    `Planning: ${v.plan}`, `Budget: ${v.budget}`, `Timeline: ${v.when}`,
     '', v.message || '',
   ].filter((l) => l !== undefined && l !== false).join('\n')
   return `mailto:sales@bercohome.com?subject=${encodeURIComponent(`Inquiry: ${v.plan || 'Cabinetry'}, ${v.name}`)}&body=${encodeURIComponent(body)}`
@@ -28,7 +30,7 @@ export default function InquiryForm() {
   const [failMsg, setFailMsg] = useState('')
   const doneRef = useRef(null)
   const alertRef = useRef(null)
-  // One question per screen (test started 2026-12-09, ledger §137): two taps, then
+  // One question per screen (test started 2026-12-09, ledger §137): three taps, then
   // name and mobile LAST, once the visitor has already invested in the answer.
   const [step, setStep] = useState(0)
   const stepRef = useRef(null)
@@ -88,7 +90,8 @@ export default function InquiryForm() {
       setErrors(data.errors)
       setState('idle')
       if (data.errors.plan) { setStep(0); return }
-      if (data.errors.when) { setStep(1); return }
+      if (data.errors.budget) { setStep(1); return }
+      if (data.errors.when) { setStep(2); return }
       requestAnimationFrame(() => {
         const first = document.querySelector('.fld [aria-invalid="true"]')
         if (first) first.focus()
@@ -138,8 +141,8 @@ export default function InquiryForm() {
       )}
 
       <div className="qs-head">
-        <span className="qs-count">Step {step + 1} of 3</span>
-        <span className="qs-bar" aria-hidden="true"><span style={{ width: `${((step + 1) / 3) * 100}%` }} /></span>
+        <span className="qs-count">Step {step + 1} of 4</span>
+        <span className="qs-bar" aria-hidden="true"><span style={{ width: `${((step + 1) / 4) * 100}%` }} /></span>
       </div>
 
       {step === 0 && (
@@ -157,6 +160,20 @@ export default function InquiryForm() {
 
       {step === 1 && (
         <fieldset className="qs-step">
+          <legend ref={stepRef} tabIndex={-1}>What is your budget?</legend>
+          <p className="qs-help">Not sure yet? <a href="/prices#price-list" target="_blank" rel="noopener">See our price list</a> first. Prices include installation.</p>
+          <div className="qs-opts">
+            {BUDGETS.map((b) => (
+              <button type="button" key={b} className={`qs-opt${v.budget === b ? ' on' : ''}`}
+                aria-pressed={v.budget === b} onClick={() => pick('budget', b)}>{b}</button>
+            ))}
+          </div>
+          <Err k="budget" />
+        </fieldset>
+      )}
+
+      {step === 2 && (
+        <fieldset className="qs-step">
           <legend ref={stepRef} tabIndex={-1}>When do you need it?</legend>
           <div className="qs-opts">
             {WHENS.map((w) => (
@@ -168,7 +185,7 @@ export default function InquiryForm() {
         </fieldset>
       )}
 
-      {step === 2 && (<>
+      {step === 3 && (<>
       <p className="qs-q" ref={stepRef} tabIndex={-1}>Your contact details</p>
       <div className="fldrow">
         <p className="fld">
@@ -199,7 +216,7 @@ export default function InquiryForm() {
           </div>
           <p className="fld">
             <label htmlFor="message">Message</label>
-            <textarea rows={4} placeholder="Room size, design you like, budget, or any questions" {...field('message')} />
+            <textarea rows={4} placeholder="Room size, design you like, or any questions" {...field('message')} />
           </p>
         </div>
       </details>
@@ -217,7 +234,7 @@ export default function InquiryForm() {
         <button type="button" className="qs-back" onClick={() => setStep((n) => n - 1)}>← Back</button>
       )}
 
-      {step === 2 && <div className="formacts">
+      {step === 3 && <div className="formacts">
         <button className="btn" type="submit" disabled={state === 'sending'}>
           {state === 'sending' ? 'Sending…' : 'Send inquiry →'}
         </button>

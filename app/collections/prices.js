@@ -8,7 +8,7 @@
 export const PRICED_ON = 'December 2026'
 
 const KITCHEN = { name: 'Kitchen', range: '₱530,000 to ₱1,100,000', line: 'Larger kitchens with an island or more organizers may cost more.' }
-const PANTRY = { name: 'Pantry', range: '₱90,000 to ₱380,000', line: 'From one tall cabinet to a full wall of storage.' }
+const PANTRY = { name: 'Pantry', range: '₱80,000 to ₱580,000', line: 'From one tall cabinet to a full wall of storage.' }
 const FITTED = { name: 'Built-in closet', range: '₱110,000 to ₱290,000', line: 'For one bedroom. Price depends on the size and accessories.' }
 const WALKIN = { name: 'Walk-in closet', range: '₱200,000 to ₱560,000', line: 'From small to large walk-in closets.' }
 const TV = { name: 'TV console or media wall', range: '₱40,000 to ₱190,000', line: 'When ordered with other cabinets. Full media walls may cost more.' }
