@@ -15,6 +15,7 @@
 
 const C = '/img/collections/'
 const K = `${C}kitchens/`
+const G = '/img/prices/'
 
 export const SECTIONS = [
   {
@@ -37,6 +38,16 @@ export const SECTIONS = [
         alt: 'Second kitchen with cream base cabinets, white uppers and a steel sink under a corner window. Berco design proposal',
         href: '/collections/kitchens/cream-second-kitchen-corner-window',
         specs: [['Base cabinets', 'Stainless steel'], ['Wall cabinets', 'White, with open shelves'], ['Countertop', 'Please inquire']],
+      },
+      {
+        id: 'k7', slug: 'black-kitchen-with-island', desc: 'L-shaped kitchen in black and wood with an island that seats two, a built-in oven cabinet and lighting under the wall cabinets.', gallery: [`${G}black-wood-kitchen-island.jpg`, `${G}black-wood-kitchen-island-v2.jpg`, `${G}black-wood-kitchen-island-v3.jpg`], name: 'Kitchen with Island, Black & Wood', price: '₱1,020,000',
+        alt: 'Black kitchen with wood wall cabinets, an island and two bar stools. Berco design proposal',
+        specs: [['Color', 'Black, with wood wall cabinets'], ['Seats', '2 at the island'], ['Countertop', 'Please inquire'], ['Not included', 'Appliances']],
+      },
+      {
+        id: 'k8', slug: 'white-kitchen-glass-cabinets', desc: 'White kitchen with tall cabinets around the refrigerator and oven, ribbed glass wall cabinets with lights, and a counter with open shelves.', gallery: [`${G}white-kitchen-glass-cabinets.jpg`, `${G}white-kitchen-glass-cabinets-v2.jpg`, `${G}white-kitchen-glass-cabinets-v3.jpg`], name: 'Kitchen with Glass Cabinets, White', price: '₱740,000',
+        alt: 'White kitchen with tall cabinets, a built-in oven and ribbed glass wall cabinets. Berco design proposal',
+        specs: [['Color', 'White, with light wood shelves'], ['Wall cabinets', 'Ribbed glass doors with lights'], ['Countertop', 'Please inquire'], ['Not included', 'Appliances']],
       },
       {
         id: 'k4', slug: 'white-kitchen-with-sink-and-faucet', desc: 'White kitchen cabinets with a countertop, sink and faucet included.', gallery: [], waiting: true, name: 'Kitchen with Sink & Faucet, White', price: '₱600,000',
@@ -68,7 +79,7 @@ export const SECTIONS = [
     ],
   },
   {
-    id: 'pantry', name: 'Pantry & Buffet',
+    id: 'pantry', name: 'Pantry, Buffet & Wine',
     items: [
       {
         id: 'p1', slug: 'tall-pantry-cabinet-charcoal', desc: 'Tall pantry cabinet with space for your refrigerator and microwave.', gallery: [`${K}charcoal-taupe-l-shaped-kitchen-v4-philippines.jpg`], name: 'Tall Pantry Cabinet, Charcoal', price: '₱140,000',
@@ -81,6 +92,11 @@ export const SECTIONS = [
         alt: 'Wall-hung taupe buffet under a wide window beside charcoal tall cabinets. Berco design proposal',
         href: '/collections/kitchens/charcoal-taupe-l-shaped-kitchen',
         specs: [['Finish', 'Melamine'], ['Features', 'Wall-mounted']],
+      },
+      {
+        id: 'o1', slug: 'wine-cabinet-glass-doors', desc: 'Tall wine cabinet with glass doors, wood shelves and lights, beside the refrigerator.', gallery: [`${G}wine-cabinet-glass-doors.jpg`], name: 'Wine Cabinet with Glass Doors, Black', price: '₱110,000',
+        alt: 'Tall black wine cabinet with glass doors and lit wood shelves. Berco design proposal',
+        specs: [['Color', 'Black, with wood shelves'], ['Doors', 'Glass'], ['Features', 'Lighting'], ['Not included', 'Refrigerator and bottles']],
       },
     ],
   },

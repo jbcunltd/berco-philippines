@@ -1,7 +1,9 @@
 // Every piece Berco has quoted, at December 2026 prices (Jumbo, 2026-12-13:
-// "I want everything we quoted on that page"). Text only: photos stay on the
-// products that have the architect's actual render.
-// Each row: [price in pesos, name, what the quote included].
+// "I want everything we quoted on that page").
+// Each row: [price in pesos, name, what the quote included, design].
+// design = the slug of the product page showing THAT quote's own design
+// ("Each pricing should be linked with a design reference"). No design on file
+// means no link, never a look-alike.
 // Prices are rounded UP: 5,000 steps to 100,000, then 10,000 steps.
 // Never a client name, a location, a cost, a margin or a supplier model code.
 export const PRICE_LIST = [
@@ -13,7 +15,7 @@ export const PRICE_LIST = [
     [490000, "Kitchen Cabinets", ""],
     [540000, "Kitchen Cabinets", "With backsplash"],
     [540000, "Kitchen Cabinets", ""],
-    [540000, "L-Shaped Kitchen", "With quartz countertop, backsplash and sink"],
+    [540000, "L-Shaped Kitchen", "With quartz countertop, backsplash and sink", "l-shaped-kitchen-charcoal-taupe"],
     [570000, "Kitchen Cabinets", "Melamine finish"],
     [590000, "Kitchen Cabinets", ""],
     [600000, "Kitchen Cabinets", "White melamine, with countertop, sink and faucet"],
@@ -22,7 +24,7 @@ export const PRICE_LIST = [
     [670000, "Kitchen Cabinets", "With countertop, backsplash and pull-out organizers"],
     [700000, "Kitchen Cabinets", ""],
     [710000, "Kitchen Cabinets", ""],
-    [740000, "Kitchen Cabinets", ""],
+    [740000, "Kitchen with Glass Cabinets", "", "white-kitchen-glass-cabinets"],
     [750000, "Outdoor Kitchen", "With island countertop"],
     [800000, "Kitchen Cabinets", ""],
     [830000, "Kitchen Cabinets", ""],
@@ -35,8 +37,8 @@ export const PRICE_LIST = [
     [950000, "Kitchen Cabinets", ""],
     [950000, "Kitchen Cabinets", ""],
     [970000, "Kitchen Cabinets", ""],
-    [1020000, "Kitchen with Island", ""],
-    [1080000, "U-Shaped Kitchen", "With breakfast bar"],
+    [1020000, "Kitchen with Island", "", "black-kitchen-with-island"],
+    [1080000, "U-Shaped Kitchen", "With breakfast bar", "u-shaped-kitchen-breakfast-bar-cream"],
     [1090000, "Kitchen Cabinets", ""],
     [1110000, "Kitchen Cabinets", ""],
     [1250000, "Kitchen Cabinets", "With pull-out organizers"],
@@ -51,13 +53,13 @@ export const PRICE_LIST = [
     [530000, "Dirty Kitchen", "With pull-out organizers"],
     [550000, "Dirty Kitchen", ""],
     [580000, "Dirty Kitchen", ""],
-    [1280000, "Dirty Kitchen", "Stainless steel base cabinets and wall cabinets"],
+    [1280000, "Dirty Kitchen", "Stainless steel base cabinets and wall cabinets", "dirty-kitchen-stainless-steel"],
   ] },
   { id: 'list-pantry', name: "Pantry & Buffet", items: [
     [80000, "Tall Cabinet", ""],
     [95000, "Pantry Cabinets", ""],
-    [140000, "Tall Pantry Cabinet", "With space for refrigerator and microwave"],
-    [150000, "Floating Buffet Cabinet", ""],
+    [140000, "Tall Pantry Cabinet", "With space for refrigerator and microwave", "tall-pantry-cabinet-charcoal"],
+    [150000, "Floating Buffet Cabinet", "", "floating-buffet-cabinet-taupe"],
     [360000, "Pantry Cabinets", ""],
     [360000, "Pantry Cabinets", ""],
     [380000, "Pantry Counter Cabinet", ""],
@@ -183,7 +185,7 @@ export const PRICE_LIST = [
     [80000, "Storage Cabinet", ""],
     [85000, "Appliance Cabinet", ""],
     [85000, "Side Cabinet", ""],
-    [110000, "Wine Cabinet", ""],
+    [110000, "Wine Cabinet", "", "wine-cabinet-glass-doors"],
     [120000, "Wall Panels", ""],
     [120000, "Laundry Cabinets", ""],
     [130000, "Coffee Nook", ""],

@@ -19,8 +19,8 @@ export default function PriceList() {
         <span>{MOST[g.id] ? `Most cost ${MOST[g.id].range}` : `${peso(g.items[0][0])} to ${peso(g.items[g.items.length - 1][0])}`}</span>
       </summary>
       <ul>
-        {g.items.map(([price, name, inc], k) => (
-          <li key={k}><span>{name}{inc && <small>{inc}</small>}</span><strong>{peso(price)}</strong></li>
+        {g.items.map(([price, name, inc, design], k) => (
+          <li key={k}><span>{name}{inc && <small>{inc}</small>}{design && <a href={`/prices/${design}`}>View design</a>}</span><strong>{peso(price)}</strong></li>
         ))}
       </ul>
       <a className="plist-cta" href={`https://m.me/bercophilippines?ref=web_prices_${g.id}`} target="_blank" rel="noopener">Get a quote</a>
