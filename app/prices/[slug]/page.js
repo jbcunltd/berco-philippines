@@ -52,7 +52,7 @@ export default function Product({ params }) {
   ]
   const breadcrumb = {
     '@context': 'https://schema.org', '@type': 'BreadcrumbList',
-    itemListElement: [['Berco', '/'], ['Products & Prices', '/prices'], [it.name, `/prices/${it.slug}`]]
+    itemListElement: [['Berco', '/'], ['Project Price Ranges', '/prices'], [it.name, `/prices/${it.slug}`]]
       .map(([name, u], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + u })),
   }
 
@@ -62,7 +62,7 @@ export default function Product({ params }) {
       <a className="skip" href="#main">Skip to content</a>
       <main id="main">
       <section className="band shop"><div className="shell">
-        <div className="masthead"><span><a href="/prices" className="crumb">Products &amp; Prices</a> · <a href={`/prices#${it.cat}`} className="crumb">{it.catName}</a></span></div>
+        <div className="masthead"><span><a href="/prices" className="crumb">Project Price Ranges</a> · <a href={`/prices#${it.cat}`} className="crumb">{it.catName}</a></span></div>
 
         <div className="prod">
           <div>

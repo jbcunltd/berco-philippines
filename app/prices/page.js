@@ -55,8 +55,8 @@ export default function Prices() {
       <main id="main">
 
       <section className="band shop"><div className="shell">
-        <div className="masthead"><span><a href="/" className="crumb">Home</a> · Products &amp; Prices</span><span>{PRICED_ON}</span></div>
-        <h1>Products &amp; Prices</h1>
+        <div className="masthead"><span><a href="/" className="crumb">Home</a> · Project Price Ranges</span><span>{PRICED_ON}</span></div>
+        <h1>Project Price Ranges</h1>
         <p className="lead">Custom kitchens, closets, TV consoles, vanities and cabinets, made to your size. Installation is included.</p>
         <p className="plist-jump"><a href="#price-list">View full price list</a></p>
         <ShopGrid items={CARDS} cats={CATS} />
