@@ -50,6 +50,11 @@ export const SECTIONS = [
         specs: [['Color', 'White, with light wood shelves'], ['Wall cabinets', 'Ribbed glass doors with lights'], ['Countertop', 'Please inquire'], ['Not included', 'Appliances']],
       },
       {
+        id: 'k9', slug: 'outdoor-kitchen-with-island', desc: 'Outdoor kitchen with a wall-mounted cabinet, a sink counter with lighted shelves, and an island with storage. The cabinets use plywood and lacquered MDF for better moisture resistance.', gallery: [`${G}outdoor-kitchen-island-wood-grey.jpg`, `${G}outdoor-kitchen-island-wood-grey-v2.jpg`, `${G}outdoor-kitchen-island-wood-grey-v3.jpg`, `${G}outdoor-kitchen-island-wood-grey-v4.jpg`], name: 'Outdoor Kitchen with Island, Gray & White', price: '₱750,000',
+        alt: 'Outdoor kitchen with a gray island, white base cabinets and lighted wood shelves. Berco design proposal',
+        specs: [['Doors', 'Lacquered MDF, gray and white'], ['Cabinet body', 'Plywood for the sink counter and island, lacquered MDF for the wall-mounted cabinet'], ['Countertop', 'Quartz for the sink counter and wall-mounted cabinet'], ['Hardware', 'BLUM hinges and drawer sliders'], ['Includes', 'LED lights and aluminum kickboard'], ['Not included', 'Island countertop, backsplash, sink, wall panels, appliances and furniture']],
+      },
+      {
         id: 'k4', slug: 'white-kitchen-with-sink-and-faucet', desc: 'White kitchen cabinets with a countertop, sink and faucet included.', gallery: [], waiting: true, name: 'Kitchen with Sink & Faucet, White', price: '₱600,000',
         specs: [['Finish', 'White melamine'], ['Doors', 'Particle board'], ['Includes', 'Countertop, sink and faucet'], ['Not included', 'Backsplash']],
       },

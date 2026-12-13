@@ -25,7 +25,7 @@ export const PRICE_LIST = [
     [700000, "Kitchen Cabinets", ""],
     [710000, "Kitchen Cabinets", ""],
     [740000, "Kitchen with Glass Cabinets", "", "white-kitchen-glass-cabinets"],
-    [750000, "Outdoor Kitchen", "With island countertop"],
+    [750000, "Outdoor Kitchen", "Wall-mounted cabinets, sink counter and island. Island countertop not included", "outdoor-kitchen-with-island"],
     [800000, "Kitchen Cabinets", ""],
     [830000, "Kitchen Cabinets", ""],
     [830000, "Kitchen Cabinets", "With pull-out organizers"],
