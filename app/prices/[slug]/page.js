@@ -59,7 +59,7 @@ export default function Product({ params }) {
         <div className="prod">
           <div>
             <div className="prod-main">
-              <Pic id="refmain" src={it.gallery[0]} alt={it.alt || `${it.name}, similar design`} sizes="(max-width:900px) 92vw, 660px" loading="eager" fetchPriority="high" width={w} height={h} />
+              <Pic id="refmain" src={it.gallery[0]} alt={it.alt} sizes="(max-width:900px) 92vw, 660px" loading="eager" fetchPriority="high" width={w} height={h} />
             </div>
             {it.gallery.length > 1 && (
               <div data-views>
@@ -83,7 +83,6 @@ export default function Product({ params }) {
             <p className="prod-price">{it.price}</p>
             <p className="prod-inc">{addon ? 'Per piece, as an add-on to your Berco kitchen' : 'Installation included'}</p>
             <p className="prod-desc">{it.desc}</p>
-            {it.similar && <p className="prod-sim">The photo shows a similar design. Your cabinets will look different depending on the size, color and materials you choose.</p>}
             <div className="prod-cta">
               <a href={`https://m.me/bercophilippines?ref=web_prices_${it.id}`} target="_blank" rel="noopener">Get a Quote</a>
               <a href="/contact">Book a Free Consultation</a>

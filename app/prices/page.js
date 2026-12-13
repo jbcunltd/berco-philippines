@@ -1,5 +1,5 @@
 import { SECTIONS, PRODUCTS } from './data'
-import { PRICED_ON } from '../collections/prices'
+import { PRICES, PRICED_ON } from '../collections/prices'
 import ShopGrid from './ShopGrid'
 import PricesNav from './PricesNav'
 import SiteFooter from '../components/SiteFooter'
@@ -31,13 +31,15 @@ const breadcrumb = {
 const FAQ = [
   ['Is this the final price?', 'These are sample prices. Your final price depends on the size, design and materials you choose. We will send you a quotation after we measure your space.'],
   ['Is installation included?', 'Yes, installation is already in the price.'],
-  ['Are these photos of finished projects?', 'No. The kitchen, closet and cabinet photos are 3D designs, not finished projects. If a product says "Similar design shown", your cabinets will look different from the photo.'],
+  ['Are these photos of finished projects?', 'No. The kitchen, pantry and buffet photos are 3D designs we made for clients, not finished projects.'],
   ['Are appliances included?', 'No. Please let us know which appliances you have so we can fit the cabinets around them.'],
   ['Do you do demolition or renovation?', 'No. We design, supply and install cabinets only.'],
 ]
 
-const CATS = SECTIONS.map((s) => ({ id: s.id, name: s.name }))
-const CARDS = PRODUCTS.map(({ id, slug, name, price, cat, catName, similar }) => ({ id, slug, name, price, cat, catName, similar }))
+const CATS = SECTIONS.filter((s) => s.items.some((it) => !it.waiting)).map((s) => ({ id: s.id, name: s.name }))
+// Cabinets with no render on the page yet still show their approved price range.
+const RANGES = [...PRICES.wardrobes, ...PRICES.living, ...PRICES.bathrooms, ...PRICES['whole-home']]
+const CARDS = PRODUCTS.map(({ id, slug, name, price, cat, catName }) => ({ id, slug, name, price, cat, catName }))
 
 export default function Prices() {
   return (
@@ -52,6 +54,16 @@ export default function Prices() {
         <h1>Products &amp; Prices</h1>
         <p className="lead">Custom kitchens, closets and cabinets, made to your size. Installation is included.</p>
         <ShopGrid items={CARDS} cats={CATS} />
+      </div></section>
+
+      <section className="band" id="price-ranges"><div className="shell">
+        <div className="sh"><h2>Closets, TV Consoles &amp; More</h2></div>
+        <p className="lead-txt">Price ranges with installation. Message us for a quotation.</p>
+        <div className="pricegrid">
+          {RANGES.map((r) => (
+            <div className="pricecard" key={r.name}><h3>{r.name}</h3><p className="pricerange">{r.range}</p><p>{r.line}</p></div>
+          ))}
+        </div>
       </div></section>
 
       <section className="band"><div className="shell">

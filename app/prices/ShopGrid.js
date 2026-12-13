@@ -56,7 +56,6 @@ export function ProductCard({ it, eager }) {
       <span className="pcard-cat">{it.catName}</span>
       <h3>{it.name}</h3>
       <p className="pcard-price">{it.price}</p>
-      {it.similar && <p className="pcard-note">Similar design shown</p>}
     </a>
   )
 }
