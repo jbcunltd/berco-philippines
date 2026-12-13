@@ -63,22 +63,22 @@ export const SECTIONS = [
       {
         id: 'k12', slug: 'white-oak-kitchen-breakfast-counter', desc: "White and light oak kitchen with tall cabinets for the refrigerator and oven, and a breakfast counter for four.", gallery: [`${G}white-oak-kitchen-breakfast-counter.jpg`, `${G}white-oak-kitchen-breakfast-counter-v2.jpg`, `${G}white-oak-kitchen-breakfast-counter-v3.jpg`], name: "Kitchen with Breakfast Counter, White & Oak", price: '₱660,000',
         alt: "White and light oak kitchen with tall cabinets for the refrigerator and oven, and a breakfast counter for four. Berco design proposal",
-        specs: [["Color", "Cream white and light oak"], ["Cabinet doors", "Melamine on particle board"], ["Cabinet body", "Plywood for base cabinets, particle board for wall and tall cabinets"], ["Countertop", "Quartz"], ["Seats", "4 at the counter"], ["Hardware", "BLUM hinges and drawer sliders"], ["Not included", "Backsplash, sink, faucet and appliances"]],
+        specs: [["Size", "Base cabinets, about 6.1 meters in total"], ["Color", "Cream white and light oak"], ["Cabinet doors", "Melamine on particle board"], ["Cabinet body", "Plywood for base cabinets, particle board for wall and tall cabinets"], ["Countertop", "Quartz"], ["Seats", "4 at the counter"], ["Hardware", "BLUM hinges and drawer sliders"], ["Not included", "Backsplash, sink, faucet and appliances"]],
       },
       {
         id: 'k13', slug: 'walnut-white-l-shaped-kitchen', desc: "L-shaped kitchen with walnut base cabinets and white wall cabinets. Quartz countertop and backsplash are included.", gallery: [`${G}walnut-white-l-shaped-kitchen.jpg`, `${G}walnut-white-l-shaped-kitchen-v2.jpg`, `${G}walnut-white-l-shaped-kitchen-v3.jpg`], name: "L-Shaped Kitchen, Walnut & White", price: '₱540,000',
         alt: "L-shaped kitchen with walnut base cabinets and white wall cabinets. Berco design proposal",
-        specs: [["Color", "Walnut and white"], ["Cabinet doors", "Melamine on particle board"], ["Countertop", "Quartz"], ["Backsplash", "Quartz"], ["Hardware", "BLUM hinges and drawer sliders"], ["Not included", "Sink, rangehood and appliances"]],
+        specs: [["Size", "Base cabinets, about 6.1 meters in total"], ["Color", "Walnut and white"], ["Cabinet doors", "Melamine on particle board"], ["Countertop", "Quartz"], ["Backsplash", "Quartz"], ["Hardware", "BLUM hinges and drawer sliders"], ["Not included", "Sink, rangehood and appliances"]],
       },
       {
         id: 'k14', slug: 'light-oak-kitchen-island-glass-cabinets', desc: "Light oak and white kitchen with an island and tall glass cabinets with lights.", gallery: [`${G}light-oak-kitchen-island-glass-cabinets.jpg`, `${G}light-oak-kitchen-island-glass-cabinets-v2.jpg`, `${G}light-oak-kitchen-island-glass-cabinets-v3.jpg`, `${G}light-oak-kitchen-island-glass-cabinets-v4.jpg`], name: "Kitchen with Island & Glass Cabinets, Light Oak", price: '₱1,090,000',
         alt: "Light oak and white kitchen with an island and tall glass cabinets with lights. Berco design proposal",
-        specs: [["Color", "Light oak and white"], ["Cabinet doors", "Melamine on particle board, with glass doors"], ["Cabinet body", "Plywood for base cabinets, particle board for wall and tall cabinets"], ["Countertop", "Quartz"], ["Backsplash", "Quartz"], ["Hardware", "BLUM hinges and drawer sliders"], ["Not included", "Sink, faucet and appliances"]],
+        specs: [["Size", "Base cabinets, about 7.9 meters in total"], ["Color", "Light oak and white"], ["Cabinet doors", "Melamine on particle board, with glass doors"], ["Cabinet body", "Plywood for base cabinets, particle board for wall and tall cabinets"], ["Countertop", "Quartz"], ["Backsplash", "Quartz"], ["Hardware", "BLUM hinges and drawer sliders"], ["Not included", "Sink, faucet and appliances"]],
       },
       {
         id: 'k15', slug: 'dark-wood-kitchen-two-islands', desc: "Dark wood and white kitchen with a cooking island and a second island with seats.", gallery: [`${G}dark-wood-kitchen-two-islands.jpg`, `${G}dark-wood-kitchen-two-islands-v2.jpg`, `${G}dark-wood-kitchen-two-islands-v3.jpg`, `${G}dark-wood-kitchen-two-islands-v4.jpg`], name: "Kitchen with Two Islands, Dark Wood & White", price: '₱970,000',
         alt: "Dark wood and white kitchen with a cooking island and a second island with seats. Berco design proposal",
-        specs: [["Color", "Dark wood and cream white"], ["Cabinet doors", "Melamine on particle board"], ["Cabinet body", "Plywood for base cabinets, particle board for wall and tall cabinets"], ["Countertop", "Quartz"], ["Hardware", "BLUM hinges and drawer sliders"], ["Not included", "Backsplash, sink, faucet and appliances"]],
+        specs: [["Size", "Base cabinets, about 11.6 meters in total"], ["Color", "Dark wood and cream white"], ["Cabinet doors", "Melamine on particle board"], ["Cabinet body", "Plywood for base cabinets, particle board for wall and tall cabinets"], ["Countertop", "Quartz"], ["Hardware", "BLUM hinges and drawer sliders"], ["Not included", "Backsplash, sink, faucet and appliances"]],
       },
       {
         id: 'k16', slug: 'beige-oak-kitchen-with-island', desc: "Beige and oak kitchen with an island for two. Quartz countertop and backsplash are included.", gallery: [`${G}beige-oak-kitchen-with-island.jpg`, `${G}beige-oak-kitchen-with-island-v2.jpg`, `${G}beige-oak-kitchen-with-island-v3.jpg`], name: "Kitchen with Island, Beige & Oak", price: '₱490,000',
@@ -88,7 +88,7 @@ export const SECTIONS = [
       {
         id: 'k17', slug: 'light-wood-kitchen-curved-counter', desc: "Light wood kitchen with open shelves, a tall cabinet for the refrigerator and a curved counter for three.", gallery: [`${G}light-wood-kitchen-curved-counter.jpg`, `${G}light-wood-kitchen-curved-counter-v2.jpg`, `${G}light-wood-kitchen-curved-counter-v3.jpg`], name: "Kitchen with Curved Counter, Light Wood", price: '₱710,000',
         alt: "Light wood kitchen with open shelves, a tall cabinet for the refrigerator and a curved counter for three. Berco design proposal",
-        specs: [["Color", "Light wood"], ["Cabinet doors", "UV lacquer"], ["Cabinet body", "Plywood"], ["Countertop", "Quartz"], ["Backsplash", "Quartz"], ["Seats", "3 at the counter"], ["Not included", "Sink and appliances"]],
+        specs: [["Size", "Base cabinets, about 5 meters in total"], ["Color", "Light wood"], ["Cabinet doors", "UV lacquer"], ["Cabinet body", "Plywood"], ["Countertop", "Quartz"], ["Backsplash", "Quartz"], ["Seats", "3 at the counter"], ["Not included", "Sink and appliances"]],
       },
       {
         id: 'k18', slug: 'all-white-kitchen-cabinets', desc: "All-white kitchen with base and wall cabinets on three sides. Countertop, sink and faucet are included.", gallery: [`${G}all-white-kitchen-cabinets.jpg`, `${G}all-white-kitchen-cabinets-v2.jpg`, `${G}all-white-kitchen-cabinets-v3.jpg`, `${G}all-white-kitchen-cabinets-v4.jpg`], name: "Kitchen with Sink & Faucet, White", price: '₱600,000',
@@ -98,12 +98,12 @@ export const SECTIONS = [
       {
         id: 'k19', slug: 'black-kitchen-island-wood-table', desc: "Black kitchen with a large sintered stone island and a wood table for two. Pull-out organizers are included.", gallery: [`${G}black-kitchen-island-wood-table.jpg`, `${G}black-kitchen-island-wood-table-v2.jpg`, `${G}black-kitchen-island-wood-table-v3.jpg`], name: "Kitchen with Island & Wood Table, Black", price: '₱1,250,000',
         alt: "Black kitchen with a large sintered stone island and a wood table for two. Berco design proposal",
-        specs: [["Color", "Black wood grain"], ["Cabinet doors", "Melamine on particle board"], ["Countertop", "Sintered stone, with a wood-look table"], ["Hardware", "BLUM hinges and drawer sliders"], ["Includes", "Pull-out organizers and tall pantry organizer"], ["Not included", "Sink, faucet and appliances"]],
+        specs: [["Size", "Base cabinets, about 8.8 meters in total"], ["Color", "Black wood grain"], ["Cabinet doors", "Melamine on particle board"], ["Countertop", "Sintered stone, with a wood-look table"], ["Hardware", "BLUM hinges and drawer sliders"], ["Includes", "Pull-out organizers and tall pantry organizer"], ["Not included", "Sink, faucet and appliances"]],
       },
       {
         id: 'k20', slug: 'walnut-gray-kitchen-pull-outs', desc: "Kitchen with walnut base cabinets, light gray wall and tall cabinets, and pull-out organizers.", gallery: [`${G}walnut-gray-kitchen-pull-outs.jpg`, `${G}walnut-gray-kitchen-pull-outs-v2.jpg`, `${G}walnut-gray-kitchen-pull-outs-v3.jpg`, `${G}walnut-gray-kitchen-pull-outs-v4.jpg`], name: "Kitchen with Pull-Out Organizers, Walnut & Gray", price: '₱670,000 to ₱920,000',
         alt: "Kitchen with walnut base cabinets, light gray wall and tall cabinets, and pull-out organizers. Berco design proposal",
-        specs: [["Color", "Walnut and light gray"], ["With countertop and backsplash", "₱920,000"], ["Without countertop and backsplash", "₱670,000"], ["Cabinet doors", "Melamine on particle board"], ["Cabinet body", "Plywood for base cabinets, particle board for wall and tall cabinets"], ["Countertop and backsplash", "Quartz"], ["Hardware", "BLUM hinges and drawer sliders"], ["Not included", "Sink, faucet and appliances"]],
+        specs: [["Size", "Base cabinets, about 4 to 4.7 meters in total"], ["Color", "Walnut and light gray"], ["With countertop and backsplash", "₱920,000"], ["Without countertop and backsplash", "₱670,000"], ["Cabinet doors", "Melamine on particle board"], ["Cabinet body", "Plywood for base cabinets, particle board for wall and tall cabinets"], ["Countertop and backsplash", "Quartz"], ["Hardware", "BLUM hinges and drawer sliders"], ["Not included", "Sink, faucet and appliances"]],
       },
       {
         id: 'k21', slug: 'black-white-kitchen-with-island', desc: "Black and white kitchen with wood accents, glass wall cabinets, a large island and pull-out baskets.", gallery: [`${G}black-white-kitchen-with-island.jpg`, `${G}black-white-kitchen-with-island-v2.jpg`, `${G}black-white-kitchen-with-island-v3.jpg`, `${G}black-white-kitchen-with-island-v4.jpg`], name: "Kitchen with Island, Black & White", price: '₱940,000',
@@ -133,12 +133,12 @@ export const SECTIONS = [
       {
         id: 'k26', slug: 'walnut-kitchen-sink-island', desc: "Walnut and gray kitchen with an island that has a sink and seats three. Quartz countertop and backsplash are included.", gallery: [`${G}walnut-kitchen-sink-island.jpg`, `${G}walnut-kitchen-sink-island-v2.jpg`, `${G}walnut-kitchen-sink-island-v3.jpg`], name: "Kitchen with Sink Island, Walnut & Gray", price: '₱540,000',
         alt: "Walnut and gray kitchen with an island that has a sink and seats three. Berco design proposal",
-        specs: [["Color", "Walnut and gray"], ["Cabinet doors", "Melamine on particle board"], ["Cabinet body", "Plywood for base and tall cabinets, particle board for wall cabinets"], ["Countertop", "Quartz"], ["Backsplash", "Quartz"], ["Seats", "3 at the island"], ["Hardware", "BLUM hinges and drawer sliders"], ["Includes", "LED lights"], ["Not included", "Appliances"]],
+        specs: [["Size", "Base cabinets, about 4.5 meters in total"], ["Color", "Walnut and gray"], ["Cabinet doors", "Melamine on particle board"], ["Cabinet body", "Plywood for base and tall cabinets, particle board for wall cabinets"], ["Countertop", "Quartz"], ["Backsplash", "Quartz"], ["Seats", "3 at the island"], ["Hardware", "BLUM hinges and drawer sliders"], ["Includes", "LED lights"], ["Not included", "Appliances"]],
       },
       {
         id: 'k27', slug: 'light-wood-white-kitchen-pull-outs', desc: "U-shaped kitchen in light wood and white with a sintered stone countertop, LED lights and pull-out organizers.", gallery: [`${G}light-wood-white-kitchen-pull-outs.jpg`, `${G}light-wood-white-kitchen-pull-outs-v2.jpg`, `${G}light-wood-white-kitchen-pull-outs-v3.jpg`, `${G}light-wood-white-kitchen-pull-outs-v4.jpg`], name: "Kitchen with Pull-Out Organizers, Light Wood & White", price: '₱830,000',
         alt: "U-shaped kitchen in light wood and white with a sintered stone countertop, LED lights and pull-out organizers. Berco design proposal",
-        specs: [["Color", "Light wood and white"], ["Cabinet doors", "Melamine on particle board"], ["Cabinet body", "Plywood for base cabinets, particle board for wall and tall cabinets"], ["Countertop", "Sintered stone"], ["Hardware", "BLUM hinges and drawer sliders"], ["Includes", "Pull-out organizers and LED lights"], ["Not included", "Backsplash, sink, faucet and appliances"]],
+        specs: [["Size", "Base cabinets, about 6 meters in total"], ["Color", "Light wood and white"], ["Cabinet doors", "Melamine on particle board"], ["Cabinet body", "Plywood for base cabinets, particle board for wall and tall cabinets"], ["Countertop", "Sintered stone"], ["Hardware", "BLUM hinges and drawer sliders"], ["Includes", "Pull-out organizers and LED lights"], ["Not included", "Backsplash, sink, faucet and appliances"]],
       },
       {
         id: 'k28', slug: 'dark-walnut-kitchen-breakfast-counter', desc: "Dark walnut kitchen with lighted glass cabinets and a breakfast counter for four. Quartz countertop and backsplash are included.", gallery: [`${G}dark-walnut-kitchen-breakfast-counter.jpg`, `${G}dark-walnut-kitchen-breakfast-counter-v2.jpg`, `${G}dark-walnut-kitchen-breakfast-counter-v3.jpg`, `${G}dark-walnut-kitchen-breakfast-counter-v4.jpg`], name: "Kitchen with Breakfast Counter, Dark Walnut", price: '₱830,000',
@@ -169,7 +169,7 @@ export const SECTIONS = [
       {
         id: 'd2', slug: 'dirty-kitchen-white-lacquer', desc: "Straight dirty kitchen with off-white base and wall cabinets up to the ceiling. Quartz countertop and backsplash are included.", gallery: [`${G}dirty-kitchen-white-lacquer.jpg`, `${G}dirty-kitchen-white-lacquer-v2.jpg`], name: "Dirty Kitchen, Off-White", price: '₱550,000 to ₱580,000',
         alt: "Straight dirty kitchen with off-white base and wall cabinets up to the ceiling. Berco design proposal",
-        specs: [["Color", "Off-white"], ["Cabinet doors", "Matte lacquered MDF"], ["Cabinet body", "Plywood"], ["Countertop", "Quartz"], ["Backsplash", "Quartz"], ["Hardware", "BLUM hinges and drawer sliders"], ["Not included", "Sink, faucet and appliances"]],
+        specs: [["Size", "Base cabinets, about 4.5 meters in total"], ["Color", "Off-white"], ["Cabinet doors", "Matte lacquered MDF"], ["Cabinet body", "Plywood"], ["Countertop", "Quartz"], ["Backsplash", "Quartz"], ["Hardware", "BLUM hinges and drawer sliders"], ["Not included", "Sink, faucet and appliances"]],
       },
       {
         id: 'd3', slug: 'dirty-kitchen-walnut', desc: "Walnut dirty kitchen with open shelves and a quartz countertop.", gallery: [`${G}dirty-kitchen-walnut.jpg`, `${G}dirty-kitchen-walnut-v2.jpg`, `${G}dirty-kitchen-walnut-v3.jpg`], name: "Dirty Kitchen, Walnut", price: '₱220,000',
