@@ -1271,6 +1271,8 @@ footer{ content-visibility:auto; contain-intrinsic-size: auto 600px }
 .prod-main{ border-radius:8px; overflow:hidden; background:var(--panel) }
 .prod-main img{ display:block; width:100%; height:auto }
 .prod .viewstrip{ margin-top:10px }
+/* Whole homes carry up to 15 photos: smaller thumbnails so the price stays close */
+.prod .viewstrip.many{ grid-template-columns:repeat(5,1fr); gap:8px }
 .prod-cat{ font-size:13px; color:var(--ink-faint); margin:0 }
 .prod h1{ font-family:var(--sans); font-size:clamp(24px,2.6vw,32px); font-weight:500; line-height:1.25; letter-spacing:0; margin:6px 0 0 }
 .prod-price{ font-size:clamp(26px,2.8vw,32px); font-weight:600; line-height:1.25; margin:14px 0 0 }

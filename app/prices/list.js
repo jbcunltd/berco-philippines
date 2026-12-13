@@ -209,6 +209,8 @@ export const PRICE_LIST = [
     [500000, "Tall Glass Cabinet", ""],
   ] },
   { id: 'list-home', name: "Whole Home & Sets", items: [
+    [790000, "4 Bedrooms, Living Room & Pantry", "", "bedroom-living-room-cabinets-white-walnut"],
+    [1380000, "Whole Home", "Kitchen, living room, walk-in closet and 3 bedrooms", "whole-home-cabinets-four-bedrooms-walnut"],
     [1960000, "Set of Cabinets", "6 cabinets, an island counter and a vanity mirror"],
     [3160000, "Whole Home, 2 Floors", "Kitchen, dirty kitchen, laundry, bedrooms and bathrooms"],
     [3420000, "Whole Home, 2 Floors", "Kitchen, dirty kitchen, laundry, 5 bedrooms and bathrooms", "whole-home-cabinets-two-floors"],

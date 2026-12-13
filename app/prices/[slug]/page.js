@@ -40,6 +40,8 @@ export default function Product({ params }) {
   const same = PRODUCTS.filter((p) => p.cat === it.cat)
   const at = same.findIndex((p) => p.id === it.id)
   const more = [...same.slice(at + 1), ...same.slice(0, at), ...PRODUCTS.filter((p) => p.cat !== it.cat)].slice(0, 4)
+  // Whole homes also show every room as its own card, with its own price
+  const rooms = (it.rooms || []).map((s) => PRODUCTS.find((p) => p.slug === s))
   const [w, h] = size(it, it.gallery[0])
   const specs = [...it.specs, ...(addon ? [] : [['Size', 'Made to fit your space']])]
   const info = [
@@ -69,7 +71,7 @@ export default function Product({ params }) {
             </div>
             {it.gallery.length > 1 && (
               <div data-views>
-                <div className="viewstrip">
+                <div className={it.gallery.length > 8 ? 'viewstrip many' : 'viewstrip'}>
                   {it.gallery.map((v, k) => {
                     const [tw, th] = size(it, v)
                     return (
@@ -104,6 +106,13 @@ export default function Product({ params }) {
           </div>
         </div>
       </div></section>
+
+      {rooms.length > 0 && (
+        <section className="band"><div className="shell">
+          <h2 className="prod-more">What&apos;s Included</h2>
+          <div className="shopgrid">{rooms.map((m) => <ProductCard it={m} key={m.id} />)}</div>
+        </div></section>
+      )}
 
       <section className="band"><div className="shell">
         <h2 className="prod-more">You May Also Like</h2>

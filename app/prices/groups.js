@@ -70,6 +70,7 @@ const GROUPS = {
     ['Display or Storage Cabinet', /Display|Storage|Glass|^Side/],
   ],
   'list-home': [
+    ['4 Bedrooms, Living Room & Pantry', /^4 Bedrooms/],
     ['Set of Cabinets', /^Set/],
     ['Whole Home, 3 Floors', /3 Floors/],
     ['Whole Home', /^Whole/],
@@ -79,7 +80,7 @@ const GROUPS = {
 const NOTES = {
   'Small Kitchen': 'With or without sink',
   'Set of Cabinets': '6 cabinets, an island counter and a vanity mirror',
-  'Whole Home': 'Kitchen, bedrooms and bathrooms',
+  'Whole Home': 'Kitchen and bedroom cabinets, some with bathrooms',
   'Whole Home, 3 Floors': 'Kitchen, pantry, living areas, office, bedrooms and bathrooms',
 }
 
