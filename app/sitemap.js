@@ -1,3 +1,4 @@
+import { PRODUCTS } from './prices/data'
 import { ORDER, CATS } from './collections/data'
 import { CAT_ORDER } from './catalogues/data'
 import { POLICY_ORDER } from './policies/data'
@@ -20,6 +21,7 @@ export default function sitemap() {
     { url: `${SITE}/how-we-work`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${SITE}/for-designers`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${SITE}/prices`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
+    ...PRODUCTS.map((p) => ({ url: `${SITE}/prices/${p.slug}`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 })),
     { url: `${SITE}/collections`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
     ...POLICY_ORDER.map((s) => ({
       url: `${SITE}/${s}`,

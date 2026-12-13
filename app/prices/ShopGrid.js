@@ -1,0 +1,62 @@
+'use client'
+import { useEffect, useState } from 'react'
+
+// The product grid: category buttons, sorting and product cards, the same shape
+// as any store listing. Every card is in the first HTML, so it works without JS.
+const peso = (p) => Number((p.match(/[\d,.]+/) || ['0'])[0].replace(/,/g, '')) * (/million/.test(p) ? 1e6 : 1)
+
+export default function ShopGrid({ items, cats }) {
+  const [cat, setCat] = useState('all')
+  const [sort, setSort] = useState('featured')
+
+  useEffect(() => {
+    const c = window.location.hash.slice(1)
+    if (cats.some((x) => x.id === c)) setCat(c)
+  }, [cats])
+
+  function pick(id) {
+    setCat(id)
+    window.history.replaceState(null, '', id === 'all' ? window.location.pathname : `#${id}`)
+  }
+
+  let list = cat === 'all' ? items : items.filter((i) => i.cat === cat)
+  if (sort !== 'featured') list = [...list].sort((a, b) => (sort === 'low' ? 1 : -1) * (peso(a.price) - peso(b.price)))
+
+  return (
+    <>
+      <div className="shopcats" role="group" aria-label="Categories">
+        {[{ id: 'all', name: 'All' }, ...cats].map((c) => (
+          <button type="button" key={c.id} aria-pressed={cat === c.id} onClick={() => pick(c.id)}>{c.name}</button>
+        ))}
+      </div>
+      <div className="shopbar">
+        <p aria-live="polite">{list.length} products</p>
+        <label>Sort by
+          <select value={sort} onChange={(e) => setSort(e.target.value)}>
+            <option value="featured">Featured</option>
+            <option value="low">Price, low to high</option>
+            <option value="high">Price, high to low</option>
+          </select>
+        </label>
+      </div>
+      <div className="shopgrid">
+        {list.map((it, i) => <ProductCard it={it} key={it.id} eager={i < 4} />)}
+      </div>
+    </>
+  )
+}
+
+export function ProductCard({ it, eager }) {
+  return (
+    <a className="pcard" href={`/prices/${it.slug}`}>
+      <picture>
+        <source type="image/webp" srcSet={`/img/prices/t-${it.id}.webp`} />
+        <img src={`/img/prices/t-${it.id}.jpg`} alt={it.name} width="800" height="800" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+      </picture>
+      <span className="pcard-cat">{it.catName}</span>
+      <h3>{it.name}</h3>
+      <p className="pcard-price">{it.price}</p>
+      {it.similar && <p className="pcard-note">Similar design shown</p>}
+    </a>
+  )
+}
