@@ -1244,6 +1244,7 @@ footer{ content-visibility:auto; contain-intrinsic-size: auto 600px }
 .shop .lead{ margin:10px 0 0; color:var(--ink-soft) }
 .shopcats{ display:flex; gap:8px; margin:26px 0 0; flex-wrap:wrap }
 .shopcats button{ min-height:44px; padding:8px 18px; font:inherit; font-size:14px; color:var(--ink); background:none; border:1px solid rgba(43,38,32,.22); border-radius:999px; cursor:pointer; white-space:nowrap }
+.shopcats button{ scroll-margin:90px 18px }
 .shopcats button:hover{ border-color:var(--ink) }
 .shopcats button[aria-pressed="true"]{ background:var(--ink); border-color:var(--ink); color:var(--ground) }
 .shopbar{ display:flex; align-items:center; justify-content:space-between; gap:16px; margin:22px 0 18px; padding-top:12px; border-top:1px solid var(--hair); font-size:14px; color:var(--ink-soft) }

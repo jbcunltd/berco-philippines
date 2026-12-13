@@ -14,8 +14,14 @@ export default function ShopGrid({ items, cats }) {
   const [shown, setShown] = useState(STEP)
 
   useEffect(() => {
-    const c = window.location.hash.slice(1)
-    if (cats.some((x) => x.id === c)) setCat(c)
+    // "View designs" in the price list links to a category button by its id
+    function fromHash() {
+      const c = window.location.hash.slice(1)
+      if (cats.some((x) => x.id === c)) { setCat(c); setShown(STEP) }
+    }
+    fromHash()
+    window.addEventListener('hashchange', fromHash)
+    return () => window.removeEventListener('hashchange', fromHash)
   }, [cats])
 
   function pick(id) {
@@ -31,7 +37,7 @@ export default function ShopGrid({ items, cats }) {
     <>
       <div className="shopcats" role="group" aria-label="Categories">
         {[{ id: 'all', name: 'All' }, ...cats].map((c) => (
-          <button type="button" key={c.id} aria-pressed={cat === c.id} onClick={() => pick(c.id)}>{c.name}</button>
+          <button type="button" id={c.id} key={c.id} aria-pressed={cat === c.id} onClick={() => pick(c.id)}>{c.name}</button>
         ))}
       </div>
       <div className="shopbar">

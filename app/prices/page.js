@@ -1,7 +1,7 @@
 import { SECTIONS, PRODUCTS } from './data'
 import { PRICED_ON } from '../collections/prices'
 import ShopGrid from './ShopGrid'
-import PriceList, { PRICE_COUNT } from './PriceList'
+import PriceList from './PriceList'
 import PricesNav from './PricesNav'
 import SiteFooter from '../components/SiteFooter'
 
@@ -58,13 +58,13 @@ export default function Prices() {
         <div className="masthead"><span><a href="/" className="crumb">Home</a> · Products &amp; Prices</span><span>{PRICED_ON}</span></div>
         <h1>Products &amp; Prices</h1>
         <p className="lead">Custom kitchens, closets, TV consoles, vanities and cabinets, made to your size. Installation is included.</p>
-        <p className="plist-jump"><a href="#price-list">View full price list ({PRICE_COUNT} prices)</a></p>
+        <p className="plist-jump"><a href="#price-list">View full price list</a></p>
         <ShopGrid items={CARDS} cats={CATS} />
       </div></section>
 
       <section className="band" id="price-list"><div className="shell">
         <div className="sh"><h2>Full Price List</h2></div>
-        <p className="lead-txt">Based on our actual quotations, with prices updated in {PRICED_ON}. Installation is included. Quotations are valid for 30 days. Tap a category to see the prices, and tap View design to see the cabinets. Your price depends on your room size, design and materials.</p>
+        <p className="lead-txt">Based on our actual quotations, with prices updated in {PRICED_ON}. Installation is included. Quotations are valid for 30 days. Tap a category to see the lowest and highest price for each type of cabinet, and tap View design to see the cabinets. Your price depends on your room size, design and materials.</p>
         <PriceList />
       </div></section>
 
