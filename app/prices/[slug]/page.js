@@ -11,7 +11,9 @@ const SITE = 'https://www.bercohome.com'
 // Kitchen drawings are 1600x900 except the charcoal set; organizers carry their own.
 const size = (it, src) => (it.w ? [it.w, it.h]
   : src.includes('charcoal-taupe-l-shaped-kitchen-v2') ? [972, 547]
-  : /charcoal-taupe-l-shaped-kitchen-v[34]/.test(src) ? [1200, 675] : [1600, 900])
+  : src.includes('black-wood-kitchen-island-v2') ? [1600, 900]
+  : src.includes('white-kitchen-glass-cabinets-v2') ? [1442, 811]
+  : src.startsWith('/img/prices/') || /charcoal-taupe-l-shaped-kitchen-v[34]/.test(src) ? [1200, 675] : [1600, 900])
 
 export const dynamicParams = false
 export function generateStaticParams() { return PRODUCTS.map((p) => ({ slug: p.slug })) }
