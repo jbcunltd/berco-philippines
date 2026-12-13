@@ -55,9 +55,9 @@ export default function PolicyPage({ slug }) {
       </div></section>
 
       <section id="book" className="final band"><div className="shell reveal">
-        <h2>Questions before you commit?</h2>
-        <a className="btn" href="/contact">Ask us directly →</a>
-        <p className="fee">We would rather answer it now than have you find out later. Or call <a href="tel:+639178000730">0917 800 0730</a>.</p>
+        <h2>Have Questions?</h2>
+        <a className="btn" href="/contact">Contact us →</a>
+        <p className="fee">Call us at <a href="tel:+639178000730">0917 800 0730</a>.</p>
       </div></section>
 
       </main>

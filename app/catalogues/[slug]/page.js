@@ -118,11 +118,11 @@ export default function Catalogue({ params }) {
               grepping the markup for the file size. */}
           <a className="btn" href={c.pdf} download>{`Download the full PDF, ${c.size} →`}</a>
         </div>
-        <p className="note reveal">Prices are quoted per project on a proposal, not in the catalogues. For a live specification, talk to a Berco designer.</p>
+        <p className="note reveal">Prices are not in the catalogues. Please contact us for a quotation.</p>
       </div></section>
 
       <section className="band"><div className="shell">
-        <div className="sh reveal"><h2>The other catalogues.</h2><span className="eyebrow">Also available</span></div>
+        <div className="sh reveal"><h2>More Catalogues</h2><span className="eyebrow">Also available</span></div>
         <div className="dlgrid stag">
           {others.map((s) => {
             const o = CATALOGUES[s]
@@ -143,7 +143,7 @@ export default function Catalogue({ params }) {
       <section id="book" className="final band"><div className="shell reveal">
         <h2>Specifying a project?</h2>
         <a className="btn" href="/contact">Talk to a Berco designer →</a>
-        <p className="fee">Named materials and hardware, real sizes and cabinet fits, and honest lead times before anything is ordered. Or call <a href="tel:+639178000730">0917 800 0730</a>.</p>
+        <p className="fee"> We can help with materials, sizes, cabinet fits and lead times. Or call <a href="tel:+639178000730">0917 800 0730</a>.</p>
       </div></section>
 
       </main>

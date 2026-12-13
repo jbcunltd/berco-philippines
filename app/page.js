@@ -40,9 +40,9 @@ export default function Page() {
           Same failure that reverted the 1,200px ladder on 2026-09-17. The phone was never
           affected either way (it paints 3,279 device px and takes the full file), so the
           tier buys nothing here and costs sharpness. */}
-      <Pic className="cover-img" src="/img/custom-kitchen-cabinetry-philippines.jpg" alt="Custom kitchen cabinetry with island and warm wood finishes in a Philippine home. Berco design reference" sizes="(min-width:1240px) 1136px, (min-width:820px) 1101px, 824px" loading="eager" fetchPriority="high" width="1760" height="1087" />
+      <Pic className="cover-img" src="/img/custom-kitchen-cabinetry-philippines.jpg" alt="Custom kitchen cabinetry with island and warm wood finishes in a Philippine home. Berco sample design" sizes="(min-width:1240px) 1136px, (min-width:820px) 1101px, 824px" loading="eager" fetchPriority="high" width="1760" height="1087" />
       <div className="scrim"></div>
-      <span className="cap">Kitchen · design reference</span>
+      <span className="cap">Kitchen · sample design</span>
       {/* TITLE ONLY on the photograph now. The lede and the buttons moved below it
           on 2026-10-03; the eyebrow followed on the second pass of the same day,
           and the reason is measured rather than tidy-minded.
@@ -62,118 +62,118 @@ export default function Page() {
           The h1 stays. At 78px/500 it is large text and needs 3:1, and it reads
           4.3-7.8:1 on a phone once nothing is laid over it. */}
       <div className="type">
-        <h1>The heart of your home.</h1>
+        <h1>The Heart of Your Home</h1>
       </div>
     </div>
     <div className="cover-standfirst">
       <div className="sf-copy">
         <div className="eyebrow">Custom Cabinetry &amp; Interiors · Philippines</div>
-        <p className="lead">Custom kitchens, wardrobes, vanities and built-in storage for Philippine homes. Designed, measured, and installed properly.</p>
+        <p className="lead">Custom kitchens, closets, vanities and cabinets for homes in the Philippines. We design, measure and install.</p>
       </div>
       <div className="acts">
-        <a className="btn" href="/contact">Book a design consultation →</a>
-        <a className="link" href="#collections">View collections</a>
+        <a className="btn" href="/contact">Book a free consultation →</a>
+        <a className="link" href="#collections">View designs</a>
       </div>
     </div>
   </div></header>
 
   <section className="mani"><div className="shell reveal">
-    <h2>We guide before we sell.</h2>
-    <p>The truth about your space, before anything is built.</p>
+    <h2>Free Design Consultation</h2>
+    <p>Tell us about your space, style and budget. Our designer will help you plan your cabinets.</p>
   </div></section>
 
   <section id="collections" className="band"><div className="shell">
-    <div className="sh reveal"><h2>Custom cabinetry, by space.</h2><span className="eyebrow">What we make</span></div>
-    <p className="lead-txt reveal">Berco designs custom kitchens, wardrobes, bathroom vanities, living-room and dining cabinetry, and built-in storage for homes across the Philippines.</p>
+    <div className="sh reveal"><h2>Our Products</h2><span className="eyebrow">Shop by room</span></div>
+    <p className="lead-txt reveal">We make custom kitchens, wardrobes, bathroom vanities, and living room and dining cabinets for homes across the Philippines.</p>
     <div className="cgrid stag">
-      <a className="ccard" href="/collections/kitchens"><span className="ccard-img"><Pic src="/img/collections/kitchens/warm-walnut-kitchen-cabinetry-philippines.jpg" alt="Warm walnut and taupe kitchen cabinetry with open shelving. Berco design reference" sizes="(max-width:520px) 92vw, (max-width:820px) 45vw, (max-width:1080px) 30vw, 24vw" loading="lazy" width="1600" height="900" /></span><span className="cn">Kitchens</span><span className="cd">Islands, sculleries &amp; everyday kitchens</span><span className="go">Explore →</span></a>
-      <a className="ccard" href="/collections/wardrobes"><span className="ccard-img"><Pic src="/img/collections/wardrobes/walk-in-wardrobe-island-philippines.jpg" alt="Walk-in wardrobe with a dressing island and glass-front storage. Berco design reference" sizes="(max-width:520px) 92vw, (max-width:820px) 45vw, (max-width:1080px) 30vw, 24vw" loading="lazy" width="1600" height="900" /></span><span className="cn">Wardrobes</span><span className="cd">Walk-in &amp; fitted, tailored to how you dress</span><span className="go">Explore →</span></a>
-      <a className="ccard" href="/collections/living"><span className="ccard-img"><Pic src="/img/collections/living/living-room-media-storage-philippines.jpg" alt="Living room with a media wall and integrated display storage. Berco design reference" sizes="(max-width:520px) 92vw, (max-width:820px) 45vw, (max-width:1080px) 30vw, 24vw" loading="lazy" width="1600" height="900" /></span><span className="cn">Living &amp; Media</span><span className="cd">Media walls, display &amp; storage</span><span className="go">Explore →</span></a>
-      <a className="ccard" href="/collections/bedrooms"><span className="ccard-img"><Pic src="/img/collections/bedrooms/bedroom-tufted-tailored-philippines.jpg" alt="Tailored bedroom with a paneled feature wall, upholstered bed and fitted bedside storage. Berco design reference" sizes="(max-width:520px) 92vw, (max-width:820px) 45vw, (max-width:1080px) 30vw, 24vw" loading="lazy" width="1600" height="900" /></span><span className="cn">Bedrooms</span><span className="cd">Storage at the scale of the room</span><span className="go">Explore →</span></a>
-      <a className="ccard" href="/collections/bathrooms"><span className="ccard-img"><Pic src="/img/collections/bathrooms/bathroom-dark-marble-vanity-philippines.jpg" alt="Dramatic bathroom with a wood and dark-marble vanity, round backlit mirror and a freestanding tub. Berco design reference" sizes="(max-width:520px) 92vw, (max-width:820px) 45vw, (max-width:1080px) 30vw, 24vw" loading="lazy" width="1600" height="900" /></span><span className="cn">Bathrooms</span><span className="cd">Moisture-considered vanities &amp; storage</span><span className="go">Explore →</span></a>
-      <a className="ccard" href="/collections/dining"><span className="ccard-img"><Pic src="/img/collections/dining/dining-sideboard-display-philippines.jpg" alt="Dining area with a sideboard and display cabinetry in green and wood. Berco design reference" sizes="(max-width:520px) 92vw, (max-width:820px) 45vw, (max-width:1080px) 30vw, 24vw" loading="lazy" width="1600" height="900" /></span><span className="cn">Dining</span><span className="cd">Sideboards, bar &amp; display</span><span className="go">Explore →</span></a>
-      <a className="ccard" href="/collections/interior-systems"><span className="ccard-img"><Pic src="/img/collections/interior-systems/kitchen-workstation-sink-marble-island-philippines.jpg?v=2" alt="Multifunction workstation sink with a walnut board and colander set into a marble island. Berco design reference" sizes="(max-width:520px) 92vw, (max-width:820px) 45vw, (max-width:1080px) 30vw, 24vw" loading="lazy" width="1600" height="900" /></span><span className="cn">Interior Systems</span><span className="cd">Pull-outs, organizers &amp; the workstation sink</span><span className="go">Explore →</span></a>
-      <a className="ccard" href="/collections/whole-home"><span className="ccard-img"><Pic src="/img/collections/whole-home/alice-modern-minimalist-utopian-style-whole-ho-philippines.jpg" alt="A boutique-style dressing room with soft greige cabinetry, stone-veined panels and slim brass shelving. Berco design reference." sizes="(max-width:520px) 92vw, (max-width:820px) 45vw, (max-width:1080px) 30vw, 24vw" loading="lazy" width="1600" height="900" /></span><span className="cn">Whole Home</span><span className="cd">One scheme, every room</span><span className="go">Explore →</span></a>
+      <a className="ccard" href="/collections/kitchens"><span className="ccard-img"><Pic src="/img/collections/kitchens/warm-walnut-kitchen-cabinetry-philippines.jpg" alt="Warm walnut and taupe kitchen cabinetry with open shelving. Berco sample design" sizes="(max-width:520px) 92vw, (max-width:820px) 45vw, (max-width:1080px) 30vw, 24vw" loading="lazy" width="1600" height="900" /></span><span className="cn">Kitchens</span><span className="cd">Kitchen cabinets, islands &amp; dirty kitchens</span><span className="go">View designs →</span></a>
+      <a className="ccard" href="/collections/wardrobes"><span className="ccard-img"><Pic src="/img/collections/wardrobes/walk-in-wardrobe-island-philippines.jpg" alt="Walk-in wardrobe with a dressing island and glass-front storage. Berco sample design" sizes="(max-width:520px) 92vw, (max-width:820px) 45vw, (max-width:1080px) 30vw, 24vw" loading="lazy" width="1600" height="900" /></span><span className="cn">Wardrobes</span><span className="cd">Walk-in closets &amp; built-in wardrobes</span><span className="go">View designs →</span></a>
+      <a className="ccard" href="/collections/living"><span className="ccard-img"><Pic src="/img/collections/living/living-room-media-storage-philippines.jpg" alt="Living room with a media wall and integrated display storage. Berco sample design" sizes="(max-width:520px) 92vw, (max-width:820px) 45vw, (max-width:1080px) 30vw, 24vw" loading="lazy" width="1600" height="900" /></span><span className="cn">Living &amp; Media</span><span className="cd">TV consoles, media walls &amp; display cabinets</span><span className="go">View designs →</span></a>
+      <a className="ccard" href="/collections/bedrooms"><span className="ccard-img"><Pic src="/img/collections/bedrooms/bedroom-tufted-tailored-philippines.jpg" alt="Tailored bedroom with a paneled feature wall, upholstered bed and fitted bedside storage. Berco sample design" sizes="(max-width:520px) 92vw, (max-width:820px) 45vw, (max-width:1080px) 30vw, 24vw" loading="lazy" width="1600" height="900" /></span><span className="cn">Bedrooms</span><span className="cd">Headboard walls, nightstands &amp; wardrobes</span><span className="go">View designs →</span></a>
+      <a className="ccard" href="/collections/bathrooms"><span className="ccard-img"><Pic src="/img/collections/bathrooms/bathroom-dark-marble-vanity-philippines.jpg" alt="Dramatic bathroom with a wood and dark-marble vanity, round backlit mirror and a freestanding tub. Berco sample design" sizes="(max-width:520px) 92vw, (max-width:820px) 45vw, (max-width:1080px) 30vw, 24vw" loading="lazy" width="1600" height="900" /></span><span className="cn">Bathrooms</span><span className="cd">Vanities &amp; mirror cabinets</span><span className="go">View designs →</span></a>
+      <a className="ccard" href="/collections/dining"><span className="ccard-img"><Pic src="/img/collections/dining/dining-sideboard-display-philippines.jpg" alt="Dining area with a sideboard and display cabinetry in green and wood. Berco sample design" sizes="(max-width:520px) 92vw, (max-width:820px) 45vw, (max-width:1080px) 30vw, 24vw" loading="lazy" width="1600" height="900" /></span><span className="cn">Dining</span><span className="cd">Sideboards, bar &amp; display cabinets</span><span className="go">View designs →</span></a>
+      <a className="ccard" href="/collections/interior-systems"><span className="ccard-img"><Pic src="/img/collections/interior-systems/kitchen-workstation-sink-marble-island-philippines.jpg?v=2" alt="Multifunction workstation sink with a walnut board and colander set into a marble island. Berco sample design" sizes="(max-width:520px) 92vw, (max-width:820px) 45vw, (max-width:1080px) 30vw, 24vw" loading="lazy" width="1600" height="900" /></span><span className="cn">Interior Systems</span><span className="cd">Pull-outs, organizers &amp; workstation sinks</span><span className="go">View designs →</span></a>
+      <a className="ccard" href="/collections/whole-home"><span className="ccard-img"><Pic src="/img/collections/whole-home/alice-modern-minimalist-utopian-style-whole-ho-philippines.jpg" alt="A boutique-style dressing room with soft greige cabinetry, stone-veined panels and slim brass shelving. Berco sample design." sizes="(max-width:520px) 92vw, (max-width:820px) 45vw, (max-width:1080px) 30vw, 24vw" loading="lazy" width="1600" height="900" /></span><span className="cn">Whole Home</span><span className="cd">Matching cabinets for every room</span><span className="go">View designs →</span></a>
     </div>
   </div></section>
 
   <section className="feature reveal">
-    <Pic className="feature-img" tiers={[800]} src="/img/custom-interiors-philippine-home.jpg" alt="Open-plan custom interiors and cabinetry in a Philippine home. Berco design reference" sizes="(max-width:1039px) 798px, 100vw" loading="lazy" width="1760" height="1192" />
+    <Pic className="feature-img" tiers={[800]} src="/img/custom-interiors-philippine-home.jpg" alt="Open-plan custom interiors and cabinetry in a Philippine home. Berco sample design" sizes="(max-width:1039px) 798px, 100vw" loading="lazy" width="1760" height="1192" />
     <div className="scrim"></div>
-    <span className="cap capTop">Living · design reference</span>
+    <span className="cap capTop">Living · sample design</span>
     <div className="type">
-      <h2>Made to be<br/>lived in.</h2>
-      <p>Everyday cabinetry, composed with restraint.</p>
+      <h2>Living Room<br/>Cabinets</h2>
+      <p>TV consoles, display cabinets and storage made to fit your home.</p>
     </div>
   </section>
 
   <section id="process" className="band"><div className="shell">
-    <div className="sh reveal"><h2>How we design &amp; build your cabinetry.</h2><span className="eyebrow">How we work</span></div>
-    <p className="lead-txt reveal">Trust usually comes from a portfolio. Ours comes from process. You see exactly how it&rsquo;s made, and hear the truth about your space, before anything is built. The method is the proof.</p>
+    <div className="sh reveal"><h2>How It Works</h2><span className="eyebrow">Our process</span></div>
+    <p className="lead-txt reveal">From consultation to installation, here is what to expect.</p>
     <div className="pcar reveal" data-carousel>
       <div className="pcar-track">
         <article className="pslide">
-          <Pic src="/img/carousel/proc-01.jpg?v=2" alt="Dark-wood island kitchen in a bright home. Berco design reference" sizes="(max-width:720px) 86vw, (max-width:1080px) 47vw, 32vw" loading="lazy" width="1080" height="1350" />
-          <div className="pslide-txt"><span className="pnum">01</span><h3>Discover</h3><p>We visit, measure the room, and listen to how you actually live in it, before a single drawing.</p></div>
+          <Pic src="/img/carousel/proc-01.jpg?v=2" alt="Dark-wood island kitchen in a bright home. Berco sample design" sizes="(max-width:720px) 86vw, (max-width:1080px) 47vw, 32vw" loading="lazy" width="1080" height="1350" />
+          <div className="pslide-txt"><span className="pnum">01</span><h3>Consultation &amp; Site Visit</h3><p>Tell us what you need. We visit your space and take measurements.</p></div>
         </article>
         <article className="pslide">
           <Pic src="/img/carousel/proc-02.jpg?v=2" alt="Berco material and finish samples: oak, lacquer, quartz and hardware" sizes="(max-width:720px) 86vw, (max-width:1080px) 47vw, 32vw" loading="lazy" width="1080" height="1350" />
-          <div className="pslide-txt"><span className="pnum">02</span><h3>Design</h3><p>You see the layout, the real materials and hardware, and what each choice means, before you commit to anything.</p></div>
+          <div className="pslide-txt"><span className="pnum">02</span><h3>Design &amp; Quotation</h3><p>We send your design and quotation. You choose the materials, finishes and hardware.</p></div>
         </article>
         <article className="pslide">
-          <Pic src="/img/carousel/proc-03.jpg?v=2" alt="Warm dark-wood kitchen with glass display cabinets. Berco design reference" sizes="(max-width:720px) 86vw, (max-width:1080px) 47vw, 32vw" loading="lazy" width="1080" height="1350" />
-          <div className="pslide-txt"><span className="pnum">03</span><h3>Build</h3><p>Cut and finished on shared European production lines, then fitted by one team on site.</p></div>
+          <Pic src="/img/carousel/proc-03.jpg?v=2" alt="Warm dark-wood kitchen with glass display cabinets. Berco sample design" sizes="(max-width:720px) 86vw, (max-width:1080px) 47vw, 32vw" loading="lazy" width="1080" height="1350" />
+          <div className="pslide-txt"><span className="pnum">03</span><h3>Production</h3><p>Your cabinets are made on European production lines after you approve the design.</p></div>
         </article>
         <article className="pslide">
-          <Pic src="/img/carousel/proc-04.jpg?v=2" alt="Fitted walk-in wardrobe with a dresser island. Berco design reference" sizes="(max-width:720px) 86vw, (max-width:1080px) 47vw, 32vw" loading="lazy" width="1080" height="1350" />
-          <div className="pslide-txt"><span className="pnum">04</span><h3>Install</h3><p>Leveled, aligned, hardware calibrated, site cleaned, and checked against our turnover standard.</p></div>
+          <Pic src="/img/carousel/proc-04.jpg?v=2" alt="Fitted walk-in wardrobe with a dresser island. Berco sample design" sizes="(max-width:720px) 86vw, (max-width:1080px) 47vw, 32vw" loading="lazy" width="1080" height="1350" />
+          <div className="pslide-txt"><span className="pnum">04</span><h3>Installation</h3><p>Our team installs your cabinets, adjusts the doors and drawers, cleans the area and does a final check with you.</p></div>
         </article>
       </div>
       <button className="pcar-nav prev" type="button" aria-label="Previous">&#8249;</button>
       <button className="pcar-nav next" type="button" aria-label="Next">&#8250;</button>
       <div className="pcar-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
     </div>
-    <div className="acts reveal"><a className="link" href="/how-we-work">See the full process →</a></div>
+    <div className="acts reveal"><a className="link" href="/how-we-work">Learn more →</a></div>
   </div></section>
 
   <section id="precision" className="prec band"><div className="shell">
-    <div className="sh reveal"><h2>How your cabinetry is built.</h2><span className="eyebrow">Materials &amp; craft</span></div>
-    <p className="lead-txt reveal">Every Berco cabinet is specified to materials and hardware we can name, not vague promises. Here is what goes into it.</p>
+    <div className="sh reveal"><h2>Materials &amp; Hardware</h2><span className="eyebrow">What we use</span></div>
+    <p className="lead-txt reveal">Here are the materials and brands we use in our cabinets.</p>
     <div className="matgrid stag">
-      <div className="mat"><h3>Plywood carcases, as standard</h3><p>Our standard carcase is multi-layer solid-wood-veneer plywood, pressed with German MDI adhesive, F4-Star rated (no added formaldehyde), moisture-resistant and strong under load. Finished with aluminum kickboards as standard.</p></div>
-      <div className="mat"><h3>Quartz worktops</h3><p>Non-porous quartz surfaces: scratch-, stain- and heat-resistant, and simple to keep. Wine, oil and vinegar wipe clean.</p></div>
-      <div className="mat"><h3>Lacquer &amp; melamine finishes</h3><p>Eco-friendly lacquer in matte or high-gloss, and fine-texture melamine. Edges sealed with PUR and laser edge-banding for daily wear.</p></div>
-      <div className="mat"><h3>Blum &amp; Hettich soft-close</h3><p>Austrian and German hinge and drawer systems, calibrated by hand at installation so doors and drawers move the same way for years.</p></div>
-      <div className="mat"><h3>Kesseböhmer &amp; Peka storage</h3><p>European pull-out and fitted-storage systems: larders, corners and drawer inserts, fitted where the layout calls for them.</p></div>
-      <div className="mat"><h3>German machinery</h3><p>Manufactured on German board presses and edge-banding lines, built for consistency across every run, then finished and fitted by people.</p></div>
+      <div className="mat"><h3>Plywood Cabinets</h3><p>Our standard cabinet body is multi-layer plywood with German MDI adhesive. It is moisture-resistant and F4-Star rated (no added formaldehyde). Aluminum kickboards are included. Particle board and MDF are also available.</p></div>
+      <div className="mat"><h3>Quartz Countertops</h3><p>Resistant to scratches, stains and heat. Easy to clean, even with oil, wine and vinegar.</p></div>
+      <div className="mat"><h3>Lacquer &amp; Melamine Finishes</h3><p>Choose matte or glossy lacquer, or textured melamine. Edges are sealed with PUR or laser edge banding.</p></div>
+      <div className="mat"><h3>Blum &amp; Hettich Hardware</h3><p>Soft-close hinges and drawer slides from Austria and Germany. We adjust them during installation.</p></div>
+      <div className="mat"><h3>Kesseböhmer &amp; Peka Organizers</h3><p>Pantry pull-outs, corner units and drawer organizers from Germany and Switzerland.</p></div>
+      <div className="mat"><h3>Made with German Machines</h3><p>Boards are pressed and edges are sealed using German machines.</p></div>
     </div>
     <div className="matimgs stag">
-      <figure className="mimg"><Pic src="/img/materials-finishes-flatlay-philippines.jpg" alt="Berco material and finish samples: oak, lacquer, quartz and hardware. Design reference" sizes="(max-width:640px) 92vw, 31vw" loading="lazy" width="1040" height="1040" /></figure>
-      <figure className="mimg"><Pic src="/img/materials-neutral-palette-philippines.jpg" alt="Warm neutral material palette: boards, stone and textiles. Berco design reference" sizes="(max-width:640px) 92vw, 31vw" loading="lazy" width="1040" height="901" /></figure>
-      <figure className="mimg"><Pic src="/img/materials-moodboard-interior-philippines.jpg" alt="Material moodboard with interior finishes. Berco design reference" sizes="(max-width:640px) 92vw, 31vw" loading="lazy" width="1181" height="1181" /></figure>
+      <figure className="mimg"><Pic src="/img/materials-finishes-flatlay-philippines.jpg" alt="Berco material and finish samples: oak, lacquer, quartz and hardware. Sample design" sizes="(max-width:640px) 92vw, 31vw" loading="lazy" width="1040" height="1040" /></figure>
+      <figure className="mimg"><Pic src="/img/materials-neutral-palette-philippines.jpg" alt="Warm neutral material palette: boards, stone and textiles. Berco sample design" sizes="(max-width:640px) 92vw, 31vw" loading="lazy" width="1040" height="901" /></figure>
+      <figure className="mimg"><Pic src="/img/materials-moodboard-interior-philippines.jpg" alt="Material moodboard with interior finishes. Berco sample design" sizes="(max-width:640px) 92vw, 31vw" loading="lazy" width="1181" height="1181" /></figure>
     </div>
-    <p className="note reveal">We do not own the factory. Your cabinetry is cut and finished on European production lines we buy from, and we would rather say that than let you assume otherwise.</p>
+    <p className="note reveal">We do not own the factory. Your cabinets are made by our supplier on European production lines.</p>
   </div></section>
 
   <section id="planning" className="band"><div className="shell">
-    <div className="sh reveal"><h2>Planning a cabinetry project?</h2><span className="eyebrow">Good to know</span></div>
+    <div className="sh reveal"><h2>Planning Tips</h2><span className="eyebrow">Before you order</span></div>
     <div className="pcar reveal" data-carousel>
       <div className="pcar-track">
         <article className="pslide">
-          <Pic src="/img/carousel/plan-01.jpg?v=2" alt="Open-plan kitchen with a marble island and walnut cabinetry. Berco design reference" sizes="(max-width:720px) 86vw, (max-width:1080px) 47vw, 32vw" loading="lazy" width="1080" height="1350" />
-          <div className="pslide-txt"><span className="pnum">01</span><h3>It starts before production</h3><p>Layout, storage zones, appliance placement, counter flow, lighting and hardware, decided together before anything is built.</p></div>
+          <Pic src="/img/carousel/plan-01.jpg?v=2" alt="Open-plan kitchen with a marble island and walnut cabinetry. Berco sample design" sizes="(max-width:720px) 86vw, (max-width:1080px) 47vw, 32vw" loading="lazy" width="1080" height="1350" />
+          <div className="pslide-txt"><span className="pnum">01</span><h3>Plan your layout</h3><p>List your appliances and the items you need to store. We will plan the layout, lights and hardware with you before production.</p></div>
         </article>
         <article className="pslide">
-          <Pic src="/img/carousel/plan-02.jpg?v=2" alt="Fully fitted kitchen drawer system with organizers. Berco design reference" sizes="(max-width:720px) 86vw, (max-width:1080px) 47vw, 32vw" loading="lazy" width="1080" height="1350" />
-          <div className="pslide-txt"><span className="pnum">02</span><h3>Measurement matters</h3><p>Renders aren't enough. A proper site measurement is what makes a custom fit actually fit: around bulkheads, uneven walls and real ceiling heights.</p></div>
+          <Pic src="/img/carousel/plan-02.jpg?v=2" alt="Fully fitted kitchen drawer system with organizers. Berco sample design" sizes="(max-width:720px) 86vw, (max-width:1080px) 47vw, 32vw" loading="lazy" width="1080" height="1350" />
+          <div className="pslide-txt"><span className="pnum">02</span><h3>Get a site measurement</h3><p>We measure your walls, beams and ceiling height on site so your cabinets fit.</p></div>
         </article>
         <article className="pslide">
-          <Pic src="/img/carousel/plan-03.jpg?v=2" alt="Warm walnut living room with display cabinetry. Berco design reference" sizes="(max-width:720px) 86vw, (max-width:1080px) 47vw, 32vw" loading="lazy" width="1080" height="1350" />
-          <div className="pslide-txt"><span className="pnum">03</span><h3>Custom takes time</h3><p>Design, approvals, production and installation each take real time. We'll tell you what's realistic up front, not after you've committed.</p></div>
+          <Pic src="/img/carousel/plan-03.jpg?v=2" alt="Warm walnut living room with display cabinetry. Berco sample design" sizes="(max-width:720px) 86vw, (max-width:1080px) 47vw, 32vw" loading="lazy" width="1080" height="1350" />
+          <div className="pslide-txt"><span className="pnum">03</span><h3>Order early</h3><p>Custom cabinets take time to design, produce, ship and install. We will give you the timeline before you order.</p></div>
         </article>
         <article className="pslide">
-          <Pic src="/img/carousel/plan-04.jpg?v=2" alt="Bright cream-and-walnut island kitchen. Berco design reference" sizes="(max-width:720px) 86vw, (max-width:1080px) 47vw, 32vw" loading="lazy" width="1080" height="1350" />
-          <div className="pslide-txt"><span className="pnum">04</span><h3>Clear from the start</h3><p>What the site visit costs, the project stages and what affects the timeline are explained early, so expectations are aligned before money and materials are committed.</p></div>
+          <Pic src="/img/carousel/plan-04.jpg?v=2" alt="Bright cream-and-walnut island kitchen. Berco sample design" sizes="(max-width:720px) 86vw, (max-width:1080px) 47vw, 32vw" loading="lazy" width="1080" height="1350" />
+          <div className="pslide-txt"><span className="pnum">04</span><h3>Ask about fees</h3><p>We will tell you the site visit fee, payment terms and timeline before you pay anything.</p></div>
         </article>
       </div>
       <button className="pcar-nav prev" type="button" aria-label="Previous">&#8249;</button>
@@ -183,16 +183,16 @@ export default function Page() {
   </div></section>
 
   <section id="standard" className="band"><div className="shell">
-    <div className="sh reveal"><h2>Checked before turnover.</h2><span className="eyebrow">The Berco standard</span></div>
+    <div className="sh reveal"><h2>Final Check Before Turnover</h2><span className="eyebrow">What we check</span></div>
     <div className="chips stag">
-      <span className="chip">Leveling</span><span className="chip">Alignment</span><span className="chip">Reveal consistency</span>
-      <span className="chip">Hardware calibration</span><span className="chip">Cleanliness</span><span className="chip">Final check</span>
+      <span className="chip">Leveling</span><span className="chip">Alignment</span><span className="chip">Even door gaps</span>
+      <span className="chip">Doors &amp; drawers</span><span className="chip">Cleanliness</span><span className="chip">Final walk-through</span>
     </div>
   </div></section>
 
   <section id="about" className="jbc band"><div className="shell in">
-    <h2 className="reveal">JBC UNLTD CORP.</h2>
-    <p className="reveal">Operating in the Philippines since 2017, with experience in project coordination, import, and installation of premium home products. Support while Berco builds its own portfolio.</p>
+    <h2 className="reveal">JBC UNLTD CORP</h2>
+    <p className="reveal">Berco is a brand of JBC UNLTD CORP. The company has been importing and installing home products in the Philippines since 2017.</p>
   </div></section>
 
   {/* The Projects section is removed until there are real photographed installations.
@@ -200,12 +200,12 @@ export default function Page() {
       it reads as unfinished on a live site. Restore this block, with real photography,
       when Berco has installs to show. The honesty line it carried ("we won't show what
       we haven't built") is not lost: every collection page still labels its imagery a
-      design reference, and each detail page repeats it. */}
+      sample design, and each detail page repeats it. */}
 
   <section id="book" className="final band"><div className="shell reveal">
-    <h2>Would you like us to review your space and guide you through the design process?</h2>
-    <a className="btn" href="/contact">Book a design consultation →</a>
-    <p className="fee">The design consultation is free. The site measurement visit is paid, and credited to your project when you go ahead.</p>
+    <h2>Need a Quote for Your Space?</h2>
+    <a className="btn" href="/contact">Book a free consultation →</a>
+    <p className="fee">Design consultation is free. Site visits have a fee, which we deduct from your total when you proceed with your project.</p>
   </div></section>
 
   </main>

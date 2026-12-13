@@ -97,7 +97,7 @@ export default function InquiryForm() {
     }
 
     setState('failed')
-    setFailMsg(data.error || 'Something went wrong at our end.')
+    setFailMsg(data.error || 'Something went wrong. Please try again.')
     requestAnimationFrame(() => alertRef.current && alertRef.current.focus())
   }
 
@@ -105,11 +105,10 @@ export default function InquiryForm() {
     return (
       <div className="formdone" ref={doneRef} tabIndex={-1} role="status">
         <span className="eyebrow">Received</span>
-        <h2>Thank you, {v.name.split(' ')[0] || 'and welcome'}.</h2>
-        <p>Your inquiry is with our design team. Someone will reply within one working day, usually
+        <h2>Thank you, {v.name.split(' ')[0] || 'and welcome'}</h2>
+        <p>We received your inquiry. Someone will reply within one working day, usually
           sooner. If it is urgent, call <a href="tel:+639178000730">0917 800 0730</a>.</p>
-        <p className="formnext">While you wait, the <a href="/catalogues/2026-catalogue">2026 catalogue</a> shows
-          the range, and <a href="/how-we-work">how we work</a> walks through what happens next.</p>
+        <p className="formnext">You can also view our <a href="/catalogues/2026-catalogue">2026 catalogue</a> or read <a href="/how-we-work">how to order</a>.</p>
       </div>
     )
   }
@@ -131,8 +130,7 @@ export default function InquiryForm() {
     <form className="iform" onSubmit={submit} noValidate>
       {state === 'failed' && (
         <div className="formfail" role="alert" tabIndex={-1} ref={alertRef}>
-          <p><strong>{failMsg}</strong> Nothing you typed is lost. Send it as an email instead
-            and it will arrive the same way.</p>
+          <p><strong>{failMsg}</strong> Your details are saved on this page. You can send them by email instead.</p>
           <a className="btn" href={composeFallback(v)}>Send this as an email →</a>
           <p className="formfail-alt">Or message us on <a href="https://m.me/bercophilippines" rel="noopener">Facebook</a>,
             or call <a href="tel:+639178000730">0917 800 0730</a>.</p>
@@ -146,7 +144,7 @@ export default function InquiryForm() {
 
       {step === 0 && (
         <fieldset className="qs-step">
-          <legend ref={stepRef} tabIndex={-1}>What are you planning?</legend>
+          <legend ref={stepRef} tabIndex={-1}>What do you need?</legend>
           <div className="qs-opts">
             {PLANS.map((p) => (
               <button type="button" key={p} className={`qs-opt${v.plan === p ? ' on' : ''}`}
@@ -171,7 +169,7 @@ export default function InquiryForm() {
       )}
 
       {step === 2 && (<>
-      <p className="qs-q" ref={stepRef} tabIndex={-1}>Where can we reach you?</p>
+      <p className="qs-q" ref={stepRef} tabIndex={-1}>Your contact details</p>
       <div className="fldrow">
         <p className="fld">
           <label htmlFor="name">Your name <span aria-hidden="true">*</span></label>
@@ -186,7 +184,7 @@ export default function InquiryForm() {
       </div>
 
       <details className="fldmore">
-        <summary>Add an email or a few details <span className="opt">Optional</span></summary>
+        <summary>Add email or message <span className="opt">Optional</span></summary>
         <div className="fldmore-in">
           <div className="fldrow">
             <p className="fld">
@@ -195,13 +193,13 @@ export default function InquiryForm() {
               <Err k="email" />
             </p>
             <p className="fld">
-              <label htmlFor="location">Where is the project?</label>
+              <label htmlFor="location">Project location</label>
               <input type="text" autoComplete="address-level2" placeholder="Cebu City" {...field('location')} />
             </p>
           </div>
           <p className="fld">
-            <label htmlFor="message">Tell us about the space</label>
-            <textarea rows={4} placeholder="The room, roughly how big, what is not working about it now, anything that helps us prepare." {...field('message')} />
+            <label htmlFor="message">Message</label>
+            <textarea rows={4} placeholder="Room size, design you like, budget, or any questions" {...field('message')} />
           </p>
         </div>
       </details>
@@ -223,8 +221,7 @@ export default function InquiryForm() {
         <button className="btn" type="submit" disabled={state === 'sending'}>
           {state === 'sending' ? 'Sending…' : 'Send inquiry →'}
         </button>
-        <p className="formnote">We reply within one working day. Your details are used to answer
-          this inquiry and nothing else. We do not sell or share them.</p>
+        <p className="formnote">We reply within one working day. We only use your details to answer your inquiry. We do not sell or share them.</p>
       </div>}
     </form>
   )

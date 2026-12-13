@@ -21,7 +21,7 @@ export function generateMetadata({ params }) {
     description: c.seoDesc,
     keywords: c.keywords,
     alternates: { canonical: `/collections/${params.slug}` },
-    openGraph: { type: 'website', url, siteName: 'Berco', title: c.seoTitle, description: c.seoDesc, images: [{ url: hero, alt: `${c.name}. Berco design reference` }] },
+    openGraph: { type: 'website', url, siteName: 'Berco', title: c.seoTitle, description: c.seoDesc, images: [{ url: hero, alt: `${c.name}. Berco sample design` }] },
     twitter: { card: 'summary_large_image', title: c.seoTitle, description: c.seoDesc, images: [hero] },
     robots: { index: true, follow: true },
   }
@@ -93,7 +93,7 @@ export default function Collection({ params }) {
             ? <Pic className="cover-img" src={img(hero.src)} alt={hero.alt} sizes="(min-width:1240px) 1136px, (min-width:820px) 960px, 905px" loading="eager" fetchPriority="high" width="1600" height="1000" />
             : <div className="cover-img ph pa" />}
           <div className="scrim"></div>
-          {hero && <span className="cap">{c.name} · design reference</span>}
+          {hero && <span className="cap">{c.name} · sample design</span>}
           {/* TITLE ONLY on the photograph, the same structural repair the
               homepage took on 2026-10-03 and for the same measured reason.
 
@@ -123,22 +123,22 @@ export default function Collection({ params }) {
             <p className="lead">{c.lead}</p>
           </div>
           <div className="acts">
-            <a className="btn" href="/contact">Book a design consultation →</a>
-            <a className="link" href="/#collections">All collections</a>
+            <a className="btn" href="/contact">Book a free consultation →</a>
+            <a className="link" href="/#collections">All products</a>
           </div>
         </div>
       </div></header>
 
       <section className="band"><div className="shell catbody reveal">
         <p className="catlead">{c.body}</p>
-        <p className="refnote">Every image here is a design reference, a starting point for your space, not a completed Berco project.</p>
+        <p className="refnote">All images are sample designs, not finished projects. We can change the size, color and layout for your space.</p>
       </div></section>
 
       <PriceGuide slug={params.slug} />
 
       {c.types && (
         <section className="band"><div className="shell">
-          <div className="sh reveal"><h2>The range.</h2><span className="eyebrow">{c.name}</span></div>
+          <div className="sh reveal"><h2>Types</h2><span className="eyebrow">{c.name}</span></div>
           <div className="typegrid stag">
             {c.types.map((t, i) => (
               <div className="typecard" key={i}><h3>{t.name}</h3><p>{t.line}</p></div>
@@ -149,8 +149,8 @@ export default function Collection({ params }) {
 
       {imgs.length > 0 && (
         <section className="band"><div className="shell">
-          <div className="sh reveal"><h2>{c.name}, in reference.</h2><span className="eyebrow">Design references</span></div>
-          <p className="galnote reveal">Tap any design to open it larger, with the details.</p>
+          <div className="sh reveal"><h2>Sample Designs</h2><span className="eyebrow">{c.name}</span></div>
+          <p className="galnote reveal">Tap a photo to see the details.</p>
           <div className="rgrid stag">
             {imgs.map((im) => (
               <a className="rcard" href={`/collections/${params.slug}/${im.slug}`} key={im.slug}>
@@ -183,7 +183,7 @@ export default function Collection({ params }) {
 
       {c.features && (
         <section className="band"><div className="shell">
-          <div className="sh reveal"><h2>Built in as standard.</h2><span className="eyebrow">Features</span></div>
+          <div className="sh reveal"><h2>Features</h2><span className="eyebrow">What you get</span></div>
           <div className="chips reveal">
             {c.features.map((f, i) => <span className="chip" key={i}>{f}</span>)}
           </div>
@@ -191,27 +191,27 @@ export default function Collection({ params }) {
       )}
 
       <section className="prec band"><div className="shell reveal">
-        <div className="sh"><h2>How your cabinetry is built.</h2><span className="eyebrow">Materials &amp; craft</span></div>
-        <p className="catlead">Quartz worktops, multi-layer plywood carcases with aluminum kickboards, sealed PUR &amp; laser edges, and calibrated Austrian and German soft-close hardware, specified to materials we can name, then measured and fitted by one team.</p>
-        <div className="acts"><a className="link" href="/#precision">See materials &amp; craft →</a></div>
+        <div className="sh"><h2>Materials &amp; Hardware</h2><span className="eyebrow">What we use</span></div>
+        <p className="catlead">Quartz countertops, multi-layer plywood cabinets with aluminum kickboards, PUR and laser-sealed edges, and soft-close hardware from Austria and Germany. Other materials are available.</p>
+        <div className="acts"><a className="link" href="/#precision">View materials →</a></div>
       </div></section>
 
       <section className="band"><div className="shell">
-        <div className="sh reveal"><h2>Other collections.</h2><span className="eyebrow">Explore</span></div>
+        <div className="sh reveal"><h2>More Products</h2><span className="eyebrow">Shop by room</span></div>
         <div className="othergrid stag">
           {others.map((s) => (
             <a className="otile" href={`/collections/${s}`} key={s}>
               <span className="on">{CATS[s].name}</span>
-              <span className="go">Explore →</span>
+              <span className="go">View designs →</span>
             </a>
           ))}
         </div>
       </div></section>
 
       <section id="book" className="final band"><div className="shell reveal">
-        <h2>Would you like us to review your space and guide you through the design process?</h2>
-        <a className="btn" href="/contact">Book a design consultation →</a>
-        <p className="fee">The design consultation is free. The site measurement visit is paid, and credited to your project when you go ahead.</p>
+        <h2>Need a Quote for Your Space?</h2>
+        <a className="btn" href="/contact">Book a free consultation →</a>
+        <p className="fee">Design consultation is free. Site visits have a fee, which we deduct from your total when you proceed with your project.</p>
       </div></section>
 
       </main>

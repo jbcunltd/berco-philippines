@@ -6,13 +6,13 @@ const SITE = 'https://www.bercohome.com'
 
 export const metadata = {
   title: 'Catalogues: Read or Download | Berco',
-  description: 'The Berco catalogues: the 2026 Catalogue, Interior Systems, Materials & Finishes, and the Technical Specification. Read each one here or download the PDF.',
+  description: 'The Berco catalogues: the 2026 Catalogue, Interior Systems, Materials & Finishes, and the Technical Specification. View online or download the PDF.',
   keywords: ['Berco catalogue', 'cabinetry catalogue Philippines', 'interior systems catalogue', 'kitchen materials catalogue Philippines'],
   alternates: { canonical: '/catalogues' },
   openGraph: {
     type: 'website', url: `${SITE}/catalogues`, siteName: 'Berco',
     title: 'Catalogues: Read or Download | Berco',
-    description: 'The Berco catalogues: collections, interior systems, materials and technical specification. Read them here or download the PDFs.',
+    description: 'View or download the Berco catalogues: designs, kitchen organizers, materials and technical specifications.',
     images: [{ url: `${SITE}/img/covers/catalogue-2026-cover.jpg`, alt: 'Berco 2026 Catalogue cover' }],
   },
   robots: { index: true, follow: true },
@@ -56,9 +56,9 @@ export default function Catalogues() {
 
       <section className="band pgintro"><div className="shell">
         <div className="masthead"><span><a href="/" className="crumb">Berco</a> · Catalogues</span><span>Philippines</span></div>
-        <span className="eyebrow">The books</span>
-        <h1>Catalogues.</h1>
-        <p className="lead">How a Berco kitchen is planned, what goes inside it, and what it is made of, in four books. Read each one right here, page by page, or download the PDF.</p>
+        <span className="eyebrow">Free download</span>
+        <h1>Catalogues</h1>
+        <p className="lead">View our four catalogues online or download the PDF.</p>
       </div></section>
 
       <section className="band"><div className="shell">
@@ -93,9 +93,9 @@ export default function Catalogues() {
       </div></section>
 
       <section id="book" className="final band"><div className="shell reveal">
-        <h2>Would you like us to review your space and guide you through the design process?</h2>
-        <a className="btn" href="/contact">Book a design consultation →</a>
-        <p className="fee">The design consultation is free. The site measurement visit is paid, and credited to your project when you go ahead.</p>
+        <h2>Need a Quote for Your Space?</h2>
+        <a className="btn" href="/contact">Book a free consultation →</a>
+        <p className="fee">Design consultation is free. Site visits have a fee, which we deduct from your total when you proceed with your project.</p>
       </div></section>
 
       </main>

@@ -117,7 +117,7 @@ export default function Prices() {
       </div></section>
 
       <section id="book" className="final band"><div className="shell">
-        <h2>Need a quote for your space?</h2>
+        <h2>Need a Quote for Your Space?</h2>
         <a className="btn" href="/contact">Book a free consultation →</a>
         <p className="fee">Design consultation is free. Site visits have a fee, which we deduct from your total when you proceed with your project.</p>
       </div></section>

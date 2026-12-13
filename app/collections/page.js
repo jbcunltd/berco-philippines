@@ -6,14 +6,14 @@ const SITE = 'https://www.bercohome.com'
 
 export const metadata = {
   title: 'Collections: Custom Cabinetry by Space | Berco',
-  description: 'Berco custom cabinetry by space: kitchens, wardrobes, living & media, bedrooms, bathrooms and dining for Philippine homes. Explore each collection.',
+  description: 'Custom cabinets in the Philippines for kitchens, closets, living rooms, bedrooms, bathrooms and dining rooms. View sample designs and prices from Berco.',
   keywords: ['custom cabinetry collections Philippines', 'kitchen wardrobe cabinetry Philippines', 'built-in storage Philippines', 'Berco collections'],
   alternates: { canonical: '/collections' },
   openGraph: {
     type: 'website', url: `${SITE}/collections`, siteName: 'Berco',
     title: 'Collections: Custom Cabinetry by Space | Berco',
-    description: 'Custom cabinetry by space: kitchens, wardrobes, living, bedrooms, bathrooms and dining for Philippine homes.',
-    images: [{ url: `${SITE}/img/custom-kitchen-cabinetry-philippines.jpg`, alt: 'Berco custom cabinetry design reference' }],
+    description: 'Custom cabinets for kitchens, closets, living rooms, bedrooms, bathrooms and dining rooms in the Philippines.',
+    images: [{ url: `${SITE}/img/custom-kitchen-cabinetry-philippines.jpg`, alt: 'Berco custom cabinetry sample design' }],
   },
   robots: { index: true, follow: true },
 }
@@ -55,9 +55,9 @@ export default function Collections() {
 
       <section className="band pgintro"><div className="shell">
         <div className="masthead"><span><a href="/" className="crumb">Berco</a> · Collections</span><span>Philippines</span></div>
-        <span className="eyebrow">What we make</span>
-        <h1>Cabinetry, by space.</h1>
-        <p className="lead">Kitchens, wardrobes, living and media, bedrooms, bathrooms and dining. Custom cabinetry designed, measured and built for how each room is actually used. Every image is a design reference.</p>
+        <span className="eyebrow">Shop by room</span>
+        <h1>Our Products</h1>
+        <p className="lead">Custom cabinets for your kitchen, bedroom, bathroom, living room and dining room. All images are sample designs.</p>
       </div></section>
 
       <section className="band"><div className="shell">
@@ -70,7 +70,7 @@ export default function Collections() {
                   these eight tiles the 1200px file and soften them, which is the regression
                   that got the 1,200px ladder reverted on 2026-09-17. Declare the painted
                   width instead. */}
-              <Pic src={first(s)} alt={`${CATS[s].name}. Berco custom cabinetry design reference`} sizes="815px" loading="lazy" width="1600" height="900" />
+              <Pic src={first(s)} alt={`${CATS[s].name}. Berco custom cabinetry sample design`} sizes="815px" loading="lazy" width="1600" height="900" />
               <span className="lbl"><span className="cn">{CATS[s].name}</span><span className="go">Explore →</span></span>
             </a>
           ))}
@@ -78,9 +78,9 @@ export default function Collections() {
       </div></section>
 
       <section id="book" className="final band"><div className="shell reveal">
-        <h2>Would you like us to review your space and guide you through the design process?</h2>
-        <a className="btn" href="/contact">Book a design consultation →</a>
-        <p className="fee">The design consultation is free. The site measurement visit is paid, and credited to your project when you go ahead.</p>
+        <h2>Need a Quote for Your Space?</h2>
+        <a className="btn" href="/contact">Book a free consultation →</a>
+        <p className="fee">Design consultation is free. Site visits have a fee, which we deduct from your total when you proceed with your project.</p>
       </div></section>
 
       </main>

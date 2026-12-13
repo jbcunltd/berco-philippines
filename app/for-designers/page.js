@@ -11,7 +11,7 @@ export const metadata = {
     type: 'website', url: `${SITE}/for-designers`, siteName: 'Berco',
     title: 'For Designers & Architects: Catalogues & Specification | Berco',
     description: 'Download the Berco catalogue, the Interior Systems catalogue, the Materials & Finishes library and the technical specification. Specification support for architects and designers.',
-    images: [{ url: `${SITE}/img/custom-interiors-philippine-home.jpg`, alt: 'Berco custom interiors design reference' }],
+    images: [{ url: `${SITE}/img/custom-interiors-philippine-home.jpg`, alt: 'Berco custom interiors sample design' }],
   },
   robots: { index: true, follow: true },
 }
@@ -26,16 +26,16 @@ const schema = {
 }
 
 const DOWNLOADS = [
-  { t: 'Berco Catalogue 2026', d: 'The full brand catalogue: collections, materials, the making process and the Berco turnover standard.', href: '/catalogues/2026-catalogue', meta: 'PDF', cover: '/img/covers/catalogue-2026-cover.jpg', coverAlt: 'Cover of the Berco Catalogue 2026' },
-  { t: 'Interior Systems Catalogue', d: 'The complete fitted-storage, organization and sink range: drawer organization, larders, corner solutions, worktop integration, sinks & taps, with codes, sizes and cabinet fits.', href: '/catalogues/interior-systems', meta: 'PDF', cover: '/img/covers/interior-systems-cover.jpg?v=2', coverAlt: 'Cover of the Berco Interior Systems specification catalogue' },
-  { t: 'Technical Specification', d: 'Carcase and board, the nine door-front types, edging, countertops, hardware and production. Every material named, with the codes and figures you specify against. A print-friendly PDF.', href: '/catalogues/technical-specification', meta: 'PDF \u00b7 10pp', cover: '/img/covers/technical-spec-cover.jpg', coverAlt: 'Cover of the Berco Technical Specification' },
-  { t: 'Materials & Finishes 2026', d: 'Two complete schemes and a comparison of the four ways a door edge can be finished, then Part One, the selection, 50 finishes edited down to a working palette, each family shown in a room and as cabinetry. Part Two is the complete range, more than 300 finishes, grouped by the material each is made from: melamine, film, lacquer, high-gloss UV, powder-coat, PET, veneer, leather, quartz and sintered stone worktops, and carcase panels. Every swatch carries its material code, so a finish can be scheduled and checked against the specification directly. Room approvals, care notes and an A–Z index at the back.', href: '/catalogues/materials-finishes', meta: 'PDF · 48pp', cover: '/img/covers/materials-finishes-cover.jpg', coverAlt: 'Cover of the Berco Materials and Finishes 2026 library' },
+  { t: 'Berco Catalogue 2026', d: 'Our full catalogue: designs, materials, production and installation.', href: '/catalogues/2026-catalogue', meta: 'PDF', cover: '/img/covers/catalogue-2026-cover.jpg', coverAlt: 'Cover of the Berco Catalogue 2026' },
+  { t: 'Interior Systems Catalogue', d: 'Drawer organizers, pantry pull-outs, corner units, countertop accessories, sinks and faucets, with codes, sizes and cabinet fits.', href: '/catalogues/interior-systems', meta: 'PDF', cover: '/img/covers/interior-systems-cover.jpg?v=2', coverAlt: 'Cover of the Berco Interior Systems specification catalogue' },
+  { t: 'Technical Specification', d: 'Cabinet body, nine door types, edge banding, countertops, hardware and production, with codes and figures. Print-friendly PDF.', href: '/catalogues/technical-specification', meta: 'PDF \u00b7 10pp', cover: '/img/covers/technical-spec-cover.jpg', coverAlt: 'Cover of the Berco Technical Specification' },
+  { t: 'Materials & Finishes 2026', d: 'More than 300 finishes, including melamine, lacquer, high-gloss UV, powder coat, PET, veneer, leather, quartz and sintered stone. Includes two sample designs, 50 recommended finishes, material codes and care notes.', href: '/catalogues/materials-finishes', meta: 'PDF · 48pp', cover: '/img/covers/materials-finishes-cover.jpg', coverAlt: 'Cover of the Berco Materials and Finishes 2026 library' },
 ]
 
 const GET = [
-  { t: 'Named specification', p: 'Real materials and hardware you can put on a schedule: multi-layer plywood carcases with aluminum kickboards (with MDF, particleboard or full aluminum cabinetry offered to suit the project), quartz, PUR and laser-sealed edges, Kesseböhmer and Peka fittings, with sizes and cabinet fits, not vague promises.' },
-  { t: 'One team, drawing to install', p: 'The people who draw it coordinate the make and the install. Fewer hand-offs, one point of accountability from concept to turnover.' },
-  { t: 'The truth, up front', p: 'Honest lead times and what drives them, and where a layout won’t work. Told to you before anything is ordered, so your drawings hold.' },
+  { t: 'Complete specifications', p: 'Multi-layer plywood cabinets with aluminum kickboards, with MDF, particle board or full aluminum also available. Quartz countertops, PUR and laser-sealed edges, and Kesseböhmer and Peka organizers, with sizes and cabinet fits.' },
+  { t: 'One team from design to installation', p: 'The same team handles the drawings, production and installation, so you only need one contact.' },
+  { t: 'Clear lead times', p: 'We will give you the lead time before you order, and tell you early if a layout will not work.' },
 ]
 
 export default function ForDesigners() {
@@ -63,13 +63,13 @@ export default function ForDesigners() {
 
       <section className="band pgintro"><div className="shell">
         <div className="masthead"><span><a href="/" className="crumb">Berco</a> · For designers</span><span>Philippines</span></div>
-        <span className="eyebrow">For architects &amp; designers</span>
-        <h1>Specify with confidence.</h1>
-        <p className="lead">Everything you need to draw Berco into a project: the catalogues, the technical specification, and a team that answers at specification stage. Named materials and hardware, real sizes and cabinet fits, and honest lead times before anything is ordered.</p>
+        <span className="eyebrow">Trade</span>
+        <h1>For Architects &amp; Designers</h1>
+        <p className="lead">Download our catalogues and technical specifications for your projects. Our team can help with materials, sizes, cabinet fits and lead times.</p>
       </div></section>
 
       <section className="band"><div className="shell">
-        <div className="sh reveal"><h2>Download the catalogues.</h2><span className="eyebrow">Resources</span></div>
+        <div className="sh reveal"><h2>Download Our Catalogues</h2><span className="eyebrow">Resources</span></div>
         <div className="dlgrid stag">
           {DOWNLOADS.map((f) => (
             <a className="dlcard" href={f.href} key={f.t}>
@@ -83,11 +83,11 @@ export default function ForDesigners() {
             </a>
           ))}
         </div>
-        <p className="note reveal">Prices are quoted per project on a proposal, not in the catalogues. For a live specification, talk to a Berco designer.</p>
+        <p className="note reveal">Prices are not in the catalogues. Please contact us for a quotation.</p>
       </div></section>
 
       <section className="band"><div className="shell">
-        <div className="sh reveal"><h2>What you get, working with Berco.</h2><span className="eyebrow">Specification support</span></div>
+        <div className="sh reveal"><h2>Why Work With Us</h2><span className="eyebrow">Project support</span></div>
         <div className="proc stag">
           {GET.map((g, i) => (
             <div className="procstep" key={i}>
@@ -99,8 +99,8 @@ export default function ForDesigners() {
       </div></section>
 
       <section className="jbc band"><div className="shell in">
-        <h2 className="reveal">Explore the range first.</h2>
-        <p className="reveal">See the collections and the full Interior Systems range in reference before you specify. Every image is a design reference, not a completed project. The honest way we show a new brand.</p>
+        <h2 className="reveal">View Our Designs</h2>
+        <p className="reveal">See our designs and kitchen organizers. All images are sample designs, not finished projects.</p>
         <div className="acts reveal" style={{ marginTop: '18px' }}>
           <a className="link" href="/collections/interior-systems">Interior Systems →</a>
           <a className="link" href="/#collections" style={{ marginLeft: '22px' }}>All collections →</a>
@@ -108,9 +108,9 @@ export default function ForDesigners() {
       </div></section>
 
       <section id="inquire" className="final band"><div className="shell reveal">
-        <h2>Trade &amp; specification inquiries.</h2>
-        <a className="btn" href="mailto:sales@bercohome.com?subject=Trade%20%2F%20specification%20inquiry">Start a trade inquiry →</a>
-        <p className="fee">For architects, interior designers and project teams. Tell us the project and stage, and we&rsquo;ll get you what you need.</p>
+        <h2>Have a Project?</h2>
+        <a className="btn" href="mailto:sales@bercohome.com?subject=Trade%20%2F%20specification%20inquiry">Email us →</a>
+        <p className="fee">For architects, interior designers and project teams. Send us your project details and we will reply with what you need.</p>
       </div></section>
 
       </main>

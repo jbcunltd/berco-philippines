@@ -36,11 +36,11 @@ export default function SiteFooter() {
           {ORDER.map((s) => <a href={`/collections/${s}`} key={s}>{CATS[s].name}</a>)}
         </div>
         <div className="footcol">
-          <h3>Studio</h3>
+          <h3>About Berco</h3>
           <a href="/collections">Collections</a>
           <a href="/prices">Prices</a>
           <a href="/catalogues">Catalogues</a>
-          <a href="/how-we-work">How we work</a>
+          <a href="/how-we-work">How to order</a>
           <a href="/for-designers">For designers</a>
           <a href="/#precision">Materials</a>
           <a href="/contact">Contact</a>

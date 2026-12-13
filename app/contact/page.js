@@ -7,7 +7,7 @@ const SITE = 'https://www.bercohome.com'
 export const metadata = {
   title: 'Contact Berco | Custom Cabinetry Inquiries, Philippines',
   description:
-    'Send a cabinetry inquiry to Berco. Tell us the room, the timeline and what is not working now, and we reply within one working day. Mandaluyong and Cebu.',
+    'Get a quote for custom kitchens, closets and cabinets. Send us your inquiry and we will reply within one working day. Offices in Mandaluyong and Cebu.',
   keywords: ['contact Berco', 'cabinetry inquiry Philippines', 'custom kitchen quote Cebu', 'book a design consultation'],
   alternates: { canonical: '/contact' },
   openGraph: {
@@ -15,10 +15,10 @@ export const metadata = {
     url: `${SITE}/contact`,
     siteName: 'Berco',
     title: 'Contact Berco | Custom Cabinetry Inquiries',
-    description: 'Tell us about your space. We reply within one working day.',
+    description: 'Get a quote for your kitchen, closet or cabinets. We reply within one working day.',
     images: [{ url: `${SITE}/img/custom-kitchen-cabinetry-philippines.jpg`, alt: 'Berco custom cabinetry' }],
   },
-  twitter: { card: 'summary_large_image', title: 'Contact Berco', description: 'Tell us about your space. We reply within one working day.' },
+  twitter: { card: 'summary_large_image', title: 'Contact Berco', description: 'Get a quote for your kitchen, closet or cabinets. We reply within one working day.' },
   robots: { index: true, follow: true },
 }
 
@@ -96,10 +96,9 @@ export default function Contact() {
       <section className="band contact-top"><div className="shell">
         <div className="masthead"><span>Contact</span><span>Philippines</span></div>
         <div className="contact-head">
-          <span className="eyebrow">Start here</span>
-          <h1>Tell us about your space.</h1>
-          <p className="lead">A few details are enough to begin. We will come back within one working
-            day with the next step. No obligation, and no pressure to decide anything yet.</p>
+          <span className="eyebrow">Contact us</span>
+          <h1>Get a Quote</h1>
+          <p className="lead">Tell us about your space and we will reply within one working day.</p>
         </div>
 
         {/* ~90% of this traffic is on a phone, where the natural actions are one tap each.
@@ -125,13 +124,13 @@ export default function Contact() {
       <section className="band"><div className="shell contact-grid">
         <div className="contact-form">
           <div className="formlead reveal">
-            <span className="eyebrow">Or send the details</span>
-            <h2>Rather not call yet?</h2>
-            <p>Four things and we can come back to you properly. No need to explain everything now.</p>
+            <span className="eyebrow">Inquiry form</span>
+            <h2>Send Us a Message</h2>
+            <p>Fill out the form and we will contact you.</p>
           </div>
           <noscript>
             <div className="formfail">
-              <p><strong>This form needs JavaScript.</strong> Email us instead and we will pick it up the same way.</p>
+              <p><strong>This form needs JavaScript.</strong> Please email us instead.</p>
               <a className="btn" href="mailto:sales@bercohome.com?subject=Cabinetry%20inquiry">Email sales@bercohome.com →</a>
             </div>
           </noscript>
@@ -140,7 +139,7 @@ export default function Contact() {
 
         <aside className="contact-side">
           <div className="cside">
-            <h2>Reach us directly</h2>
+            <h2>Call or Message Us</h2>
             <p className="cside-item">
               <span className="cside-k">Email</span>
               <a href="mailto:sales@bercohome.com">sales@bercohome.com</a>
@@ -163,7 +162,7 @@ export default function Contact() {
             {/* "Where are you located?" was the third most-asked question in the Berco inbox
                 and the site had no answer anywhere. These are offices with a product
                 showcase — never described as showrooms. */}
-            <h2>Where we are</h2>
+            <h2>Our Offices</h2>
             <p className="cside-item">
               <span className="cside-k">Metro Manila</span>
               <span>Mandaluyong: office and product showcase</span>
@@ -177,10 +176,7 @@ export default function Contact() {
               <span className="cside-k">Visayas</span>
               <span>Cebu: office and product showcase</span>
             </p>
-            <p className="cside-note">You are welcome to come and see the materials, hardware and
-              finishes in person. Visits are by appointment so a designer is free to walk you
-              through it. Tell us above which is easier for you and we will send the address
-              with a time.</p>
+            <p className="cside-note">Visit us to see our materials, hardware and finishes. By appointment only. Please tell us which office is nearer to you and we will send the address and schedule.</p>
           </div>
 
         </aside>
@@ -190,27 +186,25 @@ export default function Contact() {
           left the left column dead-ending into empty space on desktop. As a full-width band
           the four steps get the room to read as the sequence they actually are. */}
       <section className="band"><div className="shell">
-        <div className="sh reveal"><h2>What happens next.</h2><span className="eyebrow">After you send</span></div>
+        <div className="sh reveal"><h2>What Happens Next</h2><span className="eyebrow">After you inquire</span></div>
         <ol className="nextgrid stag">
           <li><span className="nextnum">01</span><h3>We reply</h3>
-            <p>Within one working day, usually sooner, from a designer rather than an auto-responder.</p></li>
-          <li><span className="nextnum">02</span><h3>We talk through the space</h3>
-            <p>The room, the layout, how you actually use it, and what your budget needs to cover.</p></li>
+            <p>Our designer will contact you within one working day.</p></li>
+          <li><span className="nextnum">02</span><h3>We discuss your project</h3>
+            <p>We will ask about the room, the layout, your needs and your budget.</p></li>
           <li><span className="nextnum">03</span><h3>We visit and measure</h3>
-            <p>Nothing is quoted off a guess. We come to the space and take it down properly.</p></li>
-          <li><span className="nextnum">04</span><h3>You get a design and a quotation</h3>
-            <p>In writing, within 7 working days of an agreed scope.</p></li>
+            <p>We visit your space and take the exact measurements.</p></li>
+          <li><span className="nextnum">04</span><h3>You receive your design and quotation</h3>
+            <p>Within 7 working days after we agree on the scope.</p></li>
         </ol>
-        <p className="nextnote reveal">The design consultation is free. The site measurement visit is paid, and it is
-          credited to your project when you go ahead. We tell you what it costs in the
-          conversation, before you commit to anything.</p>
+        <p className="nextnote reveal">Design consultation is free. Site visits have a fee, which we deduct from your total when you proceed with your project. We will tell you the fee before we book the visit.</p>
       </div></section>
 
       <section className="band"><div className="shell tradeband reveal">
         <div className="tradeband-txt">
           <span className="eyebrow">Trade</span>
           <h2>Working with a designer or architect?</h2>
-          <p>There is a separate route for trade specification: drawings, material schedules and lead times.</p>
+          <p>See our catalogues, technical specifications and lead times for professionals.</p>
         </div>
         <a className="btn" href="/for-designers">For designers →</a>
       </div></section>

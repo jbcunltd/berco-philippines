@@ -87,7 +87,7 @@ export default function Reference({ params }) {
     caption: im.alt,
     description: im.blurb,
     contentUrl: `${SITE}${src}`,
-    creditText: im.proposal ? 'Berco design proposal' : 'Berco design reference',
+    creditText: im.proposal ? 'Berco design proposal' : 'Berco sample design',
     isPartOf: { '@type': 'CollectionPage', name: c.name, url: `${SITE}/collections/${params.slug}` },
     // NO author, creator or copyrightNotice here, and they must not come back.
     // These are supplier renders. We did not photograph them, draw them or
@@ -153,7 +153,7 @@ export default function Reference({ params }) {
 
         <div className="refhead reveal">
           <div className="refmeta">
-            <span className="eyebrow">{c.name} · {im.proposal ? '3D design' : 'design reference'}</span>
+            <span className="eyebrow">{c.name} · {im.proposal ? '3D design' : 'sample design'}</span>
             <h1>{im.title}</h1>
           </div>
           <div className="refnav">
@@ -167,16 +167,16 @@ export default function Reference({ params }) {
           <PriceGuide slug={params.slug} compact />
           <p className="refnote">{im.proposal
             ? 'This is a 3D design we made for a client, not a finished project. We will make a design based on your own space and measurements.'
-            : 'This is a design reference, a starting point for your own space, not a completed Berco project. Every Berco kitchen or wardrobe is drawn, measured and specified to your room.'}</p>
+            : 'This is a sample design, not a finished project. We can change the size, color and layout for your space.'}</p>
           <div className="acts">
-            <a className="btn" href="/contact">Book a design consultation →</a>
+            <a className="btn" href="/contact">Book a free consultation →</a>
             <a className="link" href={`/collections/${params.slug}`}>← Back to {c.name}</a>
           </div>
         </div>
       </div></section>
 
       <section className="band"><div className="shell">
-        <div className="sh reveal"><h2>More from {c.name}.</h2><span className="eyebrow">Keep exploring</span></div>
+        <div className="sh reveal"><h2>You May Also Like</h2><span className="eyebrow">{c.name}</span></div>
         <div className="rgrid stag">
           {more.map((x) => (
             <a className="rcard" href={`/collections/${params.slug}/${x.slug}`} key={x.slug}>
@@ -191,9 +191,9 @@ export default function Reference({ params }) {
       </div></section>
 
       <section id="book" className="final band"><div className="shell reveal">
-        <h2>Would you like us to review your space and guide you through the design process?</h2>
-        <a className="btn" href="/contact">Book a design consultation →</a>
-        <p className="fee">The design consultation is free. The site measurement visit is paid, and credited to your project when you go ahead. Or call <a href="tel:+639178000730">0917 800 0730</a>.</p>
+        <h2>Need a Quote for Your Space?</h2>
+        <a className="btn" href="/contact">Book a free consultation →</a>
+        <p className="fee">Design consultation is free. Site visits have a fee, which we deduct from your total when you proceed with your project. Or call <a href="tel:+639178000730">0917 800 0730</a>.</p>
       </div></section>
 
       </main>

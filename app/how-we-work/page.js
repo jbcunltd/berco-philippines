@@ -3,14 +3,14 @@ import SiteFooter from '../components/SiteFooter'
 
 export const metadata = {
   title: 'How We Work: Our Cabinetry Process | Berco',
-  description: 'How Berco designs, makes and installs custom cabinetry in the Philippines, and tells you the truth about cost, time and materials before anything is made.',
+  description: 'How to order custom cabinets from Berco in the Philippines: consultation, site visit, design, quotation, production and installation, plus common questions.',
   keywords: ['cabinetry process Philippines', 'how custom cabinets are made', 'kitchen design process Philippines', 'Berco process', 'custom cabinetry consultation Philippines'],
   alternates: { canonical: '/how-we-work' },
   openGraph: {
     type: 'website', url: `${SITE}/how-we-work`, siteName: 'Berco',
     title: 'How We Work: Our Cabinetry Process | Berco',
-    description: 'A transparent cabinetry process: how Berco designs, makes and installs, and tells you the truth before anything is built.',
-    images: [{ url: `${SITE}/img/custom-interiors-philippine-home.jpg`, alt: 'Berco custom interiors design reference' }],
+    description: 'How to order custom cabinets from Berco: consultation, site visit, design, production and installation.',
+    images: [{ url: `${SITE}/img/custom-interiors-philippine-home.jpg`, alt: 'Berco custom interiors sample design' }],
   },
   robots: { index: true, follow: true },
 }
@@ -20,7 +20,7 @@ const schema = {
   '@type': 'WebPage',
   name: 'How We Work: Our Cabinetry Process | Berco',
   url: `${SITE}/how-we-work`,
-  description: 'How Berco designs, makes and installs custom cabinetry in the Philippines. A transparent, honest process.',
+  description: 'How to order custom cabinets from Berco in the Philippines, from consultation to installation.',
   about: { '@type': 'HomeAndConstructionBusiness', name: 'Berco', url: SITE, areaServed: { '@type': 'Country', name: 'Philippines' }, parentOrganization: { '@type': 'Organization', name: 'JBC UNLTD CORP', foundingDate: '2017' } },
 }
 
@@ -44,23 +44,23 @@ const schema = {
 const FAQ = [
   {
     q: 'Is the site visit free?',
-    a: 'The design consultation is free. The site measurement visit is paid, and the amount is credited to your project when you go ahead. We tell you what it costs before we book it, so there is no surprise.',
+    a: 'The design consultation is free. The site visit has a fee, which we deduct from your total when you proceed with your project. We will tell you the fee before we book the visit.',
   },
   {
     q: 'What happens during a Berco site visit?',
-    a: 'We measure the room properly, around bulkheads, uneven walls and real ceiling heights, and we talk about how you cook, store and live in the space. That happens before a single drawing, because a render built on assumed dimensions is a render that will not fit.',
+    a: 'We measure your walls, beams and ceiling height, and ask about your appliances, storage needs and budget. We use the measurements for your design and quotation.',
   },
   {
-    q: 'What are Berco cabinets actually made of?',
-    a: 'Multi-layer plywood carcases with aluminum kickboards, not particleboard. The plywood is pressed with German MDI adhesive and F4-Star rated, which means no added formaldehyde, and it is moisture-resistant. Surfaces are quartz, edges are PUR or laser-sealed, and the hinges and drawer runners are Austrian and German, calibrated by hand at installation.',
+    q: 'What are Berco cabinets made of?',
+    a: 'Our standard cabinet body is multi-layer plywood with aluminum kickboards. The plywood is moisture-resistant and F4-Star rated, which means no added formaldehyde. Countertops are quartz, edges are sealed with PUR or laser edge banding, and the hinges and drawer slides are from Austria and Germany. Particle board and MDF are also available.',
   },
   {
     q: 'Do I need to visit a showroom?',
-    a: 'No. We start at your space rather than a showroom, because a kitchen only makes sense in the room it is going into. Real materials and hardware come to you during design development, so you can handle the finishes before choosing them.',
+    a: 'No. We can visit your space and bring material samples. You may also visit our office and product showcase in Mandaluyong or Cebu by appointment.',
   },
   {
     q: 'What happens after the cabinets are installed?',
-    a: 'Nothing is handed over until it clears the same check: leveling, alignment, reveal consistency, hardware calibration, cleanliness and a final walk-through. Doors and drawers move over time in any home, so if something needs adjusting afterwards, tell us and we come back for it.',
+    a: 'We check the leveling, alignment, doors, drawers and cleanliness, then do a final walk-through with you. If a door or drawer needs adjusting later, please message us and we will come back.',
   },
 ]
 
@@ -79,10 +79,10 @@ const faqSchema = {
 }
 
 const STEPS = [
-  { n: '01', t: 'Discovery & Vision', p: 'We start at your space, not a showroom. A site visit to measure properly, around bulkheads, uneven walls and real ceiling heights, and a conversation about how you cook, store and live. The design consultation itself is free. The visit is paid and credited to the project, and we tell you what it costs before we book it.' },
-  { n: '02', t: 'Design Development', p: 'You see the layout in drawings and design references, with the real materials and hardware on the table. What each choice means for maintenance, durability and everyday use, not only how it looks. We revise until it is right before anything is ordered.' },
-  { n: '03', t: 'Production & Crafting', p: 'Your cabinetry is cut and finished on shared European production lines: multi-layer plywood carcases with aluminum kickboards, quartz surfaces, PUR and laser-sealed edges, and calibrated soft-close hardware. Made to the drawings you approved, then checked before it leaves.' },
-  { n: '04', t: 'Installation & Completion', p: 'One team installs: leveled, aligned, reveals kept consistent, hardware calibrated by hand. The site is cleaned, and everything is checked against our turnover standard before we hand it over.' },
+  { n: '01', t: 'Consultation & Site Visit', p: 'Tell us about your space, style and budget. The design consultation is free. We then visit to take measurements. The site visit has a fee, which we deduct from your total when you proceed with your project.' },
+  { n: '02', t: 'Design & Quotation', p: 'We show you the layout, materials and hardware, and explain how to care for each one. You can ask for changes before you approve the design. We will send your written quotation.' },
+  { n: '03', t: 'Production', p: 'Your cabinets are made on European production lines based on the drawings you approved. They are checked before shipping.' },
+  { n: '04', t: 'Installation', p: 'Our team installs your cabinets, levels and aligns them, and adjusts the doors and drawers. We clean the area and do a final check with you.' },
 ]
 
 
@@ -112,19 +112,19 @@ export default function HowWeWork() {
       <section className="band pgintro"><div className="shell">
         <div className="masthead"><span><a href="/" className="crumb">Berco</a> · How we work</span><span>Philippines</span></div>
         <span className="eyebrow">How we work</span>
-        <h1>The process is the proof.</h1>
-        <p className="lead">Berco is a new brand. We don&rsquo;t have a decade of photographed projects to point to. So instead of a slideshow, we show you exactly how your cabinetry is designed, made and installed, and we tell you the truth about your space before anything is built.</p>
+        <h1>How to Order</h1>
+        <p className="lead">Here is what happens from your first inquiry to installation. Berco is a new brand, so the images on this website are sample designs and not finished projects.</p>
       </div></section>
 
       <section className="prec band"><div className="shell">
-        <div className="sh reveal"><h2>The honest part.</h2><span className="eyebrow">Our promise</span></div>
+        <div className="sh reveal"><h2>What We Will Tell You Before You Order</h2><span className="eyebrow">What to expect</span></div>
         <div className="pledge stag">
           <div className="col yes">
             {/* "What we'll always tell you" described disclosures. Once the list
                 covered contact cadence, specification and after-handover service,
                 it was describing expectations - so the heading followed the content
                 rather than the content bending to fit an old heading. */}
-            <h3>What to expect from us</h3>
+            <h3>You will know</h3>
             {/* Rewritten 2026-08-02 against Google Maps review evidence from 20 PH
                 cabinetry makers. The market's 1-star/5-star axis is service, not
                 product: "poor communication / customer has to chase" was the top
@@ -135,11 +135,11 @@ export default function HowWeWork() {
                 but it is claimed by naming the parts rather than asserting "best" -
                 a superlative the truth rules bar and a competitor can copy free. */}
             <ul>
-              <li>Realistic lead times, and what actually drives them.</li>
-              <li>Who your point of contact is, and when you&rsquo;ll hear from us next.</li>
-              <li>What a material or finish can and can&rsquo;t do.</li>
-              <li>The carcase and hardware we specify, before you commit.</li>
-              <li>What the site measurement costs, the project stages, and what happens after handover.</li>
+              <li>The lead time for your project.</li>
+              <li>Who to contact for updates.</li>
+              <li>How to use and care for your materials.</li>
+              <li>The cabinet material and hardware in your quotation.</li>
+              <li>The site visit fee, payment terms and after-sales support.</li>
             </ul>
           </div>
           {/* The "What we won't do" column was removed 2026-08-02 on Jumbo's call:
@@ -150,7 +150,7 @@ export default function HowWeWork() {
       </div></section>
 
       <section id="process" className="band"><div className="shell">
-        <div className="sh reveal"><h2>From first visit to handover.</h2><span className="eyebrow">The four stages</span></div>
+        <div className="sh reveal"><h2>4 Easy Steps</h2><span className="eyebrow">Our process</span></div>
         <div className="proc stag">
           {STEPS.map((s) => (
             <div className="procstep" key={s.n}>
@@ -162,21 +162,21 @@ export default function HowWeWork() {
       </div></section>
 
       <section className="band"><div className="shell">
-        <div className="sh reveal"><h2>Checked before turnover.</h2><span className="eyebrow">The Berco standard</span></div>
-        <p className="lead-txt reveal">Nothing is handed over until it clears the same check, every time.</p>
+        <div className="sh reveal"><h2>Final Check Before Turnover</h2><span className="eyebrow">What we check</span></div>
+        <p className="lead-txt reveal">We check these on every project before turnover.</p>
         <div className="chips reveal">
-          <span className="chip">Leveling</span><span className="chip">Alignment</span><span className="chip">Reveal consistency</span>
-          <span className="chip">Hardware calibration</span><span className="chip">Cleanliness</span><span className="chip">Final check</span>
+          <span className="chip">Leveling</span><span className="chip">Alignment</span><span className="chip">Even door gaps</span>
+          <span className="chip">Doors &amp; drawers</span><span className="chip">Cleanliness</span><span className="chip">Final walk-through</span>
         </div>
       </div></section>
 
       <section className="jbc band"><div className="shell in">
-        <h2 className="reveal">The backing behind a new brand.</h2>
-        <p className="reveal">Berco is a brand of JBC UNLTD CORP, operating in the Philippines since 2017, with real experience coordinating, importing and installing premium home products. Offered as provenance, not as Berco&rsquo;s own cabinetry portfolio.</p>
+        <h2 className="reveal">About JBC UNLTD CORP</h2>
+        <p className="reveal">Berco is a brand of JBC UNLTD CORP. The company has been importing and installing home products in the Philippines since 2017.</p>
       </div></section>
 
       <section id="faq" className="band"><div className="shell">
-        <div className="sh reveal"><h2>The questions we get asked most.</h2><span className="eyebrow">Straight answers</span></div>
+        <div className="sh reveal"><h2>Frequently Asked Questions</h2><span className="eyebrow">FAQ</span></div>
         <div className="faqlist stag">
           {FAQ.map((f) => (
             <details className="faqitem" key={f.q}>
@@ -188,9 +188,9 @@ export default function HowWeWork() {
       </div></section>
 
       <section id="book" className="final band"><div className="shell reveal">
-        <h2>Would you like us to review your space and guide you through the design process?</h2>
-        <a className="btn" href="/contact">Book a design consultation →</a>
-        <p className="fee">The design consultation is free. The site measurement visit is paid, and credited to your project when you go ahead.</p>
+        <h2>Need a Quote for Your Space?</h2>
+        <a className="btn" href="/contact">Book a free consultation →</a>
+        <p className="fee">Design consultation is free. Site visits have a fee, which we deduct from your total when you proceed with your project.</p>
       </div></section>
 
       </main>

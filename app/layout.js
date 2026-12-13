@@ -52,7 +52,7 @@ const HERO = SITE + '/img/custom-kitchen-cabinetry-philippines.jpg'
 export const metadata = {
   metadataBase: new URL(SITE),
   title: 'Custom Cabinetry & Interiors in the Philippines | Berco',
-  description: 'Custom cabinetry, kitchens, wardrobes and vanities for Philippine homes. Designed, measured and installed properly, with an honest process before you commit.',
+  description: 'Custom kitchens, closets, vanities and cabinets for homes in the Philippines. We design, measure and install. Book a free design consultation.',
   keywords: ['custom cabinetry Philippines', 'custom kitchen cabinets Philippines', 'kitchen cabinet maker Philippines', 'walk-in wardrobe Philippines', 'built-in storage Philippines', 'custom interiors Philippines', 'Berco'],
   // Self-referencing. Note for whoever audits this next: Next will print
   // "https://www.bercohome.com" with no trailing slash whatever you write here.
@@ -65,10 +65,10 @@ export const metadata = {
   openGraph: {
     type: 'website', url: SITE, siteName: 'Berco',
     title: 'Custom Cabinetry & Interiors in the Philippines | Berco',
-    description: 'Custom cabinetry, kitchens, wardrobes and vanities for Philippine homes. Designed, measured and installed properly. We guide before we sell.',
+    description: 'Custom kitchens, closets, vanities and cabinets for homes in the Philippines. We design, measure and install.',
     images: [{ url: HERO, width: 1760, height: 1087, alt: 'Custom kitchen cabinetry in a Philippine home. Berco' }],
   },
-  twitter: { card: 'summary_large_image', title: 'Custom Cabinetry & Interiors in the Philippines | Berco', description: 'Custom kitchens, wardrobes & interiors for Philippine homes. We guide before we sell.', images: [HERO] },
+  twitter: { card: 'summary_large_image', title: 'Custom Cabinetry & Interiors in the Philippines | Berco', description: 'Custom kitchens, closets and cabinets for homes in the Philippines.', images: [HERO] },
   // NO `robots` key at this level, and it must not come back here.
   // Next emits its own <meta name="robots" content="noindex"> on the not-found
   // page, and anything set here is INHERITED by that page, so a site-wide

@@ -17,7 +17,7 @@ import SiteFooter from './components/SiteFooter'
 // Next's own noindex is left as the single directive on the page.
 export const metadata = {
   title: 'Page not found | Berco',
-  description: 'This Berco page is no longer here. Start from the homepage, or go straight to a cabinetry collection: kitchens, wardrobes, bathrooms, bedrooms or dining.',
+  description: 'This page is no longer available. Go to the Berco homepage or view our kitchens, closets, vanities and cabinets.',
   alternates: { canonical: null },
 }
 
@@ -46,11 +46,11 @@ export default function NotFound() {
 
       <section className="band pgintro nf"><div className="shell">
         <span className="eyebrow">404</span>
-        <h1>This page has moved on.</h1>
-        <p className="lead">The page you were looking for isn&rsquo;t here. But the good part of the house still is. Start from the beginning, or step straight into a collection.</p>
+        <h1>Page Not Found</h1>
+        <p className="lead">Sorry, we could not find this page. Please go back to the homepage or choose a product below.</p>
         <div className="acts">
           <a className="btn" href="/">Back to home →</a>
-          <a className="link" href="/how-we-work">How we work</a>
+          <a className="link" href="/how-we-work">How to order</a>
         </div>
         <div className="othergrid stag nfgrid">
           {ORDER.map((s) => (
