@@ -37,7 +37,7 @@ export default function Product({ params }) {
   const [w, h] = size(it, it.gallery[0])
   const specs = [...it.specs, ...(addon ? [] : [['Size', 'Made to fit your space']])]
   const info = [
-    ['Price', `This is a sample price as of ${PRICED_ON}. Your final price depends on the size, design and materials. We will send you a quotation after we measure your space.`],
+    ['Price', `This is a sample price as of ${PRICED_ON}. Your final price depends on the size, design and materials. We will send you a quotation after we measure your space. Quotations are valid for 30 days.`],
     ['Delivery & Installation', `${addon ? 'We install the organizer together with your Berco kitchen. ' : 'Installation is included in the price. '}Production takes 70 to 90 days after you approve the design and pay the down payment. This includes shipping and customs. Remote areas may have an additional delivery fee, which we will include in your quotation.`],
     ['Payment Terms', '60% down payment, 30% before delivery and 10% after installation.'],
     ['Warranty', 'Warranty terms are written in your quotation. Hardware is covered by the manufacturer warranty.'],

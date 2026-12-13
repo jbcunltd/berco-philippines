@@ -31,6 +31,7 @@ const breadcrumb = {
 
 const FAQ = [
   ['Is this the final price?', 'These are sample prices. Your final price depends on the size, design and materials you choose. We will send you a quotation after we measure your space.'],
+  ['How long is a quotation valid?', 'Quotations are valid for 30 days. After 30 days, please ask us for a new quotation, because prices may change.'],
   ['Is installation included?', 'Yes, installation is already in the price.'],
   ['Is the countertop included?', 'If the countertop is included, it is written in the price list. For other kitchens, please message us.'],
   ['Can I order just one small cabinet?', 'Yes, but it may cost more than the price listed. Most small cabinets here were ordered together with other cabinets, so they share one delivery.'],
@@ -60,7 +61,7 @@ export default function Prices() {
 
       <section className="band" id="price-list"><div className="shell">
         <div className="sh"><h2>Full Price List</h2></div>
-        <p className="lead-txt">Based on our actual quotations, with prices updated in {PRICED_ON}. Installation is included. Tap a category to see the prices. Your price depends on your room size, design and materials.</p>
+        <p className="lead-txt">Based on our actual quotations, with prices updated in {PRICED_ON}. Installation is included. Quotations are valid for 30 days. Tap a category to see the prices. Your price depends on your room size, design and materials.</p>
         <PriceList />
       </div></section>
 

@@ -135,7 +135,7 @@ export const POLICIES = {
     updated: '13 December 2026',
     sections: [
       { h: 'What this site is', p: 'This website shows what Berco builds and lets you start a conversation about your own space. Browsing it, downloading a catalogue, or sending an inquiry commits you to nothing.' },
-      { h: 'Quotations and pricing', p: 'The price ranges on this site are a guide, not an offer. Every project is measured, specified and quoted individually. A quotation becomes binding only when both sides confirm it in writing; until then it is an offer, and its validity period is stated on the quotation itself.' },
+      { h: 'Quotations and pricing', p: 'The price ranges on this site are a guide, not an offer. Every project is measured, specified and quoted individually. A quotation becomes binding only when both sides confirm it in writing; until then it is an offer, valid for 30 days. After 30 days, please ask us for a new quotation.' },
       { h: 'Design work and site visits', p: 'Design concepts are prepared free of charge. A site measurement visit may carry a fee, which is always disclosed before you book it and credited to your order if you proceed. Design drawings remain Berco\u2019s work product until an order is confirmed.' },
       { h: 'Images on this site', p: 'Some imagery shows the manufacturer systems and materials we build with, used as product reference; photographs of finished projects are our own. Please do not reuse content from this site commercially without asking us first.' },
       { h: 'Accuracy', p: 'We keep specifications, materials and claims on this site aligned with what we can actually deliver. If you see a mistake, please tell us so we can fix it.' },
