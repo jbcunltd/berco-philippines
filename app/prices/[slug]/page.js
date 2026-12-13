@@ -36,7 +36,10 @@ export default function Product({ params }) {
   const it = PRODUCTS.find((p) => p.slug === params.slug)
   if (!it) notFound()
   const addon = it.cat === 'pull-outs'
-  const more = [...PRODUCTS.filter((p) => p.cat === it.cat && p.id !== it.id), ...PRODUCTS.filter((p) => p.cat !== it.cat)].slice(0, 4)
+  // The next four in the same category, going back to the first at the end
+  const same = PRODUCTS.filter((p) => p.cat === it.cat)
+  const at = same.findIndex((p) => p.id === it.id)
+  const more = [...same.slice(at + 1), ...same.slice(0, at), ...PRODUCTS.filter((p) => p.cat !== it.cat)].slice(0, 4)
   const [w, h] = size(it, it.gallery[0])
   const specs = [...it.specs, ...(addon ? [] : [['Size', 'Made to fit your space']])]
   const info = [

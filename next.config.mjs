@@ -132,6 +132,9 @@ const nextConfig = {
       { source: '/catalog', destination: '/catalogues/2026-catalogue', permanent: true },
       { source: '/catalog/:path*', destination: '/catalogues/2026-catalogue', permanent: true },
 
+      // ── Wine cabinet page now shows the walnut cabinet the price belongs to (2026-12-13) ──
+      { source: '/prices/wine-cabinet-glass-doors', destination: '/prices/tall-wine-cabinet-walnut', permanent: true },
+
       // ── Product pages → nearest collection ──
       { source: '/shop/kitchen-cabinets/:path*', destination: '/collections/kitchens', permanent: true },
       { source: '/shop/bedroom/:path*', destination: '/collections/wardrobes', permanent: true },

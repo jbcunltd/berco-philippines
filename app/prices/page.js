@@ -33,15 +33,18 @@ const FAQ = [
   ['Is this the final price?', 'These are sample prices. Your final price depends on the size, design and materials you choose. We will send you a quotation after we measure your space.'],
   ['How long is a quotation valid?', 'Quotations are valid for 30 days. After 30 days, please ask us for a new quotation, because prices may change.'],
   ['Is installation included?', 'Yes, installation is already in the price.'],
-  ['Is the countertop included?', 'If the countertop is included, it is written in the price list. For other kitchens, please message us.'],
+  ['Is the countertop included?', 'It depends on the kitchen. Tap View design or open the product to see if the countertop and backsplash are included. For other kitchens, please message us.'],
   ['Can I order just one small cabinet?', 'Yes, but it may cost more than the price listed. Most small cabinets here were ordered together with other cabinets, so they share one delivery.'],
-  ['Are these photos of finished projects?', 'No. The kitchen, pantry and buffet photos are 3D designs we made for clients, not finished projects.'],
+  ['Are these photos of finished projects?', 'No. The cabinet photos are 3D designs we made for clients, not finished projects.'],
   ['Are appliances included?', 'No. Please let us know which appliances you have so we can fit the cabinets around them.'],
   ['Do you do demolition or renovation?', 'No. We design, supply and install cabinets only.'],
 ]
 
 const CATS = SECTIONS.filter((s) => s.items.some((it) => !it.waiting)).map((s) => ({ id: s.id, name: s.name }))
-const CARDS = PRODUCTS.map(({ id, slug, name, price, cat, catName }) => ({ id, slug, name, price, cat, catName }))
+// Featured order takes one product from each category in turn, so "All" starts with a mix.
+const CARDS = SECTIONS.flatMap((s) => PRODUCTS.filter((p) => p.cat === s.id).map((p, n) => ({ n, p })))
+  .sort((a, b) => a.n - b.n)
+  .map(({ p: { id, slug, name, price, cat, catName } }) => ({ id, slug, name, price, cat, catName }))
 
 export default function Prices() {
   return (
@@ -54,14 +57,14 @@ export default function Prices() {
       <section className="band shop"><div className="shell">
         <div className="masthead"><span><a href="/" className="crumb">Home</a> · Products &amp; Prices</span><span>{PRICED_ON}</span></div>
         <h1>Products &amp; Prices</h1>
-        <p className="lead">Custom kitchens, closets and cabinets, made to your size. Installation is included.</p>
+        <p className="lead">Custom kitchens, closets, TV consoles, vanities and cabinets, made to your size. Installation is included.</p>
         <p className="plist-jump"><a href="#price-list">View full price list ({PRICE_COUNT} prices)</a></p>
         <ShopGrid items={CARDS} cats={CATS} />
       </div></section>
 
       <section className="band" id="price-list"><div className="shell">
         <div className="sh"><h2>Full Price List</h2></div>
-        <p className="lead-txt">Based on our actual quotations, with prices updated in {PRICED_ON}. Installation is included. Quotations are valid for 30 days. Tap a category to see the prices. Your price depends on your room size, design and materials.</p>
+        <p className="lead-txt">Based on our actual quotations, with prices updated in {PRICED_ON}. Installation is included. Quotations are valid for 30 days. Tap a category to see the prices, and tap View design to see the cabinets. Your price depends on your room size, design and materials.</p>
         <PriceList />
       </div></section>
 

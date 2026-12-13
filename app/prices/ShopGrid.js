@@ -5,9 +5,13 @@ import { useEffect, useState } from 'react'
 // as any store listing. Every card is in the first HTML, so it works without JS.
 const peso = (p) => Number((p.match(/[\d,.]+/) || ['0'])[0].replace(/,/g, '')) * (/million/.test(p) ? 1e6 : 1)
 
+// Every card stays in the HTML; the ones past `shown` are hidden until Show more.
+const STEP = 24
+
 export default function ShopGrid({ items, cats }) {
   const [cat, setCat] = useState('all')
   const [sort, setSort] = useState('featured')
+  const [shown, setShown] = useState(STEP)
 
   useEffect(() => {
     const c = window.location.hash.slice(1)
@@ -16,6 +20,7 @@ export default function ShopGrid({ items, cats }) {
 
   function pick(id) {
     setCat(id)
+    setShown(STEP)
     window.history.replaceState(null, '', id === 'all' ? window.location.pathname : `#${id}`)
   }
 
@@ -40,15 +45,16 @@ export default function ShopGrid({ items, cats }) {
         </label>
       </div>
       <div className="shopgrid">
-        {list.map((it, i) => <ProductCard it={it} key={it.id} eager={i < 4} />)}
+        {list.map((it, i) => <ProductCard it={it} key={it.id} eager={i < 4} hidden={i >= shown} />)}
       </div>
+      {list.length > shown && <button type="button" className="shopmore" onClick={() => setShown(shown + STEP)}>Show more products</button>}
     </>
   )
 }
 
-export function ProductCard({ it, eager }) {
+export function ProductCard({ it, eager, hidden }) {
   return (
-    <a className="pcard" href={`/prices/${it.slug}`}>
+    <a className="pcard" href={`/prices/${it.slug}`} hidden={hidden}>
       <picture>
         <source type="image/webp" srcSet={`/img/prices/t-${it.id}.webp`} />
         <img src={`/img/prices/t-${it.id}.jpg`} alt={it.name} width="800" height="800" loading={eager ? 'eager' : 'lazy'} decoding="async" />
