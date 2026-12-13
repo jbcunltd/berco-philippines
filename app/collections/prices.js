@@ -1,7 +1,8 @@
 // Public price guide. Jumbo approved showing ranges on the website on 2026-12-13,
 // which replaces the old no-price rule FOR THIS SITE ONLY (posts and ads keep it).
 //
-// RANGES ONLY. Never a client name, a client's own quote, a cost or a margin.
+// Ranges live here. Single priced pieces live in app/prices/data.js, under its rules.
+// Never a client name, a cost or a margin in either.
 // Each range covers at least 7 in 10 of the pieces Berco has priced, at December
 // 2026 prices. If pricing changes, recompute these and update PRICED_ON with them.
 export const PRICED_ON = 'December 2026'

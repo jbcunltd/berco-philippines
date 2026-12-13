@@ -19,6 +19,7 @@ export default function sitemap() {
     { url: `${SITE}/contact`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${SITE}/how-we-work`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${SITE}/for-designers`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${SITE}/prices`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${SITE}/collections`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
     ...POLICY_ORDER.map((s) => ({
       url: `${SITE}/${s}`,

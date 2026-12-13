@@ -38,6 +38,7 @@ export default function SiteFooter() {
         <div className="footcol">
           <h3>Studio</h3>
           <a href="/collections">Collections</a>
+          <a href="/prices">Prices</a>
           <a href="/catalogues">Catalogues</a>
           <a href="/how-we-work">How we work</a>
           <a href="/for-designers">For designers</a>

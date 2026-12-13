@@ -110,6 +110,7 @@ export default function Reference({ params }) {
         <a className="logo" href="/">Berco</a>
         <div className="navlinks" id="navmenu">
           <a href="/#collections">Collections</a>
+          <a href="/prices">Prices</a>
           <a href="/how-we-work">Process</a>
           <a href="/catalogues">Catalogues</a>
           <a href="/#precision">Materials</a>
