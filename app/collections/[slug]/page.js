@@ -2,6 +2,7 @@ import { CATS, ORDER } from '../data'
 import { notFound } from 'next/navigation'
 import Pic from '../../components/Pic'
 import SiteFooter from '../../components/SiteFooter'
+import PriceGuide from '../../components/PriceGuide'
 
 const SITE = 'https://www.bercohome.com'
 const base = (slug) => `${SITE}/img/collections/${slug}`
@@ -131,6 +132,8 @@ export default function Collection({ params }) {
         <p className="catlead">{c.body}</p>
         <p className="refnote">Every image here is a design reference, a starting point for your space, not a completed Berco project.</p>
       </div></section>
+
+      <PriceGuide slug={params.slug} />
 
       {c.types && (
         <section className="band"><div className="shell">

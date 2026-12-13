@@ -2,6 +2,7 @@ import { CATS, ORDER } from '../../data'
 import { notFound } from 'next/navigation'
 import Pic from '../../../components/Pic'
 import SiteFooter from '../../../components/SiteFooter'
+import PriceGuide from '../../../components/PriceGuide'
 
 const SITE = 'https://www.bercohome.com'
 
@@ -86,7 +87,7 @@ export default function Reference({ params }) {
     caption: im.alt,
     description: im.blurb,
     contentUrl: `${SITE}${src}`,
-    creditText: 'Berco design reference',
+    creditText: im.proposal ? 'Berco design proposal' : 'Berco design reference',
     isPartOf: { '@type': 'CollectionPage', name: c.name, url: `${SITE}/collections/${params.slug}` },
     // NO author, creator or copyrightNotice here, and they must not come back.
     // These are supplier renders. We did not photograph them, draw them or
@@ -151,7 +152,7 @@ export default function Reference({ params }) {
 
         <div className="refhead reveal">
           <div className="refmeta">
-            <span className="eyebrow">{c.name} · design reference</span>
+            <span className="eyebrow">{c.name} · {im.proposal ? 'design proposal' : 'design reference'}</span>
             <h1>{im.title}</h1>
           </div>
           <div className="refnav">
@@ -162,7 +163,10 @@ export default function Reference({ params }) {
 
         <div className="refbody reveal">
           <p className="refblurb">{im.blurb}</p>
-          <p className="refnote">This is a design reference, a starting point for your own space, not a completed Berco project. Every Berco kitchen or wardrobe is drawn, measured and specified to your room.</p>
+          <PriceGuide slug={params.slug} compact />
+          <p className="refnote">{im.proposal
+            ? 'We drew this design for a client. It is a proposal, not a completed Berco project. Yours is drawn, measured and specified to your own room.'
+            : 'This is a design reference, a starting point for your own space, not a completed Berco project. Every Berco kitchen or wardrobe is drawn, measured and specified to your room.'}</p>
           <div className="acts">
             <a className="btn" href="/contact">Book a design consultation →</a>
             <a className="link" href={`/collections/${params.slug}`}>← Back to {c.name}</a>
