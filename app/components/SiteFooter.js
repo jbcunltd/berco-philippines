@@ -38,8 +38,8 @@ export default function SiteFooter() {
         </div>
         <div className="footcol">
           <h3>About Berco</h3>
-          <a href="/collections">Collections</a>
-          <a href="/prices">Prices</a>
+          <a href="/collections">Design Collections</a>
+          <a href="/prices">Project Price Range</a>
           <a href="/catalogues">Catalogues</a>
           <a href="/how-we-work">How to order</a>
           <a href="/for-designers">For designers</a>

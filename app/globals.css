@@ -101,7 +101,9 @@
   /* Tap-to-call and Messenger live in the burger menu only. On desktop they
      would clutter the bar and "tap to call" is meaningless with a mouse. */
   .navlink-cta,.navlink-tap{display:none}
-  @media(max-width:860px){
+  /* Seven longer menu names need about 1,240px on one line, so tablets and small
+     laptops use the burger menu too (2026-12-14). */
+  @media(max-width:1240px){
     .navtoggle{display:block}
     .navcta{display:none}
     .navlinks{display:none; position:absolute; top:100%; left:0; right:0; flex-direction:column; gap:0;
