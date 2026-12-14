@@ -20,3 +20,18 @@ export function rangeText(text) {
   if (!n.length || !/^₱[\d,]+( to ₱[\d,]+)?$/.test(text)) return text
   return `${peso(low(Math.min(...n)))} to ${peso(Math.max(...n))}`
 }
+
+// Installation is its own line, never hidden inside the price (Jumbo, 2026-12-14).
+// Across our quotes it is 15% to 17.5% of the total, 17% in the middle. The two
+// lines always add up to the total shown.
+export const INSTALL_SHARE = 0.17
+
+export function splitPrice(text) {
+  const n = (text.match(/₱[\d,]+/g) || []).map((x) => Number(x.replace(/[₱,]/g, '')))
+  if (n.length !== 2) return null
+  const ins = n.map((v) => { const step = v < 100000 ? 500 : 1000; return Math.round((v * INSTALL_SHARE) / step) * step })
+  return [
+    ['Cabinets', `${peso(n[0] - ins[0])} to ${peso(n[1] - ins[1])}`],
+    ['Installation', `${peso(ins[0])} to ${peso(ins[1])}`],
+  ]
+}

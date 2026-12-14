@@ -161,7 +161,7 @@ export default function InquiryForm() {
       {step === 1 && (
         <fieldset className="qs-step">
           <legend ref={stepRef} tabIndex={-1}>What is your budget?</legend>
-          <p className="qs-help">Not sure yet? <a href="/prices#price-list" target="_blank" rel="noopener">See our price list</a> first. Prices include installation.</p>
+          <p className="qs-help">Not sure yet? <a href="/prices#price-list" target="_blank" rel="noopener">See our price list</a> first. Prices are for cabinets and installation.</p>
           <div className="qs-opts">
             {BUDGETS.map((b) => (
               <button type="button" key={b} className={`qs-opt${v.budget === b ? ' on' : ''}`}
