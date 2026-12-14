@@ -6,7 +6,7 @@
 //   supplier production ..... 18-63 days depending on product and finish
 //   supplier payment ........ 10% on PI, 40% after drawings, 50% before shipping
 // Berco's own terms sit deliberately outside those: quotation within 7 working days,
-// 70-90 day production including freight, 60/30/10 payment.
+// 55-90 days to completion depending on the project (Jumbo, 2026-12-14), 60/30/10 payment.
 //
 // Truth rules that shaped the wording: never hide fees, lead times or payment terms;
 // never state a warranty Berco cannot honor; never imply a completed-project record.
@@ -39,7 +39,7 @@ export const POLICIES = {
     keywords: ['cabinetry delivery Philippines', 'kitchen installation policy', 'Berco delivery', 'cabinetry lead time Philippines'],
     updated: '14 December 2026',
     sections: [
-      { h: 'Timeline', p: 'A quotation is prepared within 7 working days of an agreed scope. Once the design is approved and the deposit received, production runs 70 to 90 days depending on the materials specified. Melamine and lacquer finishes sit at the shorter end, solid wood and specialist finishes at the longer end. That window includes manufacturing, freight and customs clearance. Your designer confirms the expected date in writing before anything is ordered, and tells you if it moves.' },
+      { h: 'Timeline', p: 'A quotation is prepared within 7 working days of an agreed scope. Once the design is approved and the deposit received, completion takes 55 to 90 days, depending on the project. Melamine and lacquer finishes usually take less time, and solid wood and special finishes take longer. This includes production, shipping, customs and installation. Your designer confirms the expected date in writing before anything is ordered, and tells you if it moves.' },
       { h: 'What is included', list: [
         'Residential projects: delivery is included within serviceable areas. Installation is listed separately in your quotation.',
         'Commercial projects: delivery may require additional logistics planning, quoted before the work is confirmed.',
