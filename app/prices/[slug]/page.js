@@ -5,7 +5,6 @@ import Pic from '../../components/Pic'
 import SiteFooter from '../../components/SiteFooter'
 import PricesNav from '../PricesNav'
 import { ProductCard } from '../ShopGrid'
-import { splitPrice } from '../range'
 
 const SITE = 'https://www.bercohome.com'
 
@@ -24,7 +23,7 @@ export function generateMetadata({ params }) {
   const it = PRODUCTS.find((p) => p.slug === params.slug)
   if (!it) return {}
   const title = `${it.name} Price Philippines | Berco`
-  const description = `${it.name}: ${it.price}. ${it.desc} ${it.cat === 'pull-outs' ? 'Add-on for Berco kitchens.' : 'Price is for cabinets and installation.'}`
+  const description = `${it.name}: ${it.price}. ${it.desc} ${it.cat === 'pull-outs' ? 'Add-on for Berco kitchens.' : 'Installation included.'}`
   return {
     title, description,
     alternates: { canonical: `/prices/${it.slug}` },
@@ -37,7 +36,6 @@ export default function Product({ params }) {
   const it = PRODUCTS.find((p) => p.slug === params.slug)
   if (!it) notFound()
   const addon = it.cat === 'pull-outs'
-  const split = addon ? null : splitPrice(it.price)
   // The next four in the same category, going back to the first at the end
   const same = PRODUCTS.filter((p) => p.cat === it.cat)
   const at = same.findIndex((p) => p.id === it.id)
@@ -48,7 +46,7 @@ export default function Product({ params }) {
   const specs = [...it.specs, ...(addon ? [] : [['Size', 'Made to fit your space']])]
   const info = [
     ['Price', `This is a sample price range as of ${PRICED_ON}. Your final price depends on the size, design and materials. We will send you a quotation after we measure your space. Quotations are valid for 30 days.`],
-    ['Delivery & Installation', `${addon ? 'We install the organizer together with your Berco kitchen. ' : 'Installation is listed separately in your quotation. '}Production takes 70 to 90 days after you approve the design and pay the down payment. This includes shipping and customs. Remote areas may have an additional delivery fee, which we will include in your quotation.`],
+    ['Delivery & Installation', `${addon ? 'We install the organizer together with your Berco kitchen. ' : 'Installation is included in the price. '}Production takes 70 to 90 days after you approve the design and pay the down payment. This includes shipping and customs. Remote areas may have an additional delivery fee, which we will include in your quotation.`],
     ['Payment Terms', '60% down payment, 30% before delivery and 10% after installation.'],
     ['Warranty', 'Warranty terms are written in your quotation. Hardware is covered by the manufacturer warranty.'],
   ]
@@ -91,8 +89,7 @@ export default function Product({ params }) {
             <p className="prod-cat">{it.catName}</p>
             <h1>{it.name}</h1>
             <p className="prod-price">{it.price}</p>
-            <p className="prod-inc">{addon ? 'Per piece, as an add-on to your Berco kitchen' : 'Total for cabinets and installation'}</p>
-            {split && <dl className="prod-specs prod-split">{split.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+            <p className="prod-inc">{addon ? 'Per piece, as an add-on to your Berco kitchen' : 'Installation included'}</p>
             <p className="prod-desc">{it.desc}</p>
             <div className="prod-cta">
               <a href={`https://m.me/bercophilippines?ref=web_prices_${it.id}`} target="_blank" rel="noopener">Get a Quote</a>

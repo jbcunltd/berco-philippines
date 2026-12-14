@@ -1284,8 +1284,6 @@ footer{ content-visibility:auto; contain-intrinsic-size: auto 600px }
 .prod-specs{ margin:26px 0 0 }
 .prod-specs div{ display:grid; grid-template-columns:120px 1fr; gap:14px; padding:11px 0; border-top:1px solid var(--hair); font-size:15px; line-height:1.45 }
 .prod-specs dt{ color:var(--ink-soft) }
-.prod-split{ margin-top:14px }
-.prod-split div{ padding:8px 0 }
 .prod-specs dd{ margin:0 }
 .prod-info{ border-top:1px solid var(--hair) }
 .prod-info .faqitem summary{ padding:16px 40px 16px 0 }

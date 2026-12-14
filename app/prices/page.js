@@ -3,11 +3,10 @@ import { PRICED_ON } from '../collections/prices'
 import ShopGrid from './ShopGrid'
 import PriceList from './PriceList'
 import PricesNav from './PricesNav'
-import { INSTALL_SHARE } from './range'
 import SiteFooter from '../components/SiteFooter'
 
 const SITE = 'https://www.bercohome.com'
-const DESC = 'See prices for custom kitchens, closets, pantry cabinets and kitchen organizers in the Philippines. Materials are listed, and installation is shown separately.'
+const DESC = 'See prices for custom kitchens, closets, pantry cabinets and kitchen organizers in the Philippines. Materials are listed and installation is included.'
 
 export const metadata = {
   title: 'Kitchen and Closet Cabinet Prices Philippines | Berco',
@@ -33,7 +32,7 @@ const breadcrumb = {
 const FAQ = [
   ['Is this the final price?', 'These are sample price ranges. Your final price depends on the size, design and materials you choose. We will send you a quotation after we measure your space.'],
   ['How long is a quotation valid?', 'Quotations are valid for 30 days. After 30 days, please ask us for a new quotation, because prices may change.'],
-  ['How much is installation?', `Installation is about ${Math.round(INSTALL_SHARE * 100)}% of the total price. Open any cabinet to see the cabinet price and the installation price separately. Your quotation will also show installation on its own line.`],
+  ['Is installation included?', 'Yes, installation is already in the price.'],
   ['Is the countertop included?', 'It depends on the kitchen. Tap View design or open the product to see if the countertop and backsplash are included. For other kitchens, please message us.'],
   ['Can I order just one small cabinet?', 'Yes, but it may cost more than the price listed. Most small cabinets here were ordered together with other cabinets, so they share one delivery.'],
   ['Are these photos of finished projects?', 'No. The cabinet photos are 3D designs we made for clients, not finished projects.'],
@@ -58,14 +57,14 @@ export default function Prices() {
       <section className="band shop"><div className="shell">
         <div className="masthead"><span><a href="/" className="crumb">Home</a> · Project Price Ranges</span><span>{PRICED_ON}</span></div>
         <h1>Project Price Ranges</h1>
-        <p className="lead">Custom kitchens, closets, TV consoles, vanities and cabinets, made to your size. Each price is the total for cabinets and installation.</p>
+        <p className="lead">Custom kitchens, closets, TV consoles, vanities and cabinets, made to your size. Installation is included.</p>
         <p className="plist-jump"><a href="#price-list">View full price list</a></p>
         <ShopGrid items={CARDS} cats={CATS} />
       </div></section>
 
       <section className="band" id="price-list"><div className="shell">
         <div className="sh"><h2>Full Price List</h2></div>
-        <p className="lead-txt">Based on our actual quotations, with prices updated in {PRICED_ON}. Each price is the total for cabinets and installation. Quotations are valid for 30 days. Tap a category to see the lowest and highest price for each type of cabinet, and tap View design to see the cabinets. Your price depends on your room size, design and materials.</p>
+        <p className="lead-txt">Based on our actual quotations, with prices updated in {PRICED_ON}. Installation is included. Quotations are valid for 30 days. Tap a category to see the lowest and highest price for each type of cabinet, and tap View design to see the cabinets. Your price depends on your room size, design and materials.</p>
         <PriceList />
       </div></section>
 
