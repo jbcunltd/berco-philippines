@@ -29,7 +29,7 @@ export default function SiteFooter() {
             <a className="fc-line" href="mailto:sales@bercohome.com">sales@bercohome.com</a>
             <a className="fc-line" href="tel:+639178000730">0917 800 0730</a>
             <p className="fc-note">Mandaluyong &amp; Cebu · JBC UNLTD CORP</p>
-            <p className="fc-note">Serving Metro Manila, Cebu, Davao and nearby provinces. For other areas, please contact us.</p>
+            <p className="fc-note">Serving Metro Manila, Cebu, Cagayan de Oro, Davao and nearby provinces. For other areas, please contact us.</p>
           </div>
         </div>
         <div className="footcol">
