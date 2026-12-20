@@ -18,7 +18,7 @@ export const ORDER = ['kitchens', 'wardrobes', 'living', 'bedrooms', 'bathrooms'
 export const CATS = {
   kitchens: {
     name: 'Kitchens',
-    hero: 'Custom Kitchens',
+    hero: 'Custom Kitchen Cabinets',
     lead: 'Kitchen cabinets and islands, made to fit your space.',
     body: 'We plan the layout, storage and appliances with you before production. Our kitchens have quartz countertops, plywood cabinets with aluminum kickboards and soft-close drawers. We measure your space on site so everything fits.',
     types: [
@@ -27,7 +27,7 @@ export const CATS = {
       { name: 'One-wall & galley kitchens', line: 'Space-saving layouts for condos and small homes.' },
     ],
     features: ['Quartz countertops', 'Pot drawers & pull-outs', 'Soft-close doors & drawers', 'Space for your appliances'],
-    seoTitle: 'Custom Kitchen Cabinetry in the Philippines | Berco',
+    seoTitle: 'Kitchen Cabinets Philippines | Custom Kitchens by Berco',
     seoDesc: 'Custom kitchen cabinets, islands and dirty kitchens for homes in the Philippines, with quartz countertops and plywood cabinets. See sample designs and prices.',
     keywords: ['custom kitchen cabinets Philippines', 'kitchen island Philippines', 'kitchen cabinetry Manila', 'scullery Philippines', 'Berco kitchens'],
     images: [
