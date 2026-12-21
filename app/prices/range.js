@@ -3,7 +3,7 @@
 // the one computed price; the range is made here. Change LOW_END to move every low.
 // The low figure is rounded UP: 500 steps to 20,000, 1,000 steps to 100,000,
 // 5,000 steps to 300,000, then 10,000 steps.
-const LOW_END = 0.785 // 21.5% below (Jumbo, 2026-12-14; was 18%)
+const LOW_END = 0.72 // 28% below (Jumbo, 2026-12-21; was 21.5%, before that 18%)
 
 export const peso = (n) => `₱${n.toLocaleString('en-US')}`
 

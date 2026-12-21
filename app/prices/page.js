@@ -57,7 +57,7 @@ export default function Prices() {
       <section className="band shop"><div className="shell">
         <div className="masthead"><span><a href="/" className="crumb">Home</a> · Project Price Ranges</span><span>{PRICED_ON}</span></div>
         <h1>Project Price Ranges</h1>
-        <p className="lead">Custom kitchens, closets, TV consoles, vanities and cabinets, made to your size. Installation is included.</p>
+        <p className="lead">Custom kitchens, closets, TV consoles, vanities and cabinets, made to your size. Installation is included. We can work around your budget.</p>
         <p className="plist-jump"><a href="#price-list">View full price list</a></p>
         <ShopGrid items={CARDS} cats={CATS} />
       </div></section>

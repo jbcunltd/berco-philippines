@@ -18,7 +18,7 @@ export default function PriceGuide({ slug, compact }) {
       </div>
       <p className="pricenote">
         {compact ? 'Price range for similar projects. ' : ''}
-        Installation included. Final price depends on the size, design and materials. Demolition and renovation are not included. Prices as of {PRICED_ON}. <a href="/prices">See all prices</a>
+        Installation included. Final price depends on the size, design and materials. We can work around your budget. Demolition and renovation are not included. Prices as of {PRICED_ON}. <a href="/prices">See all prices</a>
       </p>
     </>
   )
