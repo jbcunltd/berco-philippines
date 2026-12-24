@@ -7,9 +7,8 @@
 // the team on a handover. A Page reply from any app but ours hands the chat to a person.
 import { waitUntil } from '@vercel/functions'
 import { validSignature, parseEvents, send } from '../../../lib/bot/messenger.js'
-import { decide } from '../../../lib/bot/flow.js'
-import { readMessage } from '../../../lib/bot/claude.js'
-import { claimEvent, finishEvent, withContact, logMessage, aiCallsToday } from '../../../lib/bot/store.js'
+import { respond } from '../../../lib/bot/respond.js'
+import { claimEvent, finishEvent, withContact, logMessage, aiCallsToday, recentMessages } from '../../../lib/bot/store.js'
 import { notifyHandover } from '../../../lib/bot/notify.js'
 import { botState, inTestScope } from '../../../lib/bot/config.js'
 
@@ -74,22 +73,20 @@ async function converse(e) {
   let alerts = []
   let current = null
   await withContact(e.psid, async (c, tx) => {
+    if (c.status === 'human') {
+      await logMessage(tx, e.psid, 'in', e.mid, e.kind === 'text' ? e.text : `[tap] ${e.payload}`)
+      return {}
+    }
+    const history = await recentMessages(tx, e.psid)
     await logMessage(tx, e.psid, 'in', e.mid, e.kind === 'text' ? e.text : `[tap] ${e.payload}`)
-    if (c.status === 'human') return {}
-    let input = { kind: 'payload', payload: e.payload }
-    if (e.kind === 'text') {
-      const n = await aiCallsToday(tx, e.psid)
-      const ai = n > AI_CAP_PER_DAY
-        ? { intent: 'human_needed', area: 'none', city: '', name: '', phone: '', email: '', address: '', answer: '' }
-        : await readMessage({ text: e.text, lastBotLine: c.last_bot, area: c.area })
-      input = { kind: 'text', text: e.text, ai }
-    }
-    const out = decide(c, input)
-    for (const m of out.send) {
+    const capped = e.kind === 'text' && (await aiCallsToday(tx, e.psid)) > AI_CAP_PER_DAY
+    const { out, send: lines, ai, wrote } = await respond(c, e, history, { capped })
+    if (wrote && !wrote.text) await logMessage(tx, e.psid, 'out', `AI_REJECTED:${wrote.why}`, wrote.rejected || '', ai?.intent || null)
+    for (const m of lines) {
       await send(e.psid, m)
-      await logMessage(tx, e.psid, 'out', m.id, m.text, input.ai?.intent || null)
+      await logMessage(tx, e.psid, 'out', m.id, m.text, ai?.intent || null)
     }
-    if (out.send.length) out.patch.last_bot = out.send[out.send.length - 1].text
+    if (lines.length) out.patch.last_bot = lines[lines.length - 1].text
     alerts = out.alerts
     if (out.handover) {
       out.patch.handover_reason = out.handover

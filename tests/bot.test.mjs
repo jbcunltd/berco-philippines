@@ -275,3 +275,69 @@ test('copy: the closing lines before a person takes over ask nothing', () => {
   for (const a of AREAS) assert.doesNotMatch(C.M3B(a).text, /\?/)
   assert.doesNotMatch(C.M4A.text, /\?/)
 })
+
+test('flow: a call request books name and mobile, then a person', () => {
+  const tapd = walk([tap('B_CALL'), say({ intent: 'details', name: 'Dee', phone: '09171234567' })], { step: 'm2', area: 'metro_manila' })
+  assert.deepEqual(tapd.ids, ['CALLQ', 'M4A'])
+  assert.equal(tapd.log.at(-1).handover, 'call_request')
+  // Asking for a person, a price or a date leads to the same booking, not a dead end.
+  const asked = walk([say({ intent: 'human_needed' }), say({ intent: 'details', name: 'Dee' }), say({ intent: 'details', phone: '09171234567' })], { step: 'm1c' })
+  assert.deepEqual(asked.ids, ['CALLQ', 'MISSING', 'M4A'])
+  assert.equal(asked.c.status, 'human')
+})
+
+test('flow: a first message that names the project skips "what are you planning"', () => {
+  const r = walk([say({ intent: 'project' })])
+  assert.deepEqual(r.ids, ['HELLO', 'M1L'])
+  assert.equal(r.c.step, 'm1l')
+})
+
+test('writer: the checker blocks what the assistant may never say', async () => {
+  process.env.BOT_NEVER_SAY = 'acme kitchens, acmé'
+  const { safeReply, planWrite, ANSWER_ONLY } = await import('../lib/bot/write.js')
+  const fee = C.M2D('metro_manila').text
+  const good = 'No problem, we can design it for you. We visit and measure, then you get your first 3D design and your quote within 7 working days. Price ranges are at bercohome.com/prices. A site visit is ₱1,000 in Metro Manila, taken off your order. Would you like to book one?'
+  assert.equal(safeReply(good, { script: fee }), null)
+  const bad = {
+    supplier: 'They are made by Acme Kitchens. Would you like to book one?',
+    price: 'A kitchen like that is ₱350,000. Would you like to book one?',
+    number: 'Most kitchens run about 350k. Would you like to book one?',
+    years: 'You get a 10 year warranty. Would you like to book one?',
+    date: 'We can install it by March. Would you like to book one?',
+    china_too_early: 'They are made in China. Would you like to book one?',
+    dash: 'We design it — you approve it. Would you like to book one?',
+    banned_word: 'We offer a discount this month. Would you like to book one?',
+    link: 'See www.example.com for more. Would you like to book one?',
+    two_questions: 'Is it a kitchen? Would you like to book one?',
+    closing_question: 'We can design it for you.',
+  }
+  for (const [why, text] of Object.entries(bad)) assert.equal(safeReply(text, { script: 'Would you like to book one?' }), why, text)
+  assert.equal(safeReply('Other number 0917 123 4567. Shall we book?', { script: 'x?' }), 'number')
+  // The fee must be there, exact, and last.
+  assert.equal(safeReply('We can design it. See bercohome.com/prices. Would you like to book a visit?', { script: fee }), 'fee_missing')
+  assert.equal(safeReply('A site visit is ₱1,000 in Metro Manila, taken off your order. We visit and measure. Then you get a 3D design. See bercohome.com/prices. Would you like to book one?', { script: fee }), 'fee_not_last')
+  assert.equal(safeReply('A site visit is ₱1,000. Shall we book?', { script: 'Shall we book?' }), 'fee_not_in_script')
+  // China only after "overseas" has been said.
+  assert.equal(safeReply('They are made by our manufacturing partner in China, on German machinery.', { script: ANSWER_ONLY, said: 'We make your cabinets overseas.' }), null)
+  // Handover lines and the opening disclosure are never rewritten.
+  assert.equal(planWrite({ handover: 'visit_request', send: [{ id: 'M3B', text: 'x' }] }), null)
+  const p = planWrite({ handover: null, send: [{ id: 'HELLO', text: C.HELLO }, { id: 'ANSWER', text: 'a' }, { id: 'M5', ...C.M5 }] })
+  assert.deepEqual(p.fixed.map((m) => m.id), ['HELLO'])
+  assert.equal(p.script, C.M5.text)
+  assert.equal(p.quick.length, 3)
+  assert.equal(planWrite({ handover: null, send: [{ id: 'ANSWER', text: 'a' }] }).script, ANSWER_ONLY)
+})
+
+test('writer: every scripted line passes its own checker, and the fact sheet never names the supplier', async () => {
+  const { safeReply } = await import('../lib/bot/write.js')
+  const { FACTS } = await import('../lib/bot/facts.js')
+  for (const a of AREAS) {
+    // (M2P and M3S open with Great and Sure, which the writer may not; they are sent as scripted.)
+    for (const m of [C.M2D(a), C.M3(a), C.M1C, C.M1L, C.M4, C.CALLQ, C.M5]) {
+      assert.equal(safeReply(m.text, { script: m.text }), null, m.text)
+    }
+  }
+  // No company named on the fact sheet beyond Berco, JBC and the hardware brands.
+  assert.doesNotMatch(FACTS.replace(/Berco|JBC UNLTD CORP|Blum|Hettich|Kesseböhmer|Peka/g, ''), /\b(Co\.|Inc|Ltd|Corp|Group)\b/)
+  assert.doesNotMatch(FACTS, /[—–]/)
+})
