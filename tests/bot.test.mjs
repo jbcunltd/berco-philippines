@@ -341,3 +341,25 @@ test('writer: every scripted line passes its own checker, and the fact sheet nev
   assert.doesNotMatch(FACTS.replace(/Berco|JBC UNLTD CORP|Blum|Hettich|Kesseböhmer|Peka/g, ''), /\b(Co\.|Inc|Ltd|Corp|Group)\b/)
   assert.doesNotMatch(FACTS, /[—–]/)
 })
+
+test('flow: a first message that already gives the area or the goal skips what it answered', () => {
+  const a = walk([say({ intent: 'project', area: 'metro_manila', city: 'Makati' })])
+  assert.deepEqual(a.ids, ['HELLO', 'M1C'])
+  assert.equal(a.c.area, 'metro_manila')
+  assert.deepEqual(walk([say({ intent: 'wants_architect' })]).ids, ['HELLO', 'M4'])
+  const v = walk([say({ intent: 'wants_visit', area: 'cebu_core', city: 'Cebu City' })])
+  assert.deepEqual(v.ids, ['HELLO', 'M3'])
+  assert.equal(v.c.step, 'm3')
+  const far = walk([say({ intent: 'project', area: 'other', city: 'Tuguegarao' })])
+  assert.equal(far.log.at(-1).handover, 'other_area')
+  // "no plan yet" after the area is known goes to the design path from any step.
+  assert.deepEqual(walk([say({ intent: 'needs_design' })], { step: 'm5', area: 'metro_manila' }).ids, ['M2D'])
+})
+
+test('writer: English only, no hint of finished projects', async () => {
+  const { safeReply } = await import('../lib/bot/write.js')
+  assert.equal(safeReply('Salamat po. Hindi kami nagbibigay ng presyo sa chat.', { script: 'x' }), 'not_english')
+  assert.equal(safeReply('Our team can show you more of our work during a visit.', { script: 'x' }), 'implied_projects')
+  assert.equal(safeReply('The pictures are sample designs, not finished projects.', { script: 'x' }), null)
+  assert.equal(safeReply('We make cabinetry only. For awnings there is Skybass, a sister brand.', { script: 'x' }), null)
+})
