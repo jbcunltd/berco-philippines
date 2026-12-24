@@ -173,6 +173,7 @@ test('messenger: signature check over the raw body', () => {
 
 test('messenger: our echoes are ignored, anyone else typing hands over', () => {
   const body = { object: 'page', entry: [{
+    id: 'PAGE',
     messaging: [
       { sender: { id: 'PAGE' }, recipient: { id: 'U1' }, message: { mid: 'a', is_echo: true, app_id: 111, text: 'hi' } },
       { sender: { id: 'PAGE' }, recipient: { id: 'U1' }, message: { mid: 'b', is_echo: true, app_id: 263902037430900, text: 'hello po' } },
@@ -194,6 +195,15 @@ test('messenger: our echoes are ignored, anyone else typing hands over', () => {
   assert.equal(by.f.kind, 'attachment')
   assert.equal(by.g.kind, 'skip')
   assert.deepEqual(parseEvents({ object: 'instagram' }, {}), [])
+})
+
+test('messenger: messages to other JBC Pages are ignored', () => {
+  const body = { object: 'page', entry: [
+    { id: 'SKYBASS', messaging: [{ sender: { id: 'U9' }, recipient: { id: 'SKYBASS' }, message: { mid: 'x', text: 'awning price?' } }] },
+    { id: 'PAGE', messaging: [{ sender: { id: 'U2' }, recipient: { id: 'PAGE' }, message: { mid: 'y', text: 'kitchen' } }] },
+  ] }
+  const ev = parseEvents(body, { appId: '111', pageId: 'PAGE' })
+  assert.deepEqual(ev.map((e) => e.mid), ['y'])
 })
 
 test('messenger: send body carries quick replies and our tag', () => {
