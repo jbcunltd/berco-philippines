@@ -361,5 +361,5 @@ test('writer: English only, no hint of finished projects', async () => {
   assert.equal(safeReply('Salamat po. Hindi kami nagbibigay ng presyo sa chat.', { script: 'x' }), 'not_english')
   assert.equal(safeReply('Our team can show you more of our work during a visit.', { script: 'x' }), 'implied_projects')
   assert.equal(safeReply('The pictures are sample designs, not finished projects.', { script: 'x' }), null)
-  assert.equal(safeReply('We make cabinetry only. For awnings there is Skybass, a sister brand.', { script: 'x' }), null)
+  assert.equal(safeReply('For awnings there is Skybass, a sister brand.', { script: 'x' }), 'banned_word')
 })
