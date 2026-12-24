@@ -104,7 +104,7 @@ test('flow: typed island town takes the confirm-first line', () => {
 })
 
 test('flow: a question is answered once with M5, never M5 twice', () => {
-  const r = walk([say({ intent: 'question', answer: 'Yes, we make vanities.' }), say({ intent: 'question', answer: 'About 45 days for smaller projects.' })], { step: 'm1c' })
+  const r = walk([say({ intent: 'question', answer: 'Yes, we make vanities.' }), say({ intent: 'question', answer: 'It takes 50 to 90 days, depending on the project.' })], { step: 'm1c' })
   assert.deepEqual(r.ids, ['ANSWER', 'M5', 'ANSWER'])
 })
 
@@ -184,7 +184,7 @@ test('claude: answer guard', () => {
   assert.ok(safeAnswer('A site visit is ₱1,000 in Metro Manila, taken off your order.'))
   assert.ok(safeAnswer('You can call us on 0917 800 0730.'))
   assert.ok(safeAnswer('It is ₱1,500 to ₱2,500, depending on the distance.'))
-  assert.ok(safeAnswer('It takes 45 to 90 days from design approval and down payment.'))
+  assert.ok(safeAnswer('It takes 50 to 90 days from design approval and down payment.'))
   for (const bad of ['P45,000 for a kitchen.', 'About 50k.', 'Around 1000 for the visit.', 'Sure! We make closets.',
     'Great question, yes.', 'We offer comprehensive service.', 'Want to book a visit?', 'It costs ₱45,000.', 'About 50,000 pesos.', 'We can give a 10% discount.', 'Call 0918 123 4567.',
     'Made in China.', 'Yes — we do.', 'x'.repeat(400), '']) assert.equal(safeAnswer(bad), false, bad)

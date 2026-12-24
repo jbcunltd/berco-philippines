@@ -37,9 +37,9 @@ export const POLICIES = {
     seoTitle: 'Delivery & Installation Policy | Berco',
     seoDesc: 'Berco delivery and installation policy for Philippine homes: lead times, scheduling, site access requirements, serviceable areas and what is included.',
     keywords: ['cabinetry delivery Philippines', 'kitchen installation policy', 'Berco delivery', 'cabinetry lead time Philippines'],
-    updated: '14 December 2026',
+    updated: '25 December 2026',
     sections: [
-      { h: 'Timeline', p: 'A quotation is prepared within 7 working days of an agreed scope. Once the design is approved and the deposit received, completion takes 55 to 90 days, depending on the project. Melamine and lacquer finishes usually take less time, and solid wood and special finishes take longer. This includes production, shipping, customs and installation. Your designer confirms the expected date in writing before anything is ordered, and tells you if it moves.' },
+      { h: 'Timeline', p: 'A quotation is prepared within 7 working days of an agreed scope. Once the design is approved and the deposit received, completion takes 50 to 90 days, depending on the project. Melamine and lacquer finishes usually take less time, and solid wood and special finishes take longer. This includes production, shipping, customs and installation. Your designer confirms the expected date in writing before anything is ordered, and tells you if it moves.' },
       { h: 'What is included', list: [
         'Residential projects: delivery is included within serviceable areas. Installation is listed separately in your quotation.',
         'Commercial projects: delivery may require additional logistics planning, quoted before the work is confirmed.',
