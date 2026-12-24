@@ -1,0 +1,20 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Bot tests (fail on any fail or skip)
+        run: npm test
+      - name: Dependency audit
+        run: node scripts/audit-gate.mjs
+      - name: Build
+        run: npm run build

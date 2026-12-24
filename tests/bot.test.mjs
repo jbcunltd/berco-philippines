@@ -1,0 +1,228 @@
+// Gates for the Messenger assistant. Run: npm test (CI fails on any fail OR skip).
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { createHmac } from 'node:crypto'
+import { readFileSync, readdirSync } from 'node:fs'
+import * as C from '../lib/bot/copy.js'
+import { decide } from '../lib/bot/flow.js'
+import { safeAnswer, SYSTEM } from '../lib/bot/claude.js'
+import { validSignature, parseEvents, toSendBody, BOT_TAG } from '../lib/bot/messenger.js'
+import { botState, inTestScope } from '../lib/bot/config.js'
+
+const AREAS = [...Object.keys(C.AREAS), 'cebu_island']
+const ALL = () => {
+  const out = [C.M1, C.M1B, C.M1L, C.M1C, C.M4, C.M4A, C.M4B, C.M5, C.ASK, { text: C.HELLO }, C.M6O(true), C.M6O(false)]
+  for (const a of AREAS) out.push(C.M2D(a), C.M2P(a), C.M3(a), C.M3B(a))
+  for (const p of [true, false]) out.push(C.M3S(p))
+  for (const hasPhone of [true, false]) for (const quote of [true, false]) out.push(C.M6({ hasPhone, quote }))
+  for (const hasName of [true, false]) for (const hasPhone of [true, false]) out.push(C.M6C({ hasName, hasPhone }))
+  return out
+}
+const ai = (o) => ({ intent: 'other', area: 'none', city: '', name: '', phone: '', answer: '', ...o })
+const tap = (payload) => ({ kind: 'payload', payload })
+const say = (o) => ({ kind: 'text', text: 'x', ai: ai(o) })
+// Walks a conversation, applying each patch like the database would.
+function walk(steps, start = {}) {
+  let c = { status: 'bot', sent: [], ...start }
+  const log = []
+  for (const s of steps) {
+    const out = decide(c, s)
+    log.push(out)
+    c = { ...c, ...out.patch }
+  }
+  return { c, log, ids: log.flatMap((o) => o.send.map((m) => m.id)), texts: log.flatMap((o) => o.send.map((m) => m.text)) }
+}
+
+test('copy: Messenger limits and brand law on every variant', () => {
+  const all = ALL()
+  assert.ok(all.length >= 50)
+  for (const m of all) {
+    assert.ok(m.text.length <= 640, m.text)
+    assert.ok(!/[—–]/.test(m.text), 'em-dash: ' + m.text)
+    for (const p of m.text.match(/₱\d{1,3}(?:,\d{3})*/g) || []) assert.ok(['₱1,000', '₱1,500', '₱2,500'].includes(p), p)
+    assert.ok(!/discount|warranty|china|factory/i.test(m.text), m.text)
+    if (m.quick) {
+      assert.ok(m.quick.length <= 13)
+      for (const q of m.quick) assert.ok(q.title.length <= 20, q.title)
+    }
+  }
+})
+
+test('copy: the fee comes last, in the same message that offers the visit', () => {
+  for (const a of AREAS) for (const m of [C.M2D(a), C.M2P(a)]) {
+    assert.match(m.text, /Would you like to book one\?$/)
+    assert.ok(m.quick.some((q) => q.payload === 'B_VISIT'))
+  }
+  assert.match(C.M2D('metro_manila').text, /₱1,000 in Metro Manila, taken off your order/)
+  assert.match(C.M2D('cebu_core').text, /₱1,000 in Cebu City and Mandaue/)
+  assert.match(C.M2D('cebu_other').text, /₱1,500 to ₱2,500/)
+  for (const a of ['near_metro_manila', 'davao', 'cdo', 'cebu_island']) assert.doesNotMatch(C.M2D(a).text, /₱/)
+})
+
+test('copy: the bot says it is automated in its first message', () => {
+  assert.match(C.M1.text, /automated assistant/)
+  assert.match(C.HELLO, /automated assistant/)
+})
+
+test('flow: design path, Metro Manila, through to booking hands over', () => {
+  const r = walk([tap('GET_STARTED'), tap('P_KITCHEN'), tap('A_METRO_MANILA'), tap('C_DESIGN'), tap('B_VISIT'), say({ intent: 'details', name: 'Ana', phone: '09170000000' })])
+  assert.deepEqual(r.ids, ['M1', 'M1L', 'M1C', 'M2D', 'M3S', 'M3B'])
+  assert.equal(r.c.status, 'human')
+  assert.equal(r.log.at(-1).handover, 'visit_request')
+  assert.equal(r.c.phone, '09170000000')
+  assert.match(r.texts[5], /Our team will confirm your visit here/)
+})
+
+test('flow: plan path asks for a photo of the plan', () => {
+  const r = walk([tap('P_CLOSET'), tap('A_CEBU_CORE'), tap('C_PLAN'), tap('B_VISIT')], { step: 'm1' })
+  assert.deepEqual(r.ids, ['M1L', 'M1C', 'M2P', 'M3S'])
+  assert.match(r.texts[3], /photo of your plan/)
+})
+
+test('flow: other Cebu area gets the range and the confirm-first thank-you', () => {
+  const r = walk([tap('P_KITCHEN'), tap('A_CEBU_OTHER'), tap('C_DESIGN'), tap('B_VISIT'), say({ intent: 'details' })], { step: 'm1' })
+  assert.match(r.texts[2], /₱1,500 to ₱2,500/)
+  assert.match(r.texts[4], /We'll send you the visit fee for that address/)
+})
+
+test('flow: Other area hands over with M6o; a typed city skips the city question', () => {
+  const a = walk([tap('A_OTHER')], { step: 'm1l' })
+  assert.deepEqual(a.ids, ['M6O'])
+  assert.match(a.texts[0], /Which city or town/)
+  assert.equal(a.c.status, 'human')
+  const b = walk([say({ area: 'other', city: 'Iloilo' })], { step: 'm1l' })
+  assert.match(b.texts[0], /photo or plan of the space/)
+})
+
+test('flow: typed island town takes the confirm-first line', () => {
+  const r = walk([say({ area: 'cebu_island', city: 'Bantayan' }), tap('C_DESIGN')], { step: 'm1l' })
+  assert.deepEqual(r.ids, ['M1C', 'M2D'])
+  assert.doesNotMatch(r.texts[1], /₱/)
+})
+
+test('flow: a question is answered once with M5, never M5 twice', () => {
+  const r = walk([say({ intent: 'question', answer: 'Yes, we make vanities.' }), say({ intent: 'question', answer: 'About 45 days for smaller projects.' })], { step: 'm1c' })
+  assert.deepEqual(r.ids, ['ANSWER', 'M5', 'ANSWER'])
+})
+
+test('flow: book from M5 with no area asks the area, then sends M3', () => {
+  const r = walk([say({ intent: 'question', answer: 'We make closets.' }), tap('B_VISIT'), tap('A_DAVAO')], { step: 'm1' })
+  assert.deepEqual(r.ids, ['ANSWER', 'M5', 'M1L', 'M3'])
+  assert.match(r.texts[3], /We'll confirm the site visit fee for your area before we book/)
+})
+
+test('flow: existing clients go to a person, never a visit pitch', () => {
+  const q = walk([tap('P_QUOTE')], { step: 'm1' })
+  assert.deepEqual(q.ids, ['M6'])
+  assert.match(q.texts[0], /mobile number/)
+  const q2 = walk([tap('P_QUOTE')], { step: 'm1', phone: '0917' })
+  assert.match(q2.texts[0], /What name is on your quote\?/)
+  const first = walk([say({ intent: 'complaint' })])
+  assert.deepEqual(first.ids, ['HELLO', 'M6C'])
+  assert.match(first.texts[1], /name and mobile number/)
+  assert.equal(first.c.status, 'human')
+  for (const t of first.texts) assert.doesNotMatch(t, /site visit/)
+})
+
+test('flow: once a person has the chat, the bot is silent', () => {
+  for (const s of [tap('P_KITCHEN'), say({ intent: 'question', answer: 'Yes.' }), say({ intent: 'complaint' })]) {
+    assert.deepEqual(decide({ status: 'human', step: 'm2' }, s).send, [])
+  }
+})
+
+test('flow: architect, call and chat both hand over', () => {
+  const call = walk([tap('B_ARCH'), tap('R_CALL')], { step: 'm2', area: 'metro_manila' })
+  assert.deepEqual(call.ids, ['M4', 'M4A'])
+  assert.equal(call.log.at(-1).handover, 'architect_call')
+  const chat = walk([tap('B_ARCH'), say({ intent: 'wants_chat' })], { step: 'm2' })
+  assert.deepEqual(chat.ids, ['M4', 'M4B'])
+})
+
+test('flow: unclear text goes to a person; smalltalk gets nothing', () => {
+  assert.equal(walk([say({ intent: 'other' })], { step: 'm2' }).log[0].handover, 'unclear')
+  assert.deepEqual(walk([say({ intent: 'smalltalk' })], { step: 'm2' }).ids, [])
+})
+
+test('flow: a line is never sent twice', () => {
+  const r = walk([tap('P_KITCHEN'), tap('P_KITCHEN')], { step: 'm1' })
+  assert.deepEqual(r.ids, ['M1L'])
+})
+
+test('claude: answer guard', () => {
+  assert.ok(safeAnswer('A site visit is ₱1,000 in Metro Manila, taken off your order.'))
+  assert.ok(safeAnswer('You can call us on 0917 800 0730.'))
+  assert.ok(safeAnswer('It is ₱1,500 to ₱2,500, depending on the distance.'))
+  for (const bad of ['It costs ₱45,000.', 'About 50,000 pesos.', 'We can give a 10% discount.', 'Call 0918 123 4567.',
+    'Made in China.', 'Yes — we do.', 'x'.repeat(400), '']) assert.equal(safeAnswer(bad), false, bad)
+  assert.ok(!/[—–]/.test(SYSTEM))
+  assert.ok(SYSTEM.length > 2000, 'system prompt must stay over the 512-token cache minimum')
+})
+
+test('messenger: signature check over the raw body', () => {
+  const raw = '{"object":"page"}'
+  const sig = 'sha256=' + createHmac('sha256', 's3cret').update(raw).digest('hex')
+  assert.ok(validSignature(raw, sig, 's3cret'))
+  assert.ok(!validSignature(raw + ' ', sig, 's3cret'))
+  assert.ok(!validSignature(raw, sig, 'other'))
+  assert.ok(!validSignature(raw, null, 's3cret'))
+  assert.ok(!validSignature(raw, sig, ''))
+})
+
+test('messenger: our echoes are ignored, anyone else typing hands over', () => {
+  const body = { object: 'page', entry: [{
+    messaging: [
+      { sender: { id: 'PAGE' }, recipient: { id: 'U1' }, message: { mid: 'a', is_echo: true, app_id: 111, text: 'hi' } },
+      { sender: { id: 'PAGE' }, recipient: { id: 'U1' }, message: { mid: 'b', is_echo: true, app_id: 263902037430900, text: 'hello po' } },
+      { sender: { id: 'PAGE' }, recipient: { id: 'U1' }, message: { mid: 'c', is_echo: true, metadata: BOT_TAG } },
+      { sender: { id: 'U2' }, recipient: { id: 'PAGE' }, message: { mid: 'd', text: 'magkano?' } },
+      { sender: { id: 'U2' }, recipient: { id: 'PAGE' }, message: { mid: 'e', text: 'Kitchen', quick_reply: { payload: 'P_KITCHEN' } } },
+      { sender: { id: 'U2' }, recipient: { id: 'PAGE' }, message: { mid: 'f', attachments: [{ type: 'image' }] } },
+    ],
+    standby: [{ sender: { id: 'U3' }, message: { mid: 'g', text: 'x' } }],
+  }] }
+  const ev = parseEvents(body, { appId: '111', pageId: 'PAGE' })
+  const by = Object.fromEntries(ev.map((e) => [e.mid, e]))
+  assert.equal(by.a.kind, 'skip')
+  assert.equal(by.b.kind, 'human_echo')
+  assert.equal(by.b.psid, 'U1')
+  assert.equal(by.c.kind, 'skip')
+  assert.equal(by.d.kind, 'text')
+  assert.equal(by.e.payload, 'P_KITCHEN')
+  assert.equal(by.f.kind, 'attachment')
+  assert.equal(by.g.kind, 'skip')
+  assert.deepEqual(parseEvents({ object: 'instagram' }, {}), [])
+})
+
+test('messenger: send body carries quick replies and our tag', () => {
+  const b = toSendBody('U1', C.M1L)
+  assert.equal(b.message.metadata, BOT_TAG)
+  assert.equal(b.message.quick_replies.length, 7)
+  assert.equal(b.messaging_type, 'RESPONSE')
+})
+
+test('config: off unless switched on with every credential', () => {
+  assert.equal(botState({}), 'off')
+  assert.equal(botState({ BOT_ENABLED: 'true' }), 'off')
+  assert.equal(botState({ BOT_ENABLED: 'on' }), 'missing_env')
+  const full = { BOT_ENABLED: 'on', META_APP_ID: 1, META_APP_SECRET: 1, MESSENGER_VERIFY_TOKEN: 1, MESSENGER_PAGE_TOKEN: 1, META_PAGE_ID: 1, BERCO_BOT_DB_URL: 1, ANTHROPIC_API_KEY: 1 }
+  assert.equal(botState(full), 'on')
+  assert.ok(inTestScope('A', {}))
+  assert.ok(inTestScope('A', { BOT_TEST_PSIDS: 'A, B' }))
+  assert.ok(!inTestScope('C', { BOT_TEST_PSIDS: 'A,B' }))
+})
+
+test('security: shipped bot code has no console.log, no sampling params, no raw HTML', () => {
+  const files = [...readdirSync('lib/bot').map((f) => 'lib/bot/' + f), 'app/api/messenger/route.js']
+  assert.ok(files.length >= 8)
+  for (const f of files) {
+    const s = readFileSync(f, 'utf8')
+    assert.ok(!/console\.log/.test(s), f)
+    assert.ok(!/temperature|top_p|top_k|budget_tokens/.test(s), f)
+    assert.ok(!/dangerouslySetInnerHTML/.test(s), f)
+    assert.ok(!/sk-ant-|EAA[A-Za-z0-9]{20}/.test(s), 'secret-like string in ' + f)
+  }
+  const route = readFileSync('app/api/messenger/route.js', 'utf8')
+  const exported = [...route.matchAll(/^export (?:async )?(?:const|function) (\w+)/gm)].map((m) => m[1]).sort()
+  assert.deepEqual(exported, ['GET', 'POST', 'dynamic', 'runtime'])
+  assert.match(route, /validSignature\(raw,/)
+})
