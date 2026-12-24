@@ -11,7 +11,7 @@ import { botState, inTestScope } from '../lib/bot/config.js'
 
 const AREAS = [...Object.keys(C.AREAS), 'cebu_island']
 const ALL = () => {
-  const out = [{ text: C.HELLO_CALM }, C.M1, C.M1B, C.M1L, C.M1C, C.M4, C.M4A, C.M4B, C.M5, C.ASK, { text: C.HELLO }, C.M6O(true), C.M6O(false)]
+  const out = [{ text: C.HELLO_CALM }, C.M1, C.M1B, C.M1L, C.M1C, C.M4, C.M4A, C.MISSING('email and project address'), C.M5, C.ASK, { text: C.HELLO }, C.M6O(true), C.M6O(false)]
   for (const a of AREAS) out.push(C.M2D(a), C.M2P(a), C.M3(a), C.M3B(a))
   for (const p of [true, false]) out.push(C.M3S(p))
   for (const hasPhone of [true, false]) for (const quote of [true, false]) out.push(C.M6({ hasPhone, quote }))
@@ -65,12 +65,14 @@ test('copy: the bot says it is automated in its first message', () => {
 })
 
 test('flow: design path, Metro Manila, through to booking hands over', () => {
-  const r = walk([tap('GET_STARTED'), tap('P_KITCHEN'), tap('A_METRO_MANILA'), tap('C_DESIGN'), tap('B_VISIT'), say({ intent: 'details', name: 'Ana', phone: '09170000000' })])
+  const r = walk([tap('GET_STARTED'), tap('P_KITCHEN'), tap('A_METRO_MANILA'), tap('C_DESIGN'), tap('B_VISIT'), say({ intent: 'details', name: 'Ana', phone: '0917 000 0000', email: 'ana@example.com', address: '12 Mabini St, Makati' })])
   assert.deepEqual(r.ids, ['M1', 'M1L', 'M1C', 'M2D', 'M3S', 'M3B'])
   assert.equal(r.c.status, 'human')
   assert.equal(r.log.at(-1).handover, 'visit_request')
-  assert.equal(r.c.phone, '09170000000')
-  assert.match(r.texts[5], /Our team will confirm your visit here/)
+  assert.equal(r.c.phone, '0917 000 0000')
+  assert.equal(r.c.email, 'ana@example.com')
+  assert.equal(r.c.address, '12 Mabini St, Makati')
+  assert.match(r.texts[5], /set the date of your visit/)
 })
 
 test('flow: plan path asks for a photo of the plan', () => {
@@ -80,9 +82,10 @@ test('flow: plan path asks for a photo of the plan', () => {
 })
 
 test('flow: other Cebu area gets the range and the confirm-first thank-you', () => {
-  const r = walk([tap('P_KITCHEN'), tap('A_CEBU_OTHER'), tap('C_DESIGN'), tap('B_VISIT'), say({ intent: 'details' })], { step: 'm1' })
+  const r = walk([tap('P_KITCHEN'), tap('A_CEBU_OTHER'), tap('C_DESIGN'), tap('B_VISIT'), say({ intent: 'details' }), say({ intent: 'details' })], { step: 'm1' })
   assert.match(r.texts[2], /₱1,500 to ₱2,500/)
-  assert.match(r.texts[4], /We'll send you the visit fee for that address/)
+  assert.match(r.texts[4], /name, mobile number, email and project address/)
+  assert.match(r.texts[5], /We'll send you the visit fee for that address/)
 })
 
 test('flow: Other area hands over with M6o; a typed city skips the city question', () => {
@@ -131,12 +134,39 @@ test('flow: once a person has the chat, the bot is silent', () => {
   }
 })
 
-test('flow: architect, call and chat both hand over', () => {
-  const call = walk([tap('B_ARCH'), tap('R_CALL')], { step: 'm2', area: 'metro_manila' })
-  assert.deepEqual(call.ids, ['M4', 'M4A'])
-  assert.equal(call.log.at(-1).handover, 'architect_call')
-  const chat = walk([tap('B_ARCH'), say({ intent: 'wants_chat' })], { step: 'm2' })
-  assert.deepEqual(chat.ids, ['M4', 'M4B'])
+test('flow: architect consultation is phone only: name and mobile, then a person', () => {
+  const ok = walk([tap('B_ARCH'), say({ intent: 'details', name: 'Ben', phone: '+63 917 123 4567' })], { step: 'm2', area: 'metro_manila' })
+  assert.deepEqual(ok.ids, ['M4', 'M4A'])
+  assert.equal(ok.log.at(-1).handover, 'architect_call')
+  assert.equal(ok.c.name, 'Ben')
+  const partial = walk([tap('B_ARCH'), say({ intent: 'details', name: 'Ben' }), say({ intent: 'details', phone: '09171234567' })], { step: 'm2' })
+  assert.deepEqual(partial.ids, ['M4', 'MISSING', 'M4A'])
+  assert.match(partial.texts[1], /^Can you also send your mobile number\?$/)
+  // An old Chat here button in a chat now leads to the phone consultation.
+  assert.deepEqual(walk([tap('R_CHAT')], { step: 'm4' }).ids, ['M4'])
+})
+
+test('flow: a bad mobile or email counts as missing, asked once only', () => {
+  const r = walk([tap('B_VISIT'), say({ intent: 'details', name: 'Cy', phone: '12345', email: 'cy@', address: 'Lot 4 Banilad, Cebu City' }), say({ intent: 'details' })], { step: 'm2', area: 'cebu_core' })
+  assert.deepEqual(r.ids, ['M3S', 'MISSING', 'M3B'])
+  assert.match(r.texts[1], /mobile number and email/)
+  assert.equal(r.c.status, 'human')
+})
+
+test('flow: a design request raises one alert and the bot carries on to the visit', () => {
+  const r = walk([tap('C_DESIGN'), tap('C_DESIGN')], { step: 'm1c', area: 'cebu_core' })
+  assert.deepEqual(r.log[0].alerts, ['design_request'])
+  assert.deepEqual(r.log[1].alerts, [])
+  assert.notEqual(r.c.status, 'human')
+  assert.ok(r.c.sent.includes('ALERT:design_request'))
+})
+
+test('alert: booking subjects name the client and area', async () => {
+  const { buildAlert } = await import('../lib/bot/notify.js')
+  assert.equal(buildAlert({ reason: 'visit_request', contact: { name: 'Ana', area: 'cebu_core' } }).subject, 'Site visit booking: Ana, Cebu City / Mandaue')
+  assert.equal(buildAlert({ reason: 'architect_call', contact: { name: 'Ben' } }).subject, 'Consultation booking: Ben')
+  assert.equal(buildAlert({ reason: 'plan_received', contact: { name: 'Ana', area: 'metro_manila' } }).subject, 'Plan or photo received: Ana, Metro Manila')
+  assert.equal(buildAlert({ reason: 'design_request', contact: {} }).subject, 'Design request (site visit still needed): no name given, area not given')
 })
 
 test('flow: unclear text goes to a person; smalltalk gets nothing', () => {

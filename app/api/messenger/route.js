@@ -51,7 +51,14 @@ async function handle(e) {
         status: 'human', step: 'handed_over', handover_reason: 'person_replied', handed_over_at: new Date(),
       }))
     } else if (e.kind === 'attachment') {
-      await withContact(e.psid, async (c, tx) => { await logMessage(tx, e.psid, 'in', e.mid, '[attachment]') })
+      let snap = null
+      await withContact(e.psid, async (c, tx) => {
+        await logMessage(tx, e.psid, 'in', e.mid, '[attachment]')
+        if ((c.sent || []).includes('ALERT:plan_received')) return {}
+        snap = c
+        return { sent: [...(c.sent || []), 'ALERT:plan_received'] }
+      })
+      if (snap) error = await notifyHandover({ reason: 'plan_received', contact: snap, lastText: '(sent a photo or file)', stopped: snap.status === 'human' })
     } else {
       error = await converse(e)
     }
@@ -64,6 +71,8 @@ async function handle(e) {
 async function converse(e) {
   let handover = null
   let snapshot = null
+  let alerts = []
+  let current = null
   await withContact(e.psid, async (c, tx) => {
     await logMessage(tx, e.psid, 'in', e.mid, e.kind === 'text' ? e.text : `[tap] ${e.payload}`)
     if (c.status === 'human') return {}
@@ -71,7 +80,7 @@ async function converse(e) {
     if (e.kind === 'text') {
       const n = await aiCallsToday(tx, e.psid)
       const ai = n > AI_CAP_PER_DAY
-        ? { intent: 'human_needed', area: 'none', city: '', name: '', phone: '', answer: '' }
+        ? { intent: 'human_needed', area: 'none', city: '', name: '', phone: '', email: '', address: '', answer: '' }
         : await readMessage({ text: e.text, lastBotLine: c.last_bot, area: c.area })
       input = { kind: 'text', text: e.text, ai }
     }
@@ -81,14 +90,18 @@ async function converse(e) {
       await logMessage(tx, e.psid, 'out', m.id, m.text, input.ai?.intent || null)
     }
     if (out.send.length) out.patch.last_bot = out.send[out.send.length - 1].text
+    alerts = out.alerts
     if (out.handover) {
       out.patch.handover_reason = out.handover
       out.patch.handed_over_at = new Date()
       handover = out.handover
       snapshot = { ...c, ...out.patch }
     }
+    current = { ...c, ...out.patch }
     return out.patch
   })
-  if (handover) return notifyHandover({ reason: handover, contact: snapshot, lastText: e.text })
-  return null
+  const errs = []
+  for (const kind of alerts) errs.push(await notifyHandover({ reason: kind, contact: current, lastText: e.text, stopped: false }))
+  if (handover) errs.push(await notifyHandover({ reason: handover, contact: snapshot, lastText: e.text }))
+  return errs.filter(Boolean).join('; ') || null
 }

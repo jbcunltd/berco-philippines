@@ -26,6 +26,8 @@ create table if not exists berco_bot.contacts (
   pending         text,
   name            text,
   phone           text,
+  email           text,            -- added 25 Dec 2026 (site visit bookings)
+  address         text,            -- added 25 Dec 2026
   sent            text[] not null default '{}',
   last_bot        text,
   handover_reason text,
