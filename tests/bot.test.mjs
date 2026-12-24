@@ -11,7 +11,7 @@ import { botState, inTestScope } from '../lib/bot/config.js'
 
 const AREAS = [...Object.keys(C.AREAS), 'cebu_island']
 const ALL = () => {
-  const out = [C.M1, C.M1B, C.M1L, C.M1C, C.M4, C.M4A, C.M4B, C.M5, C.ASK, { text: C.HELLO }, C.M6O(true), C.M6O(false)]
+  const out = [{ text: C.HELLO_CALM }, C.M1, C.M1B, C.M1L, C.M1C, C.M4, C.M4A, C.M4B, C.M5, C.ASK, { text: C.HELLO }, C.M6O(true), C.M6O(false)]
   for (const a of AREAS) out.push(C.M2D(a), C.M2P(a), C.M3(a), C.M3B(a))
   for (const p of [true, false]) out.push(C.M3S(p))
   for (const hasPhone of [true, false]) for (const quote of [true, false]) out.push(C.M6({ hasPhone, quote }))
@@ -120,6 +120,7 @@ test('flow: existing clients go to a person, never a visit pitch', () => {
   const first = walk([say({ intent: 'complaint' })])
   assert.deepEqual(first.ids, ['HELLO', 'M6C'])
   assert.match(first.texts[1], /name and mobile number/)
+  assert.doesNotMatch(first.texts[0], /!/)
   assert.equal(first.c.status, 'human')
   for (const t of first.texts) assert.doesNotMatch(t, /site visit/)
 })
@@ -152,7 +153,9 @@ test('claude: answer guard', () => {
   assert.ok(safeAnswer('A site visit is ₱1,000 in Metro Manila, taken off your order.'))
   assert.ok(safeAnswer('You can call us on 0917 800 0730.'))
   assert.ok(safeAnswer('It is ₱1,500 to ₱2,500, depending on the distance.'))
-  for (const bad of ['It costs ₱45,000.', 'About 50,000 pesos.', 'We can give a 10% discount.', 'Call 0918 123 4567.',
+  assert.ok(safeAnswer('It takes 45 to 90 days from design approval and down payment.'))
+  for (const bad of ['P45,000 for a kitchen.', 'About 50k.', 'Around 1000 for the visit.', 'Sure! We make closets.',
+    'Great question, yes.', 'We offer comprehensive service.', 'Want to book a visit?', 'It costs ₱45,000.', 'About 50,000 pesos.', 'We can give a 10% discount.', 'Call 0918 123 4567.',
     'Made in China.', 'Yes — we do.', 'x'.repeat(400), '']) assert.equal(safeAnswer(bad), false, bad)
   assert.ok(!/[—–]/.test(SYSTEM))
   assert.ok(SYSTEM.length > 2000, 'system prompt must stay over the 512-token cache minimum')

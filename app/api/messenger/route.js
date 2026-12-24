@@ -72,7 +72,7 @@ async function converse(e) {
       const n = await aiCallsToday(tx, e.psid)
       const ai = n > AI_CAP_PER_DAY
         ? { intent: 'human_needed', area: 'none', city: '', name: '', phone: '', answer: '' }
-        : await readMessage({ text: e.text, lastBotLine: c.last_bot })
+        : await readMessage({ text: e.text, lastBotLine: c.last_bot, area: c.area })
       input = { kind: 'text', text: e.text, ai }
     }
     const out = decide(c, input)
