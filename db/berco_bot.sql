@@ -1,5 +1,5 @@
 -- Berco Messenger assistant: state and log. Supabase project jbc-ops, schema berco_bot.
--- NOT APPLIED. Run once by hand when Jumbo approves the build, then set the role's
+-- APPLIED 24 Dec 2026 in the Supabase SQL editor (Jumbo asked). Still to do: set the role's
 -- password and put its connection string in Vercel as BERCO_BOT_DB_URL.
 -- Same pattern as berco_answers: a dedicated login role that sees this schema only,
 -- cannot delete, and is not the owner.
