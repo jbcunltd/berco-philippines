@@ -167,6 +167,7 @@ test('alert: booking subjects name the client and area', async () => {
   assert.equal(buildAlert({ reason: 'architect_call', contact: { name: 'Ben' } }).subject, 'Consultation booking: Ben')
   assert.equal(buildAlert({ reason: 'plan_received', contact: { name: 'Ana', area: 'metro_manila' } }).subject, 'Plan or photo received: Ana, Metro Manila')
   assert.equal(buildAlert({ reason: 'design_request', contact: {} }).subject, 'Design request (site visit still needed): no name given, area not given')
+  assert.equal(buildAlert({ reason: 'design_request', contact: { area: 'metro_manila' }, fbName: 'Jumbo Climaco' }).subject, 'Design request (site visit still needed): Jumbo Climaco, Metro Manila')
 })
 
 test('flow: unclear text goes to a person; smalltalk gets nothing', () => {
