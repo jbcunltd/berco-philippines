@@ -294,7 +294,7 @@ test('flow: a first message that names the project skips "what are you planning"
 
 test('writer: the checker blocks what the assistant may never say', async () => {
   process.env.BOT_NEVER_SAY = 'acme kitchens, acmé'
-  const { safeReply, planWrite, ANSWER_ONLY } = await import('../lib/bot/write.js')
+  const { safeReply, writes, ANSWER_ONLY } = await import('../lib/bot/write.js')
   const fee = C.M2D('metro_manila').text
   const good = 'No problem, we can design it for you. We visit and measure, then you get your first 3D design and your quote within 7 working days. Price ranges are at bercohome.com/prices. A site visit is ₱1,000 in Metro Manila, taken off your order. Would you like to book one?'
   assert.equal(safeReply(good, { script: fee }), null)
@@ -319,13 +319,10 @@ test('writer: the checker blocks what the assistant may never say', async () => 
   assert.equal(safeReply('A site visit is ₱1,000. Shall we book?', { script: 'Shall we book?' }), 'fee_not_in_script')
   // China only after "overseas" has been said.
   assert.equal(safeReply('They are made by our manufacturing partner in China, on German machinery.', { script: ANSWER_ONLY, said: 'We make your cabinets overseas.' }), null)
-  // Handover lines and the opening disclosure are never rewritten.
-  assert.equal(planWrite({ handover: 'visit_request', send: [{ id: 'M3B', text: 'x' }] }), null)
-  const p = planWrite({ handover: null, send: [{ id: 'HELLO', text: C.HELLO }, { id: 'ANSWER', text: 'a' }, { id: 'M5', ...C.M5 }] })
-  assert.deepEqual(p.fixed.map((m) => m.id), ['HELLO'])
-  assert.equal(p.script, C.M5.text)
-  assert.equal(p.quick.length, 3)
-  assert.equal(planWrite({ handover: null, send: [{ id: 'ANSWER', text: 'a' }] }).script, ANSWER_ONLY)
+  // Only a question turn is written; booking and handover lines stay fixed.
+  assert.equal(writes({ handover: 'visit_request', send: [{ id: 'M3B', text: 'x' }] }), false)
+  assert.equal(writes({ handover: null, send: [{ id: 'M2D', text: 'x' }] }), false)
+  assert.equal(writes({ handover: null, send: [{ id: 'ANSWER', text: 'a' }, { id: 'M5', ...C.M5 }] }), true)
 })
 
 test('writer: every scripted line passes its own checker, and the fact sheet never names the supplier', async () => {
@@ -362,4 +359,13 @@ test('writer: English only, no hint of finished projects', async () => {
   assert.equal(safeReply('Our team can show you more of our work during a visit.', { script: 'x' }), 'implied_projects')
   assert.equal(safeReply('The pictures are sample designs, not finished projects.', { script: 'x' }), null)
   assert.equal(safeReply('For awnings there is Skybass, a sister brand.', { script: 'x' }), 'banned_word')
+})
+
+test('writer: fee only with the visit offer, one first step, no repeated tail', async () => {
+  const { safeReply } = await import('../lib/bot/write.js')
+  const q = 'Would you like us to visit and measure, or talk to our architect first?'
+  assert.equal(safeReply(`Yes, we serve Davao, though the site visit fee there is discussed case by case. ${q}`, { script: q, asked: 'Do you serve Davao?' }), 'fee_not_in_script')
+  assert.equal(safeReply(`The site visit fee there is discussed case by case. ${q}`, { script: q, asked: 'how much is the visit in Davao?' }), null)
+  assert.equal(safeReply('Our process starts with a site visit where we measure your space.', { script: 'x' }), 'step_order')
+  assert.equal(safeReply('Our team can confirm that, so we will confirm that for you here.', { script: 'x' }), 'repeats_itself')
 })
