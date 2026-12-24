@@ -72,7 +72,7 @@ test('flow: design path, Metro Manila, through to booking hands over', () => {
   assert.equal(r.c.phone, '0917 000 0000')
   assert.equal(r.c.email, 'ana@example.com')
   assert.equal(r.c.address, '12 Mabini St, Makati')
-  assert.match(r.texts[5], /set the date of your visit/)
+  assert.match(r.texts[5], /confirm your visit with you by call or message\.$/)
 })
 
 test('flow: plan path asks for a photo of the plan', () => {
@@ -85,7 +85,7 @@ test('flow: other Cebu area gets the range and the confirm-first thank-you', () 
   const r = walk([tap('P_KITCHEN'), tap('A_CEBU_OTHER'), tap('C_DESIGN'), tap('B_VISIT'), say({ intent: 'details' }), say({ intent: 'details' })], { step: 'm1' })
   assert.match(r.texts[2], /₱1,500 to ₱2,500/)
   assert.match(r.texts[4], /name, mobile number, email and project address/)
-  assert.match(r.texts[5], /We'll send you the visit fee for that address/)
+  assert.match(r.texts[5], /send you the visit fee for your address by call or message/)
 })
 
 test('flow: Other area hands over with M6o; a typed city skips the city question', () => {
@@ -269,4 +269,9 @@ test('security: shipped bot code has no console.log, no sampling params, no raw 
   const exported = [...route.matchAll(/^export (?:async )?(?:const|function) (\w+)/gm)].map((m) => m[1]).sort()
   assert.deepEqual(exported, ['GET', 'POST', 'dynamic', 'runtime'])
   assert.match(route, /validSignature\(raw,/)
+})
+
+test('copy: the closing lines before a person takes over ask nothing', () => {
+  for (const a of AREAS) assert.doesNotMatch(C.M3B(a).text, /\?/)
+  assert.doesNotMatch(C.M4A.text, /\?/)
 })
