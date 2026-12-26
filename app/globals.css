@@ -1346,3 +1346,4 @@ footer{ padding:40px 0 32px }
 }
 .vpick{ max-width:520px }
 .vpick .vopt{ border-top:0; padding-bottom:0 }
+.vpick .fld + .fld{ margin-top:16px }
