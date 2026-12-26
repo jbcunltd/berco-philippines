@@ -6,7 +6,7 @@ import SiteFooter from '../components/SiteFooter'
 // includes first, the fee comes last, and the button opens the payment page.
 const PAY = 'https://berco.jbcunltdcorp.com/pay/visit'
 const TITLE = 'Book a Site Visit | Berco'
-const DESC = 'Includes site measurement and the first 3D design of your space. Book online.'
+const DESC = 'Includes a site visit, a 3D render of your space and an architect consultation after the design has been sent. Book online.'
 
 export const metadata = {
   title: TITLE,
@@ -21,9 +21,9 @@ export const metadata = {
 }
 
 const GET = [
-  { n: '01', t: 'Site measurement', p: 'We measure your walls, beams and ceiling height, and ask about your appliances, storage needs and budget.' },
-  { n: '02', t: 'First 3D design of your space', p: 'We use the measurements to prepare the first 3D design of your space.' },
-  { n: '03', t: 'Your quotation', p: 'You receive your quotation within 7 working days after we measure.' },
+  { n: '01', t: 'Site visit', p: 'We visit your space and measure your walls, beams and ceiling height. We also ask about your appliances, storage needs and budget.' },
+  { n: '02', t: '3D render', p: 'We use the measurements to prepare a 3D render of your space.' },
+  { n: '03', t: 'Architect consultation', p: 'After we send your design, our architect goes over it with you.' },
 ]
 const HOW = [
   { n: '01', t: 'Book online', p: 'Enter your name and mobile number. You will get a reference number.' },
@@ -68,7 +68,7 @@ export default function SiteVisit() {
         <div className="masthead"><span><a href="/" className="crumb">Berco</a> · Site visit</span><span>Philippines</span></div>
         <span className="eyebrow">Site visit</span>
         <h1>Book a Site Visit</h1>
-        <p className="lead">We visit your space, measure it and prepare the first 3D design of your space.</p>
+        <p className="lead">You get a site visit, a 3D render of your space and a consultation with our architect after we send your design.</p>
       </div></section>
 
       <section className="band"><div className="shell">
