@@ -127,6 +127,9 @@ const nextConfig = {
         permanent: true,
       },
 
+      // ── Site visit fee: permanent address, opens our payment page. Temporary (307) so the page behind it can change ──
+      { source: '/site-visit', destination: 'https://berco.jbcunltdcorp.com/pay/visit', permanent: false },
+
       // ── The catalogue: the link seeded in Facebook comments + the ManyChat PLAN reply ──
       { source: '/2026-catalogue', destination: '/catalogues/2026-catalogue', permanent: true },
       { source: '/catalog', destination: '/catalogues/2026-catalogue', permanent: true },

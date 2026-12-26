@@ -200,6 +200,15 @@ export default function Contact() {
         <p className="nextnote reveal">Design consultation is free. Site visits have a fee, which we deduct from your total when you proceed with your project. We will tell you the fee before we book the visit.</p>
       </div></section>
 
+      <section id="site-visit" className="band"><div className="shell tradeband reveal">
+        <div className="tradeband-txt">
+          <span className="eyebrow">Site visit</span>
+          <h2>Book a Site Visit</h2>
+          <p>Pay the site visit fee online, then send us your address and the day and time that works for you. This is for Metro Manila, Cebu City and Mandaue. For other areas, please message us first.</p>
+        </div>
+        <a className="btn" href="/site-visit">Pay site visit fee →</a>
+      </div></section>
+
       <section className="band"><div className="shell tradeband reveal">
         <div className="tradeband-txt">
           <span className="eyebrow">Trade</span>
