@@ -45,7 +45,7 @@ export default function SiteFooter() {
           <a href="/for-designers">For designers</a>
           <a href="/#precision">Materials</a>
           <a href="/contact">Contact</a>
-          <a href="/site-visit">Pay site visit fee</a>
+          <a href="/site-visit">Book a site visit</a>
         </div>
         <div className="footcol">
           <h3>Policies</h3>

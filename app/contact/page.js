@@ -204,9 +204,9 @@ export default function Contact() {
         <div className="tradeband-txt">
           <span className="eyebrow">Site visit</span>
           <h2>Book a Site Visit</h2>
-          <p>Pay the site visit fee online, then send us your address and the day and time that works for you. This is for Metro Manila, Cebu City and Mandaue. For other areas, please message us first.</p>
+          <p>Book online, then send us your address and the day and time that works for you. This is for Metro Manila, Cebu City and Mandaue. For other areas, please message us first.</p>
         </div>
-        <a className="btn" href="/site-visit">Pay site visit fee →</a>
+        <a className="btn" href="/site-visit">Book a site visit →</a>
       </div></section>
 
       <section className="band"><div className="shell tradeband reveal">
