@@ -1,50 +1,50 @@
 'use client'
 
 import { useState } from 'react'
+import PLACES from './visit-places.json'
 
-// Choose a region, then a city, see the amount, then the booking option.
-// Amounts are Jumbo's rulings (23 to 26 Dec 2026). A city with no fixed amount gets "Message us",
-// never a guessed number. Each city carries its own name to the payment page: never grouped. To give a city its own amount, set amt and pay here.
-const PAY = 'https://berco.jbcunltdcorp.com/pay/'
+// Choose a province, then a city, see the amount, then the booking option.
+// visit-places.json = province, then [city, fee]. Fee 0 = no fixed amount yet: "Message us",
+// never a guessed number. Amounts: Jumbo approved Claude's proposed Berco amounts on 26 Dec 2026,
+// based on the Skybass site visit fees. Each city carries its own name to the payment page: never grouped.
+// The SAME file sits in jbcunltdcorp/lib/, which sets what is actually charged. Change both together.
+const PAY = 'https://berco.jbcunltdcorp.com/pay/visit?city='
 const MSG = 'https://m.me/bercophilippines?ref=site-visit'
-const K = { amt: '₱1,000', note: 'We deduct this from your total when you order.', pay: 'visit' }
-const C = { amt: '₱1,500 to ₱2,500', note: 'We will confirm the amount with you first.' }
-const M = { note: 'We will confirm the amount with you first.' }
-const REGIONS = {
-  Luzon: [{ name: 'Metro Manila', ...K, city: 'metro-manila' }, { name: 'Other Luzon areas', ...M }],
-  Visayas: [{ name: 'Cebu City', ...K, city: 'cebu-city' }, { name: 'Mandaue', ...K, city: 'mandaue' }, { name: 'Lapu-Lapu', ...C }, { name: 'Other Cebu cities', ...C }, { name: 'Other Visayas areas', ...M }],
-  Mindanao: [{ name: 'Cagayan de Oro', ...M }, { name: 'Davao', ...M }, { name: 'Other Mindanao areas', ...M }],
-}
+const slug = (p, c) => `${p}-${c}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+const peso = (n) => '₱' + n.toLocaleString('en-PH')
 
 export default function CityPicker() {
-  const [region, setRegion] = useState('')
+  const [p, setP] = useState('')
   const [i, setI] = useState('')
-  const cities = REGIONS[region] || []
-  const c = i === '' ? null : cities[Number(i)]
+  const prov = p === '' ? null : p === 'other' ? { p: 'Other provinces', c: [] } : PLACES[Number(p)]
+  const c = prov && i !== '' ? prov.c[Number(i)] : null
+  const other = p === 'other'
   return (
     <div className="vpick">
       <div className="fld">
-        <label htmlFor="vregion">Where is your home?</label>
-        <select id="vregion" value={region} onChange={(e) => { setRegion(e.target.value); setI('') }}>
+        <label htmlFor="vprov">Which province?</label>
+        <select id="vprov" value={p} onChange={(e) => { setP(e.target.value); setI('') }}>
           <option value="">Please select</option>
-          {Object.keys(REGIONS).map((r) => <option key={r}>{r}</option>)}
+          {PLACES.map((x, n) => <option value={n} key={x.p}>{x.p}</option>)}
+          <option value="other">Other provinces</option>
         </select>
       </div>
-      {region && (
+      {prov && !other && (
         <div className="fld">
           <label htmlFor="vcity">Which city?</label>
           <select id="vcity" value={i} onChange={(e) => setI(e.target.value)}>
             <option value="">Please select</option>
-            {cities.map((x, n) => <option value={n} key={x.name}>{x.name}</option>)}
+            {prov.c.map((x, n) => <option value={n} key={x[0]}>{x[0]}</option>)}
           </select>
         </div>
       )}
-      {c && (
+      {(c || other) && (
         <div className="vopt" aria-live="polite">
-          <div>{c.amt && <h3>{c.amt}</h3>}<p>{c.name}</p><p>{c.note}</p></div>
-          {c.pay
-            ? <a className="btn" href={PAY + c.pay + (c.city ? '?city=' + c.city : '')}>Book a site visit →</a>
-            : <a className="btn" href={MSG}>Message us →</a>}
+          {c && c[1] > 0
+            ? <><div><h3>{peso(c[1])}</h3><p>{c[0]}, {prov.p}</p>{c[1] === 1000 && <p>We deduct this from your total when you order.</p>}</div>
+              <a className="btn" href={PAY + slug(prov.p, c[0])}>Book a site visit →</a></>
+            : <><div><p>{c ? `${c[0]}, ${prov.p}` : 'Other provinces'}</p><p>We will confirm the amount with you first.</p></div>
+              <a className="btn" href={MSG}>Message us →</a></>}
         </div>
       )}
     </div>
