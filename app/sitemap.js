@@ -18,6 +18,7 @@ export default function sitemap() {
   return [
     { url: SITE, lastModified: now, changeFrequency: 'monthly', priority: 1 },
     { url: `${SITE}/contact`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${SITE}/site-visit`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${SITE}/how-we-work`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${SITE}/for-designers`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${SITE}/prices`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
