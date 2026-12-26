@@ -20,7 +20,7 @@ export const metadata = {
   robots: { index: true, follow: true },
 }
 
-const INCLUDED = ['Site visit', '3D render', 'Architect consultation after the design has been sent']
+const INCLUDED = ['We visit and measure your space', 'You get a 3D render of your design', 'You talk to our architect after we send your design']
 
 export default function SiteVisit() {
   return (
@@ -51,12 +51,12 @@ export default function SiteVisit() {
       </div></section>
 
       <section id="book" className="band"><div className="shell">
-        <div className="sh reveal"><h2>Booking Options</h2></div>
+        <div className="sh reveal"><h2>Book Your Site Visit</h2></div>
         <CityPicker />
       </div></section>
 
       <section className="band"><div className="shell">
-        <div className="sh reveal"><h2>What&rsquo;s Included</h2></div>
+        <div className="sh reveal"><h2>What You Get</h2></div>
         <div className="proc">
           {INCLUDED.map((t, i) => (
             <div className="procstep" key={t}><div className="pn">{i + 1}</div><div><h3>{t}</h3></div></div>

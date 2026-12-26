@@ -7,9 +7,9 @@ import { useState } from 'react'
 // never a guessed number. To give a city its own amount, set amt and pay here.
 const PAY = 'https://berco.jbcunltdcorp.com/pay/'
 const MSG = 'https://m.me/bercophilippines?ref=site-visit'
-const K = { amt: '₱1,000', note: 'Taken off your order', pay: 'visit' }
-const C = { amt: '₱1,500 to ₱2,500', note: 'We confirm the amount first' }
-const M = { note: 'We confirm the amount first' }
+const K = { amt: '₱1,000', note: 'We deduct this from your total when you order.', pay: 'visit' }
+const C = { amt: '₱1,500 to ₱2,500', note: 'We will confirm the amount with you first.' }
+const M = { note: 'We will confirm the amount with you first.' }
 const REGIONS = {
   Luzon: [{ name: 'Metro Manila', ...K }, { name: 'Other Luzon areas', ...M }],
   Visayas: [{ name: 'Cebu City', ...K }, { name: 'Mandaue', ...K }, { name: 'Lapu-Lapu', ...C }, { name: 'Other Cebu cities', ...C }, { name: 'Other Visayas areas', ...M }],
@@ -24,17 +24,17 @@ export default function CityPicker() {
   return (
     <div className="vpick">
       <div className="fld">
-        <label htmlFor="vregion">Region</label>
+        <label htmlFor="vregion">Where is your home?</label>
         <select id="vregion" value={region} onChange={(e) => { setRegion(e.target.value); setI('') }}>
-          <option value="">Select</option>
+          <option value="">Please select</option>
           {Object.keys(REGIONS).map((r) => <option key={r}>{r}</option>)}
         </select>
       </div>
       {region && (
         <div className="fld">
-          <label htmlFor="vcity">City</label>
+          <label htmlFor="vcity">Which city?</label>
           <select id="vcity" value={i} onChange={(e) => setI(e.target.value)}>
-            <option value="">Select</option>
+            <option value="">Please select</option>
             {cities.map((x, n) => <option value={n} key={x.name}>{x.name}</option>)}
           </select>
         </div>
