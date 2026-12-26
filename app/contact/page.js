@@ -204,7 +204,7 @@ export default function Contact() {
         <div className="tradeband-txt">
           <span className="eyebrow">Site visit</span>
           <h2>Book a Site Visit</h2>
-          <p>Book online, then send us your address and the day and time that works for you. This is for Metro Manila, Cebu City and Mandaue. For other areas, please message us first.</p>
+          <p>Choose your city to see the amount, then book online.</p>
         </div>
         <a className="btn" href="/site-visit">Book a site visit →</a>
       </div></section>
