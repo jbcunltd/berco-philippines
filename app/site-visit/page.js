@@ -20,26 +20,13 @@ export const metadata = {
   robots: { index: true, follow: true },
 }
 
-const GET = [
-  { n: '01', t: 'Site visit', p: 'We visit your space and measure your walls, beams and ceiling height. We also ask about your appliances, storage needs and budget.' },
-  { n: '02', t: '3D render', p: 'We use the measurements to prepare a 3D render of your space.' },
-  { n: '03', t: 'Architect consultation', p: 'After we send your design, our architect goes over it with you.' },
+const MSG = 'https://m.me/bercophilippines?ref=site-visit'
+const OPTIONS = [
+  { amt: '₱1,000', area: 'Metro Manila, Cebu City, Mandaue', note: 'Taken off your order', href: PAY, cta: 'Book a site visit' },
+  { amt: '₱1,500 to ₱2,500', area: 'Lapu-Lapu and other Cebu cities', href: MSG, cta: 'Message us' },
+  { amt: 'Other areas', area: 'We confirm the amount first', href: MSG, cta: 'Message us' },
 ]
-const HOW = [
-  { n: '01', t: 'Book online', p: 'Enter your name and mobile number. You will get a reference number.' },
-  { n: '02', t: 'Send us your details', p: 'Message us your reference number, your address and the day and time that works for you.' },
-  { n: '03', t: 'We confirm your schedule', p: 'Our team will message you to confirm the date of your visit.' },
-]
-const Steps = ({ list }) => (
-  <div className="proc stag">
-    {list.map((s) => (
-      <div className="procstep" key={s.n}>
-        <div className="pn">{s.n}</div>
-        <div><h3>{s.t}</h3><p>{s.p}</p></div>
-      </div>
-    ))}
-  </div>
-)
+const INCLUDED = ['Site visit', '3D render', 'Architect consultation after the design has been sent']
 
 export default function SiteVisit() {
   return (
@@ -66,26 +53,28 @@ export default function SiteVisit() {
 
       <section className="band pgintro"><div className="shell">
         <div className="masthead"><span><a href="/" className="crumb">Berco</a> · Site visit</span><span>Philippines</span></div>
-        <span className="eyebrow">Site visit</span>
-        <h1>Book a Site Visit</h1>
-        <p className="lead">You get a site visit, a 3D render of your space and a consultation with our architect after we send your design.</p>
+        <h1>Site Visit</h1>
+      </div></section>
+
+      <section id="book" className="band"><div className="shell">
+        <div className="sh reveal"><h2>Booking Options</h2></div>
+        <div className="vopts">
+          {OPTIONS.map((o) => (
+            <div className="vopt" key={o.amt}>
+              <div><h3>{o.amt}</h3><p>{o.area}</p>{o.note && <p>{o.note}</p>}</div>
+              <a className={o.href === PAY ? 'btn' : 'vlink'} href={o.href}>{o.cta} →</a>
+            </div>
+          ))}
+        </div>
       </div></section>
 
       <section className="band"><div className="shell">
-        <div className="sh reveal"><h2>What Is Included</h2><span className="eyebrow">Your site visit</span></div>
-        <Steps list={GET} />
-      </div></section>
-
-      <section className="band"><div className="shell">
-        <div className="sh reveal"><h2>How to Book</h2><span className="eyebrow">3 steps</span></div>
-        <Steps list={HOW} />
-      </div></section>
-
-      <section id="book" className="final band"><div className="shell reveal">
-        <h2>Ready for Your Site Visit?</h2>
-        <a className="btn" href={PAY}>Book a site visit →</a>
-        <p className="fee">The site visit fee is ₱1,000 in Metro Manila, Cebu City and Mandaue, taken off your order. For other areas, please <a href="https://m.me/bercophilippines?ref=site-visit">message us</a> first.</p>
-        <p className="fee">Want to see prices first? <a href="/prices">View our project price range</a>.</p>
+        <div className="sh reveal"><h2>What&rsquo;s Included</h2></div>
+        <div className="proc">
+          {INCLUDED.map((t, i) => (
+            <div className="procstep" key={t}><div className="pn">{i + 1}</div><div><h3>{t}</h3></div></div>
+          ))}
+        </div>
       </div></section>
 
       </main>
