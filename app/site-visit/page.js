@@ -1,10 +1,10 @@
 const SITE = 'https://www.bercohome.com'
 import SiteFooter from '../components/SiteFooter'
+import CityPicker from './CityPicker'
 
 // The permanent site visit link (bercohome.com/site-visit). It used to redirect straight to the
 // payment page, so the fee was the first thing a client read. Now the page says what the visit
-// includes first, the fee comes last, and the button opens the payment page.
-const PAY = 'https://berco.jbcunltdcorp.com/pay/visit'
+// includes, and the client chooses a city to see the amount and the booking button.
 const TITLE = 'Book a Site Visit | Berco'
 const DESC = 'Includes a site visit, a 3D render of your space and an architect consultation after the design has been sent. Book online.'
 
@@ -20,12 +20,6 @@ export const metadata = {
   robots: { index: true, follow: true },
 }
 
-const MSG = 'https://m.me/bercophilippines?ref=site-visit'
-const OPTIONS = [
-  { amt: '₱1,000', area: 'Metro Manila, Cebu City, Mandaue', note: 'Taken off your order', href: PAY, cta: 'Book a site visit' },
-  { amt: '₱1,500 to ₱2,500', area: 'Lapu-Lapu and other Cebu cities', href: MSG, cta: 'Message us' },
-  { amt: 'Other areas', area: 'We confirm the amount first', href: MSG, cta: 'Message us' },
-]
 const INCLUDED = ['Site visit', '3D render', 'Architect consultation after the design has been sent']
 
 export default function SiteVisit() {
@@ -58,14 +52,7 @@ export default function SiteVisit() {
 
       <section id="book" className="band"><div className="shell">
         <div className="sh reveal"><h2>Booking Options</h2></div>
-        <div className="vopts">
-          {OPTIONS.map((o) => (
-            <div className="vopt" key={o.amt}>
-              <div><h3>{o.amt}</h3><p>{o.area}</p>{o.note && <p>{o.note}</p>}</div>
-              <a className={o.href === PAY ? 'btn' : 'vlink'} href={o.href}>{o.cta} →</a>
-            </div>
-          ))}
-        </div>
+        <CityPicker />
       </div></section>
 
       <section className="band"><div className="shell">
