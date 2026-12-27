@@ -99,7 +99,7 @@ async function converse(e) {
   }
   const text = photo ? '[attachment]' : e.text || ''
   // People often send two short messages in a row. Wait a moment and answer them together.
-  if (!photo) await Promise.all([showTyping(e.psid), new Promise((r) => setTimeout(r, 2_500))])
+  if (!photo) await Promise.all([showTyping(e.psid), new Promise((r) => setTimeout(r, e.kind === 'payload' ? 4_000 : 2_500))])
   const newer = !photo && (await hasNewer(e.mid, e.psid))
   let alerts = []
   let handover = null

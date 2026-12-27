@@ -258,3 +258,13 @@ test('simple: a client who says no does not get a link they already have', () =>
     assert.deepEqual(S.decide({ status: 'bot', step: 'space', sent: [] }, ai({ kind })).send.map((m) => m.text), [S.SOFT[kind]])
   }
 })
+
+test('simple: after they tap View the catalogue, we ask the first question', () => {
+  const tap = S.catalogueTap('View the catalogue 📖', ai({ kind: 'question', topic: 'catalogue' }))
+  assert.equal(tap.kind, 'tap'); assert.equal(S.catalogueTap('can I view the catalogue of kitchens?', ai({ kind: 'question' })).kind, 'question')
+  const first = S.decide({ status: 'bot', step: null, sent: [] }, tap)
+  assert.deepEqual(first.send.map((m) => m.text), [S.HELLO, S.ASK.space]); assert.deepEqual(first.alerts, [])
+  assert.ok(first.patch.sent.includes('link:catalogue'))
+  assert.deepEqual(S.decide({ status: 'bot', ...first.patch }, tap).send, [], 'a second tap is quiet')
+  assert.deepEqual(S.decide({ status: 'bot', step: null, sent: ['space=Kitchen'] }, tap, { takeover: true }).send.map((m) => m.text), [S.ASK.place])
+})
