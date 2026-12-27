@@ -225,3 +225,9 @@ test('simple: "pwede po site visit?" is a site visit request, asking the fee is 
   assert.deepEqual(ask('site_visit').alerts, ['visit_request']); assert.equal(ask('site_visit').send[1].text, S.ASK.contact)
   assert.deepEqual(ask('visit_fee').alerts, [])
 })
+
+test('simple: "hm po site visit" is the fee question', () => {
+  const v = ai({ kind: 'question', topic: 'site_visit', choice: 'visit' })
+  assert.equal(S.visitFee('hm po site visit sa Pasig?', v).topic, 'visit_fee'); assert.equal(S.visitFee('hm po site visit', v).choice, '')
+  assert.equal(S.visitFee('pwede po site visit?', v).topic, 'site_visit')
+})
