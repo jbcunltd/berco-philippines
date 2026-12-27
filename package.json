@@ -5,6 +5,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "verify": "npm test && node scripts/verify/site.mjs",
     "test": "sh scripts/check-tests.sh"
   },
   "dependencies": {

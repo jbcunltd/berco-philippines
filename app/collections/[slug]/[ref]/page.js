@@ -144,7 +144,7 @@ export default function Reference({ params }) {
                 <button className="viewthumb" type="button" data-view={`/img/collections/${params.slug}/${v}`}
                   aria-current={k === 0 ? 'true' : 'false'}
                   aria-label={`View ${k + 1} of ${im.title}`} key={v}>
-                  <Pic src={`/img/collections/${params.slug}/${v}`} alt={`${im.title}, view ${k + 1}`} sizes="(max-width:720px) 22vw, 12vw" loading="lazy" width="1600" height="900" />
+                  <Pic src={`/img/collections/${params.slug}/${v}`} alt={`${im.title}, view ${k + 1}`} sizes="(max-width:720px) 22vw, 12vw" loading="lazy" {...(/charcoal-taupe-l-shaped-kitchen-v[234]/.test(v) ? { width: 1200, height: 675 } : { width: 1600, height: 900 })} />
                 </button>
               ))}
             </div>
