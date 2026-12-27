@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { inTestScope, isTester } from '../lib/bot/config.js'
 import * as S from '../lib/bot/simple.js'
-import { parseEvents, toManyChatBody, whoAnswered, isNoise, typing, typingTime } from '../lib/bot/messenger.js'
+import { parseEvents, toManyChatBody, whoAnswered, teamWasHere, isWaiting, isNoise, typing, typingTime } from '../lib/bot/messenger.js'
 
 const ai = (o) => ({ kind: 'info', topic: 'none', space: '', place: '', layout: '', when: '', choice: '', name: '', phone: '', answered: false, answer: '', ...o })
 function walk(turns, start = {}) {
@@ -71,7 +71,7 @@ test('simple: wording law', () => {
   }
 })
 test('simple: staff replies keep it quiet; greetings and automatic replies do not', () => {
-  const now = Date.parse('2026-12-27T05:00:00Z'), P = 'PAGE', G = 'Hi Ana! Please let us know how we can help you.'
+  const now = Date.parse('2026-12-27T04:20:00Z'), P = 'PAGE', G = 'Hi Ana! Please let us know how we can help you.'
   const m = (id, message, sec, day = 27) => ({ from: { id }, message, created_time: new Date(Date.parse(`2026-12-${day}T04:00:00Z`) + sec * 1000).toISOString() })
   const who = (rows, ours = ['Got it.']) => whoAnswered([...rows].reverse(), ours, P, now)
   const staff = m(P, 'Hello po, this is Tess', 300)
@@ -184,4 +184,24 @@ test('simple: a reply through ManyChat keeps the full Messenger id', () => {
   const b = toManyChatBody('24680135791234567', { text: 'Okay. "Sure"' })
   assert.ok(b.startsWith('{"subscriber_id":24680135791234567,'))
   assert.deepEqual(JSON.parse(b).data, { version: 'v2', content: { messages: [{ type: 'text', text: 'Okay. "Sure"' }] } })
+})
+
+test('simple: takes over from the team without a greeting, and asks only what is missing', () => {
+  const c = { status: 'bot', step: null, sent: S.seen([], [{ who: 'assistant', text: 'Here: https://www.bercohome.com/catalogues' }, { who: 'client', text: '[attachment]' }]) }
+  const out = S.decide(c, ai({ space: 'Kitchen' }), { takeover: true })
+  assert.deepEqual(out.send.map((m) => m.text), [S.ACK.space, S.ASK.place])
+  assert.ok(out.patch.sent.includes('photos=file sent') && out.patch.sent.includes('link:catalogue'))
+  const two = S.decide(c, ai({ kind: 'question', topic: 'coverage', topic2: 'materials' }), { takeover: true })
+  assert.deepEqual(two.send.map((m) => m.text), [S.ANSWERS.coverage, S.ANSWERS.materials, S.ASK.place])
+  const quoted = S.decide(c, ai({ stage: 'quoted' }), { takeover: true })
+  assert.equal(quoted.patch.status, 'human'); assert.equal(quoted.send.length, 1)
+})
+test('simple: knows when the team was here and when the client is waiting', () => {
+  const P = 'PAGE', m = (id, message, t) => ({ from: { id }, message, created_time: `2026-12-27T04:${t}:00Z` })
+  const rows = [m('U', 'Kitchen set.', '20'), m(P, 'Which space?', '10'), m('U', 'hi', '00')]
+  assert.equal(teamWasHere(rows, [], P), true); assert.equal(teamWasHere(rows, ['Which space?'], P), false)
+  assert.equal(isWaiting(rows, P), true); assert.equal(isWaiting(rows.slice(1), P), false)
+  const now = Date.parse('2026-12-27T04:21:00Z')
+  assert.equal(whoAnswered(rows, [], P, now), 'human'); assert.equal(whoAnswered(rows, [], P, now, 0), 'clear')
+  assert.equal(whoAnswered(rows, [], P, now + 30 * 60_000), 'clear')
 })

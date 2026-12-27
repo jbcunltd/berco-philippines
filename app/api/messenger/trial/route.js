@@ -2,7 +2,7 @@
 // sent to Messenger and nothing is stored. For checking the reply writer before a real
 // client sees it. Needs the verify token; answers 404 otherwise.
 import { timingSafeEqual } from 'node:crypto'
-import { read, decide } from '../../../../lib/bot/simple.js'
+import { read, decide, seen } from '../../../../lib/bot/simple.js'
 import { botState } from '../../../../lib/bot/config.js'
 
 export const runtime = 'nodejs'
@@ -20,14 +20,16 @@ export async function POST(req) {
   const turns = Array.isArray(body.turns) ? body.turns.slice(0, 12) : []
   let c = { status: 'bot', sent: [], ...(body.start || {}) }
   const history = Array.isArray(body.history) ? body.history.slice(0, 40) : []
-  let back = history.length > 0
+  let takeover = !!body.takeover
+  let back = history.length > 0 && !takeover
+  if (takeover) c.sent = seen(c.sent, history)
   const log = []
   for (const t of turns) {
     if (c.status === 'human') { log.push({ in: t.text, sent: [], note: 'chat is with a person' }); continue }
     const text = String(t.text || '').slice(0, 2000)
-    const ai = t.photo ? null : await read(text, history, { back })
-    const out = decide(c, ai, { back })
-    back = false
+    const ai = t.photo ? null : await read(text, history, { back: back || takeover })
+    const out = decide(c, ai, { back, takeover })
+    back = takeover = false
     history.push({ who: 'client', text: t.photo ? '[attachment]' : text })
     for (const m of out.send) history.push({ who: 'assistant', text: m.text })
     c = { ...c, ...out.patch }

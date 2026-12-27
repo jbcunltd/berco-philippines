@@ -6,9 +6,9 @@
 // contact, read typed text with Claude, decide with flow.js, send, log, and email
 // the team on a handover. A Page reply from any app but ours hands the chat to a person.
 import { waitUntil } from '@vercel/functions'
-import { validSignature, parseEvents, send, pause, typing, typingTime, whoAnswered, isNoise, chatRows, QUIET } from '../../../lib/bot/messenger.js'
-import { read, decide } from '../../../lib/bot/simple.js'
-import { claimEvent, finishEvent, withContact, logMessage, aiCallsToday, recentMessages, hasNewer, ourTexts, glance } from '../../../lib/bot/store.js'
+import { validSignature, parseEvents, send, pause, typing, typingTime, whoAnswered, teamWasHere, isWaiting, isNoise, chatRows } from '../../../lib/bot/messenger.js'
+import { read, decide, seen } from '../../../lib/bot/simple.js'
+import { claimEvent, finishEvent, withContact, logMessage, aiCallsToday, recentMessages, hasNewer, ourTexts, glance, waitingForTeam } from '../../../lib/bot/store.js'
 import { notifyHandover } from '../../../lib/bot/notify.js'
 import { botState, inTestScope, isTester } from '../../../lib/bot/config.js'
 
@@ -20,6 +20,8 @@ const AI_CAP_PER_DAY = 60
 const notFound = () => new Response('Not found', { status: 404 })
 
 export async function GET(req) {
+  const secret = process.env.CRON_SECRET
+  if (secret && req.headers.get('authorization') === `Bearer ${secret}`) return Response.json({ checked: await sweep() })
   if (botState() !== 'on') return notFound()
   const q = new URL(req.url).searchParams
   if (q.get('hub.mode') === 'subscribe' && q.get('hub.verify_token') === process.env.MESSENGER_VERIFY_TOKEN) {
@@ -40,6 +42,15 @@ export async function POST(req) {
     .filter((e) => e.mid && e.psid && e.kind !== 'skip' && inTestScope(e.psid))
   waitUntil(Promise.allSettled(events.map(handle)))
   return new Response('EVENT_RECEIVED', { status: 200 })
+}
+
+// Every few minutes: a client our team was talking to has waited 10 minutes. Continue the chat.
+// Called by the Vercel schedule with CRON_SECRET, never by the public.
+async function sweep() {
+  if (botState() !== 'on') return 0
+  const list = (await waitingForTeam()).filter((e) => inTestScope(e.psid))
+  await Promise.allSettled(list.map((e) => handle({ mid: `${e.mid}:takeover`, psid: e.psid, kind: e.kind, late: true })))
+  return list.length
 }
 
 async function handle(e) {
@@ -76,8 +87,16 @@ async function showTyping(psid) {
   } catch { /* the reply matters, the dots do not */ }
 }
 
+const WEEK = 7 * DAY
 async function converse(e) {
   const photo = e.kind === 'attachment'
+  const page = process.env.META_PAGE_ID
+  if (e.late) {
+    // Read what they wrote from the chat itself, and leave it if someone has answered since.
+    const rows = await chatRows(e.psid)
+    if (!isWaiting(rows, page)) return 'already_answered'
+    e.text = rows.find((r) => String(r.from?.id) !== String(page))?.message || ''
+  }
   const text = photo ? '[attachment]' : e.text || ''
   // People often send two short messages in a row. Wait a moment and answer them together.
   if (!photo) await Promise.all([showTyping(e.psid), new Promise((r) => setTimeout(r, 2_500))])
@@ -88,7 +107,7 @@ async function converse(e) {
   let note = null
   await withContact(e.psid, async (c, tx) => {
     const history = await recentMessages(tx, e.psid)
-    await logMessage(tx, e.psid, 'in', e.mid, text)
+    if (!e.late) await logMessage(tx, e.psid, 'in', e.mid, text)
     // Test accounts only: "restart" clears the chat so it can be tried again.
     if (isTester(e.psid) && text.trim().toLowerCase() === 'restart') {
       const done = 'Restarted. Please send your first message.'
@@ -100,13 +119,13 @@ async function converse(e) {
     const ours = await ourTexts(tx, e.psid)
     let rows = []
     try { rows = await chatRows(e.psid) } catch (err) { note = String(err?.message || err).slice(0, 100) }
-    const page = process.env.META_PAGE_ID
-    const who = whoAnswered(rows, ours, page)
+    const who = whoAnswered(rows, ours, page, Date.now(), e.late ? 0 : undefined)
     if (who === 'human') return c.status === 'human' ? {} : BY_PERSON()
     if (who === 'answered') return {}
     if (c.status === 'human') {
-      // Handed over: stay quiet for a week, so the team can take it.
-      if (!c.handed_over_at || Date.now() - new Date(c.handed_over_at).getTime() < QUIET) return {}
+      // A complaint or an old quotation stays with the team for a week. If a person simply
+      // replied, we take over again once they have gone quiet.
+      if (c.handover_reason !== 'person_replied' && (!c.handed_over_at || Date.now() - new Date(c.handed_over_at).getTime() < WEEK)) return {}
       c = { ...c, status: 'bot' }
     }
     // The real Facebook chat, oldest first, so someone who wrote months ago is continued.
@@ -123,14 +142,16 @@ async function converse(e) {
     // A greeting or two quick first messages do not make someone a returning client.
     const before = chat.findLast((h) => h.who === 'client')
     const gap = (h) => (h?.at ? Date.now() - Date.parse(h.at) : 0)
-    const back = c.step ? gap(prev) > DAY : gap(before) > HOUR
+    const takeover = teamWasHere(rows, ours, page) && last >= 0 && gap(chat[last]) <= DAY
+    const back = !takeover && (c.step ? gap(prev) > DAY : gap(before) > HOUR)
+    if (takeover) c = { ...c, sent: seen(c.sent, chat) }
     const waiting = back ? [] : chat.slice(last + 1).map((h) => h.text).filter((t) => t !== '[attachment]')
     let ai = null
     if (!photo) {
       if ((await aiCallsToday(tx, e.psid)) > AI_CAP_PER_DAY) return {}
-      ai = await read([...waiting, text].join('\n'), back ? chat : chat.slice(0, last + 1), { back })
+      ai = await read([...waiting, text].join('\n'), back ? chat : chat.slice(0, last + 1), { back: back || takeover })
     }
-    const out = decide(c, ai, { back })
+    const out = decide(c, ai, { back, takeover })
     if (c.status !== 'human' && !out.patch.status) out.patch.status = 'bot'
     for (const [i, m] of out.send.entries()) {
       if (i) await pause(e.psid, typingTime(m.text))
