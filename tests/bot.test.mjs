@@ -163,8 +163,8 @@ test('flow: a design request raises one alert and the bot carries on to the visi
 
 test('alert: booking subjects name the client and area', async () => {
   const { buildAlert } = await import('../lib/bot/notify.js')
-  assert.equal(buildAlert({ reason: 'visit_request', contact: { name: 'Ana', area: 'cebu_core' } }).subject, 'Site visit booking: Ana, Cebu City / Mandaue')
-  assert.equal(buildAlert({ reason: 'architect_call', contact: { name: 'Ben' } }).subject, 'Consultation booking: Ben')
+  assert.equal(buildAlert({ reason: 'visit_request', contact: { name: 'Ana', area: 'cebu_core' } }).subject, '🔔 SITE VISIT: Ana. Number not given yet')
+  assert.equal(buildAlert({ reason: 'architect_call', contact: { name: 'Ben' } }).subject, '🔔 ARCHITECT CONSULTATION: Ben. Number not given yet')
   assert.equal(buildAlert({ reason: 'plan_received', contact: { name: 'Ana', area: 'metro_manila' } }).subject, 'Plan or photo received: Ana, Metro Manila')
   assert.equal(buildAlert({ reason: 'design_request', contact: {} }).subject, 'Design request (site visit still needed): no name given, area not given')
   assert.equal(buildAlert({ reason: 'design_request', contact: { area: 'metro_manila' }, fbName: 'Jumbo Climaco' }).subject, 'Design request (site visit still needed): Jumbo Climaco, Metro Manila')

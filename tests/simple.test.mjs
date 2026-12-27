@@ -2,6 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { inTestScope, isTester } from '../lib/bot/config.js'
+import { buildAlert } from '../lib/bot/notify.js'
 import * as S from '../lib/bot/simple.js'
 import { parseEvents, toManyChatBody, whoAnswered, teamWasHere, isWaiting, isNoise, typing, typingTime } from '../lib/bot/messenger.js'
 
@@ -27,7 +28,7 @@ test('simple: Jumbo\'s checklist, in his order, answer then one question', () =>
     [`${S.HELLO} ${S.ANSWERS.materials}`, S.ASK.space], [S.ACK.space, S.ASK.place], [S.ACK.place, S.ASK.photos], [S.ACK.photos_no, S.ASK.layout],
     [S.ACK.layout_no, S.ASK.choice], [S.ACK.choice_call, S.ASK.contact], [S.ACK.contact, S.ASK.build], [S.ACK.build, S.ASK.design],
     [S.ACK.design, S.ASK.budget], [S.ACK.budget, S.END.call[1], 'Thank you.']])
-  assert.deepEqual(r.alerts, ['call_request', 'info_complete'])
+  assert.deepEqual(r.alerts, ['call_request', 'call_request_ready', 'info_complete'])
   assert.equal(r.c.phone, '09170000000'); assert.equal(S.details(r.c).budget, '300k')
 })
 test('simple: a no to the call still gathers the rest and ends with the site visit', () => {
@@ -120,7 +121,7 @@ test('simple: name, number and address only after they want a visit or a call', 
   assert.equal(visit.c.address, '1 Test St')
   const later = walk([ai({ choice: 'no', answered: true }), ai({ choice: 'call' }), ai({ phone: '09170000000', answered: true })], full)
   assert.deepEqual(later.said.slice(1), [[S.ACK.choice_call, S.ASK.contact], S.END.call])
-  assert.deepEqual(later.alerts, ['info_complete', 'call_request'])
+  assert.deepEqual(later.alerts, ['info_complete', 'call_request', 'call_request_ready'])
 })
 
 test('simple: a call request from someone who asked for a person, and no second visit offer', () => {
@@ -204,4 +205,17 @@ test('simple: knows when the team was here and when the client is waiting', () =
   const now = Date.parse('2026-12-27T04:21:00Z')
   assert.equal(whoAnswered(rows, [], P, now), 'human'); assert.equal(whoAnswered(rows, [], P, now, 0), 'clear')
   assert.equal(whoAnswered(rows, [], P, now + 30 * 60_000), 'clear')
+})
+
+test('simple: alarms for the three goals, when they ask and again with the number', () => {
+  const start = { status: 'bot', step: 'choice', sent: ['space=Kitchen', 'ASK:choice'] }
+  const call = S.decide(start, ai({ choice: 'call', answered: true }))
+  assert.deepEqual(call.alerts, ['call_request'])
+  assert.deepEqual(S.decide({ ...start, ...call.patch }, ai({ name: 'Ana', phone: '09170000000', answered: true })).alerts, ['call_request_ready'])
+  const arch = S.decide(start, ai({ kind: 'question', topic: 'consultation', choice: 'consult', phone: '09170000000' }))
+  assert.deepEqual(arch.alerts, ['architect_call_ready']); assert.equal(arch.patch.step, 'place')
+  const visit = S.decide(start, ai({ choice: 'visit' }))
+  assert.deepEqual(visit.alerts, ['visit_request']); assert.equal(visit.send[1].text, S.ASK.contact)
+  const a = buildAlert({ reason: 'call_request_ready', contact: { name: 'Ana', phone: '09170000000', address: 'Pasig', sent: ['space=Kitchen'] } })
+  assert.equal(a.subject, '🔔 CALL REQUEST: Ana, Kitchen, Pasig. Mobile 09170000000')
 })
