@@ -99,3 +99,10 @@ test('simple: name, number and address only after they want a visit or a call', 
   assert.deepEqual(later.said.slice(1), [[S.ACK.choice_call, S.ASK.contact], S.END.call])
   assert.deepEqual(later.alerts, ['info_complete', 'call_request'])
 })
+
+test('simple: a call request from someone who asked for a person, and no second visit offer', () => {
+  const r = walk([ai({ kind: 'person', choice: 'call' })])
+  assert.deepEqual(r.said[0], [`${S.HELLO} ${S.ACK.choice_call}`, S.ASK.contact])
+  const v = walk([ai({ layout: 'no', answered: true })], { step: 'layout', phone: '09170000000', sent: ['choice=visit', 'address=x', 'space=a', 'ASK:layout'] })
+  assert.deepEqual(v.said[0], [S.ACK.other, S.ASK.when])
+})
