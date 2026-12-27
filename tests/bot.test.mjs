@@ -267,7 +267,7 @@ test('security: shipped bot code has no console.log, no sampling params, no raw 
   }
   const route = readFileSync('app/api/messenger/route.js', 'utf8')
   const exported = [...route.matchAll(/^export (?:async )?(?:const|function) (\w+)/gm)].map((m) => m[1]).sort()
-  assert.deepEqual(exported, ['GET', 'POST', 'dynamic', 'runtime'])
+  assert.deepEqual(exported, ['GET', 'POST', 'dynamic', 'maxDuration', 'runtime'])
   assert.match(route, /validSignature\(raw,/)
 })
 

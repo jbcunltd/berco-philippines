@@ -1,0 +1,81 @@
+// Gates for the simple assistant: at most two messages, one question, nothing asked twice over.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import * as S from '../lib/bot/simple.js'
+import { parseEvents, someoneElse } from '../lib/bot/messenger.js'
+
+const ai = (o) => ({ kind: 'info', topic: 'none', space: '', place: '', layout: '', when: '', choice: '', name: '', phone: '', answered: false, answer: '', ...o })
+function walk(turns, start = {}) {
+  let c = { status: 'bot', sent: [], ...start }
+  const said = []; const alerts = []
+  for (const t of turns) {
+    const out = S.decide(c, t)
+    assert.ok(out.send.length <= 2, 'more than two messages')
+    assert.ok(out.send.map((m) => m.text).join(' ').split('?').length <= 2, 'more than one question')
+    said.push(out.send.map((m) => m.text)); alerts.push(...out.alerts)
+    c = { ...c, ...out.patch }
+  }
+  return { c, said, alerts }
+}
+
+test('simple: Jumbo\'s own test chat, answer then one question', () => {
+  const r = walk([ai({ kind: 'question', topic: 'price' }), ai({ space: 'Whole house', answered: true }), ai({ place: 'Laguna', answered: true }),
+    ai({ layout: 'no', answered: true }), ai({ when: 'March', answered: true }), ai({ name: 'Ana', phone: '09170000000', answered: true }), ai({ choice: 'call', answered: true })])
+  assert.deepEqual(r.said, [
+    [`${S.HELLO} ${S.ANSWERS.price}`, S.ASK.space], [S.ACK.space, S.ASK.place], [S.ACK.place, S.ASK.layout],
+    [S.ACK.layout_no, S.ASK.when], [S.ACK.when, S.ASK.contact], [S.OFFER, S.ASK.choice], S.END.call])
+  assert.deepEqual(r.alerts, ['call_request'])
+  assert.equal(r.c.phone, '09170000000')
+})
+test('simple: what they already said is not asked again', () => {
+  const r = walk([ai({ space: 'Kitchen', place: 'Laguna', when: 'March' })])
+  assert.equal(r.said[0][1], S.ASK.layout)
+})
+test('simple: a question in the middle is answered, then we ask again', () => {
+  const r = walk([ai({ kind: 'smalltalk' }), ai({ kind: 'question', topic: 'timeline' })])
+  assert.deepEqual(r.said, [[S.HELLO, S.ASK.start], [S.ANSWERS.timeline, S.ASK.space]])
+})
+test('simple: nothing is asked more than twice, and "not sure" moves on', () => {
+  const q = ai({ kind: 'question', topic: 'materials' })
+  const asks = walk(Array(14).fill(q)).said.flat().filter((t) => t.includes('?'))
+  for (const t of new Set(asks)) assert.ok(asks.filter((x) => x === t).length <= 2, t)
+  assert.equal(walk([ai({ answered: true })], { step: 'when', sent: ['space=a', 'place=b', 'layout=no', 'ASK:when'] }).said[0][1], S.ASK.contact)
+})
+test('simple: a photo counts as the layout; more photos get no reply', () => {
+  const r = walk([null, null, null], { step: 'layout', sent: ['space=a', 'place=b', 'ASK:layout'] })
+  assert.deepEqual(r.said, [[S.ACK.photo, S.ASK.when], [], []])
+  assert.deepEqual(r.alerts, ['plan_received'])
+})
+test('simple: a person, a complaint and an old quotation reach the team', () => {
+  assert.deepEqual(walk([ai({ kind: 'person' })]).said[0], [`${S.HELLO} ${S.ACK.person}`, S.ASK.contact])
+  for (const kind of ['complaint', 'existing_quote']) assert.equal(walk([ai({ kind })]).c.status, 'human')
+})
+test('simple: China only when asked again', () => {
+  const r = walk([ai({ kind: 'question', topic: 'made_where' }), ai({ kind: 'question', topic: 'made_where' })])
+  assert.doesNotMatch(r.said[0].join(), /China/); assert.match(r.said[1].join(), /China/)
+})
+test('simple: wording law', () => {
+  for (const t of [S.HELLO, S.OFFER, ...Object.values(S.ANSWERS), ...Object.values(S.ACK), ...Object.values(S.ASK), ...Object.values(S.END).flat()]) {
+    assert.doesNotMatch(t, /[—–!]|\p{Extended_Pictographic}|\bnice\b|₱|nationwide|\d+ years/iu, t)
+  }
+})
+test('simple: goes quiet when someone else replied', () => {
+  const now = Date.parse('2026-12-27T05:00:00Z'), P = 'PAGE'
+  const m = (id, message, t = '2026-12-27T04:59:00+0000') => ({ from: { id }, message, created_time: t })
+  assert.equal(someoneElse([m('U', 'hi'), m(P, 'Hello po, this is Tess'), m(P, 'Got it.')], ['Got it.'], P, now), true)
+  assert.equal(someoneElse([m('U', 'hi'), m(P, 'Got it.'), m(P, 'Hello po')], ['Got it.'], P, now), false)
+  assert.equal(someoneElse([m('U', 'hi'), m(P, 'old', '2026-12-20T04:59:00+0000')], [], P, now), false)
+  const ev = parseEvents({ object: 'page', entry: [{ id: P, standby: [{ sender: { id: P }, recipient: { id: 'U' }, message: { mid: 'z', is_echo: true, app_id: 9 } }] }] }, { appId: '1', pageId: P })
+  assert.deepEqual([ev[0].kind, ev[0].psid], ['human_echo', 'U'])
+})
+
+test('simple: someone from months ago is continued, not restarted', () => {
+  const old = { step: null, status: 'bot', sent: [] }
+  const hi = S.decide(old, ai({ kind: 'smalltalk', space: 'Kitchen', place: 'Laguna', stage: 'talking' }), { back: true })
+  assert.deepEqual(hi.send.map((m) => m.text), [`${S.HELLO_AGAIN} ${S.RECAP('Kitchen', 'Laguna')}`, S.ASK.layout])
+  const q = S.decide(old, ai({ kind: 'question', topic: 'warranty', stage: 'ordered' }), { back: true })
+  assert.deepEqual(q.send.map((m) => m.text), [`${S.HELLO_AGAIN} ${S.ANSWERS.warranty}`, S.CONTINUE])
+  assert.equal(q.patch.status, 'human'); assert.equal(q.handover, 'returning_client')
+  const again = S.decide({ step: 'when', sent: ['space=Closet', 'place=Cebu', 'layout=no', 'ASK:when', 'ASK:when'] }, ai({ kind: 'smalltalk' }), { back: true })
+  assert.equal(again.send[1].text, S.ASK.when)
+})

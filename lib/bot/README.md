@@ -2,7 +2,14 @@
 
 Webhook: `POST /api/messenger` on bercohome.com. Answers 404 until every gate below is done.
 
-## How it works
+## Now running: the simple style (27 Dec 2026)
+`simple.js` replaced `flow.js` + `respond.js` + the answer writer in the route. Two short messages per turn: the answer, then one question. Needs collected: space, place, layout, when, name and number, call or visit. Old v3.5 files stay for rollback.
+- Reads the real Facebook chat (last 60 messages) each turn. Someone who wrote before is continued; a client with a quotation or order goes to the team.
+- Quiet if the Page's newest message is not ours (staff, ManyChat, Meta FAQ), until 7 days pass. This does not rely on Meta's echoes: on 27 Dec none arrived.
+- `BOT_TEST_PSIDS` accounts can type "restart" to start clean.
+- Before clients: the Meta FAQ auto answers must come off, or the assistant stays quiet after them.
+
+## How it works (v3.5, old)
 1. Meta posts each Messenger event. The route checks the signature (App Secret, raw body) and answers 200 at once.
 2. After the response, each message id is claimed once in `berco_bot.events` (Meta retries).
 3. The contact row is locked. Button taps go straight to `flow.js`. Typed text is read by Claude Haiku 5.5 (`claude.js`): intent, area, name, phone, and a 1-2 sentence answer for plain questions. The answer must pass `safeAnswer()` or the chat goes to a person.

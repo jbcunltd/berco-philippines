@@ -6,16 +6,17 @@
 // contact, read typed text with Claude, decide with flow.js, send, log, and email
 // the team on a handover. A Page reply from any app but ours hands the chat to a person.
 import { waitUntil } from '@vercel/functions'
-import { validSignature, parseEvents, send } from '../../../lib/bot/messenger.js'
-import { respond } from '../../../lib/bot/respond.js'
-import { claimEvent, finishEvent, withContact, logMessage, aiCallsToday, recentMessages } from '../../../lib/bot/store.js'
+import { validSignature, parseEvents, send, pause, someoneElse, chatRows, QUIET } from '../../../lib/bot/messenger.js'
+import { read, decide } from '../../../lib/bot/simple.js'
+import { claimEvent, finishEvent, withContact, logMessage, aiCallsToday, recentMessages, hasNewer, ourTexts } from '../../../lib/bot/store.js'
 import { notifyHandover } from '../../../lib/bot/notify.js'
 import { botState, inTestScope } from '../../../lib/bot/config.js'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
+export const maxDuration = 60
 
-const AI_CAP_PER_DAY = 30
+const AI_CAP_PER_DAY = 60
 const notFound = () => new Response('Not found', { status: 404 })
 
 export async function GET(req) {
@@ -46,18 +47,7 @@ async function handle(e) {
   let error = null
   try {
     if (e.kind === 'human_echo') {
-      await withContact(e.psid, (c) => (c.status === 'human' ? {} : {
-        status: 'human', step: 'handed_over', handover_reason: 'person_replied', handed_over_at: new Date(),
-      }))
-    } else if (e.kind === 'attachment') {
-      let snap = null
-      await withContact(e.psid, async (c, tx) => {
-        await logMessage(tx, e.psid, 'in', e.mid, '[attachment]')
-        if ((c.sent || []).includes('ALERT:plan_received')) return {}
-        snap = c
-        return { sent: [...(c.sent || []), 'ALERT:plan_received'] }
-      })
-      if (snap) error = await notifyHandover({ reason: 'plan_received', contact: snap, lastText: '(sent a photo or file)', stopped: snap.status === 'human' })
+      await withContact(e.psid, (c) => (c.status === 'human' ? {} : BY_PERSON()))
     } else {
       error = await converse(e)
     }
@@ -67,38 +57,74 @@ async function handle(e) {
   await finishEvent(e.mid, error)
 }
 
+const DAY = 86_400_000
+const BY_PERSON = () => ({ status: 'human', step: 'handed_over', handover_reason: 'person_replied', handed_over_at: new Date() })
+const FRESH = { status: 'bot', step: null, area: null, path: null, pending: null, name: null, phone: null, email: null, address: null, sent: [], last_bot: null, handover_reason: null, handed_over_at: null }
+
 async function converse(e) {
-  let handover = null
-  let snapshot = null
+  const photo = e.kind === 'attachment'
+  const text = photo ? '[attachment]' : e.text || ''
+  // People often send two short messages in a row. Wait a moment and answer them together.
+  if (!photo) await new Promise((r) => setTimeout(r, 2_500))
+  const newer = !photo && (await hasNewer(e.mid, e.psid))
   let alerts = []
+  let handover = null
   let current = null
+  let note = null
   await withContact(e.psid, async (c, tx) => {
-    if (c.status === 'human') {
-      await logMessage(tx, e.psid, 'in', e.mid, e.kind === 'text' ? e.text : `[tap] ${e.payload}`)
-      return {}
-    }
     const history = await recentMessages(tx, e.psid)
-    await logMessage(tx, e.psid, 'in', e.mid, e.kind === 'text' ? e.text : `[tap] ${e.payload}`)
-    const capped = e.kind === 'text' && (await aiCallsToday(tx, e.psid)) > AI_CAP_PER_DAY
-    const { out, send: lines, ai, wrote } = await respond(c, e, history, { capped })
-    if (wrote && !wrote.text) await logMessage(tx, e.psid, 'out', `AI_REJECTED:${wrote.why}`, wrote.rejected || '', ai?.intent || null)
-    for (const m of lines) {
+    await logMessage(tx, e.psid, 'in', e.mid, text)
+    // Test accounts only: "restart" clears the chat so it can be tried again.
+    if (process.env.BOT_TEST_PSIDS && text.trim().toLowerCase() === 'restart') {
+      const done = 'Restarted. Please send your first message.'
+      await send(e.psid, { text: done })
+      await logMessage(tx, e.psid, 'out', 'RESTART', done)
+      return { ...FRESH }
+    }
+    if (newer) return {}
+    const ours = await ourTexts(tx, e.psid)
+    let rows = []
+    try { rows = await chatRows(e.psid) } catch (err) { note = String(err?.message || err).slice(0, 100) }
+    const page = process.env.META_PAGE_ID
+    if (someoneElse(rows, ours, page)) return c.status === 'human' ? {} : BY_PERSON()
+    if (c.status === 'human') {
+      // Handed over: stay quiet until the Page has said nothing for a week.
+      const lastPage = rows.find((m) => String(m.from?.id) === String(page))
+      if (!lastPage || Date.now() - Date.parse(lastPage.created_time) < QUIET) return {}
+      c = { ...c, status: 'bot' }
+    }
+    // The real Facebook chat, oldest first, so someone who wrote months ago is continued.
+    // After a test restart, only what came after it.
+    let chat = rows.length
+      ? rows.map((m) => ({ who: String(m.from?.id) === String(page) ? 'assistant' : 'client', text: m.message || '[attachment]', at: m.created_time })).reverse()
+      : history
+    chat = chat.slice(chat.findLastIndex((h) => h.text.startsWith('Restarted.')) + 1)
+    if (chat.at(-1)?.who === 'client' && chat.at(-1).text === text) chat = chat.slice(0, -1)
+    const last = chat.findLastIndex((h) => h.who === 'assistant')
+    const prev = chat.at(-1)
+    const back = !!prev && (!c.step || (!!prev.at && Date.now() - Date.parse(prev.at) > DAY))
+    const waiting = back ? [] : chat.slice(last + 1).map((h) => h.text).filter((t) => t !== '[attachment]')
+    let ai = null
+    if (!photo) {
+      if ((await aiCallsToday(tx, e.psid)) > AI_CAP_PER_DAY) return {}
+      ai = await read([...waiting, text].join('\n'), back ? chat : chat.slice(0, last + 1), { back })
+    }
+    const out = decide(c, ai, { back })
+    if (c.status !== 'human' && !out.patch.status) out.patch.status = 'bot'
+    for (const [i, m] of out.send.entries()) {
+      if (i) await pause(e.psid, 1_800)
       await send(e.psid, m)
-      await logMessage(tx, e.psid, 'out', m.id, m.text, ai?.intent || null)
+      await logMessage(tx, e.psid, 'out', m.id, m.text, ai?.kind || null)
     }
-    if (lines.length) out.patch.last_bot = lines[lines.length - 1].text
+    if (out.send.length) out.patch.last_bot = out.send.at(-1).text
+    if (out.handover) Object.assign(out.patch, { handover_reason: out.handover, handed_over_at: new Date() })
     alerts = out.alerts
-    if (out.handover) {
-      out.patch.handover_reason = out.handover
-      out.patch.handed_over_at = new Date()
-      handover = out.handover
-      snapshot = { ...c, ...out.patch }
-    }
+    handover = out.handover
     current = { ...c, ...out.patch }
     return out.patch
   })
-  const errs = []
-  for (const kind of alerts) errs.push(await notifyHandover({ reason: kind, contact: current, lastText: e.text, stopped: false }))
-  if (handover) errs.push(await notifyHandover({ reason: handover, contact: snapshot, lastText: e.text }))
+  const errs = [note]
+  for (const kind of alerts) errs.push(await notifyHandover({ reason: kind, contact: current, lastText: text, stopped: false }))
+  if (handover) errs.push(await notifyHandover({ reason: handover, contact: current, lastText: text }))
   return errs.filter(Boolean).join('; ') || null
 }
