@@ -123,3 +123,17 @@ test('simple: the greeting is short, and we are honest when asked if this is a b
   assert.doesNotMatch(S.HELLO + S.HELLO_AGAIN, /automated|assistant/i)
   assert.match(walk([ai({ kind: 'question', topic: 'are_you_bot' })]).said[0][0], /automated/)
 })
+
+test('simple: "hm" always means how much', () => {
+  for (const t of ['Hm', 'hm?', 'Hm are your cabinets', 'HM po kitchen', 'closet hm', 'mgkno po', 'tagpila']) {
+    for (const g of [ai({ kind: 'question', topic: 'custom' }), ai({ kind: 'smalltalk' }), ai({})]) assert.equal(S.fixPrice(t, g).topic, 'price', t)
+  }
+  for (const t of ['Hmm ok', 'hmm', 'ahm wait']) assert.equal(S.fixPrice(t, ai({ kind: 'smalltalk' })).topic, 'none', t)
+  assert.equal(S.fixPrice('hm is the site visit', ai({ kind: 'question', topic: 'visit_fee' })).topic, 'visit_fee')
+  assert.deepEqual(S.decide({ step: 'done', status: 'bot', sent: ['choice=call'] }, S.fixPrice('Hm', ai({ kind: 'smalltalk' }))).send.map((m) => m.text), [S.ANSWERS.price])
+})
+test('simple: the time they give for the call is kept', () => {
+  const r = walk([ai({ choice: 'call', call_time: 'tomorrow', answered: true }), ai({ phone: '09170000000', answered: true })], { step: 'choice', sent: ['space=a', 'place=b', 'layout=no', 'when=May', 'ASK:choice'] })
+  assert.deepEqual(r.said, [[S.ACK.call_time, S.ASK.contact], S.END.call_time])
+  assert.equal(S.details(r.c).call_time, 'tomorrow')
+})
