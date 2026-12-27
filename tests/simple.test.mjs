@@ -55,7 +55,7 @@ test('simple: China only when asked again', () => {
   assert.doesNotMatch(r.said[0].join(), /China/); assert.match(r.said[1].join(), /China/)
 })
 test('simple: wording law', () => {
-  for (const t of [S.HELLO, ...Object.values(S.ANSWERS), ...Object.values(S.ACK), ...Object.values(S.ASK), ...Object.values(S.END).flat()]) {
+  for (const t of [S.HELLO, ...Object.values(S.ANSWERS), ...Object.values(S.ACK), ...Object.values(S.ASK), ...Object.values(S.END).flat(), ...Object.values(S.SOFT)]) {
     assert.doesNotMatch(t, /[—–!]|\p{Extended_Pictographic}|\bnice\b|₱|nationwide|\d+ years/iu, t)
   }
 })
@@ -105,4 +105,12 @@ test('simple: a call request from someone who asked for a person, and no second 
   assert.deepEqual(r.said[0], [`${S.HELLO} ${S.ACK.choice_call}`, S.ASK.contact])
   const v = walk([ai({ layout: 'no', answered: true })], { step: 'layout', phone: '09170000000', sent: ['choice=visit', 'address=x', 'space=a', 'ASK:layout'] })
   assert.deepEqual(v.said[0], [S.ACK.other, S.ASK.when])
+})
+
+test('simple: when they are not ready, one line and no question', () => {
+  for (const kind of ['declined', 'later']) {
+    const r = walk([ai({ kind }), ai({ kind }), ai({ kind: 'question', topic: 'materials' })], { step: 'when', sent: ['space=Kitchen', 'ASK:when'] })
+    assert.deepEqual(r.said, [[S.SOFT[kind]], [S.END.no.join(' ')], [S.ANSWERS.materials]])
+    assert.deepEqual(r.alerts, ['still_deciding'])
+  }
 })
