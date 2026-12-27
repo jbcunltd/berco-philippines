@@ -7,7 +7,7 @@
 // the team on a handover. A Page reply from any app but ours hands the chat to a person.
 import { waitUntil } from '@vercel/functions'
 import { validSignature, parseEvents, send, pause, typing, typingTime, whoAnswered, teamWasHere, isWaiting, isNoise, chatRows } from '../../../lib/bot/messenger.js'
-import { read, decide, seen } from '../../../lib/bot/simple.js'
+import { read, decide, seen, alreadyAnswered } from '../../../lib/bot/simple.js'
 import { claimEvent, finishEvent, withContact, logMessage, aiCallsToday, recentMessages, hasNewer, ourTexts, glance, waitingForTeam } from '../../../lib/bot/store.js'
 import { notifyHandover } from '../../../lib/bot/notify.js'
 import { botState, inTestScope, isTester } from '../../../lib/bot/config.js'
@@ -121,7 +121,7 @@ async function converse(e) {
     try { rows = await chatRows(e.psid) } catch (err) { note = String(err?.message || err).slice(0, 100) }
     const who = whoAnswered(rows, ours, page, Date.now(), e.late ? 0 : undefined)
     if (who === 'human') return c.status === 'human' ? {} : BY_PERSON()
-    if (who === 'answered') return {}
+    if (alreadyAnswered(who, text)) return {}
     if (c.status === 'human') {
       // A complaint or an old quotation stays with the team for a week. If a person simply
       // replied, we take over again once they have gone quiet.
@@ -152,7 +152,7 @@ async function converse(e) {
       ai = await read([...waiting, text].join('\n'), back ? chat : chat.slice(0, last + 1), { back: back || takeover })
     }
     // ManyChat has just sent them a catalogue for this word: do not send it again later.
-    if (/^\s*(guide|plan|fitout)\W*$/i.test(text) && !(c.sent || []).includes('link:catalogue')) c = { ...c, sent: [...(c.sent || []), 'link:catalogue'] }
+    if (/^\s*(guide|plan)\W*$/i.test(text) && !(c.sent || []).includes('link:catalogue')) c = { ...c, sent: [...(c.sent || []), 'link:catalogue'] }
     const out = decide(c, ai, { back, takeover })
     if (c.status !== 'human' && !out.patch.status) out.patch.status = 'bot'
     for (const [i, m] of out.send.entries()) {

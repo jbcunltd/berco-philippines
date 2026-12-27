@@ -268,3 +268,20 @@ test('simple: after they tap View the catalogue, we ask the first question', () 
   assert.deepEqual(S.decide({ status: 'bot', ...first.patch }, tap).send, [], 'a second tap is quiet')
   assert.deepEqual(S.decide({ status: 'bot', step: null, sent: ['space=Kitchen'] }, tap, { takeover: true }).send.map((m) => m.text), [S.ASK.place])
 })
+
+test('simple: ManyChat sending the link after a tap does not keep us quiet', () => {
+  const row = (id, message, created_time) => ({ from: { id }, message, created_time })
+  const rows = [row('P', 'Here you go! Read the Interior Systems catalogue right here: https://www.bercohome.com/catalogues/interior-systems', '2026-12-27T08:56:57+0000'),
+    row('C', 'View the catalogue 📖', '2026-12-27T08:56:55+0000'), row('P', 'What area are you planning to improve?', '2026-12-14T06:49:31+0000'), row('C', 'guide', '2026-12-13T22:44:01+0000')]
+  const who = whoAnswered(rows, [], 'P', Date.parse('2026-12-27T08:57:02Z'))
+  assert.equal(who, 'answered')
+  assert.equal(S.alreadyAnswered(who, 'View the catalogue 📖'), false)
+  assert.equal(S.alreadyAnswered(who, 'Where is your showroom?'), true)
+  assert.equal(S.alreadyAnswered('clear', 'hm'), false)
+})
+
+test('simple: FITOUT typed in Messenger gets the catalogues and a question', () => {
+  const out = S.decide({ status: 'bot', step: null, sent: [] }, S.catalogueTap('FITOUT', ai({ kind: 'smalltalk' })))
+  assert.ok(out.send[0].text.includes('bercohome.com/catalogues')); assert.equal(out.send[1].text, S.ASK.space)
+  assert.notEqual(S.catalogueTap('do you do fitout for offices?', ai({ kind: 'question', topic: 'other' })).topic, 'catalogue')
+})
