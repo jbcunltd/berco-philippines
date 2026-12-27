@@ -118,3 +118,8 @@ test('simple: when they are not ready, one line and no question', () => {
 test('simple: where are you located is followed by where is your project', () => {
   assert.deepEqual(walk([ai({ kind: 'question', topic: 'location' })]).said[0], [`${S.HELLO} ${S.ANSWERS.location}`, S.ASK.place])
 })
+
+test('simple: the greeting is short, and we are honest when asked if this is a bot', () => {
+  assert.doesNotMatch(S.HELLO + S.HELLO_AGAIN, /automated|assistant/i)
+  assert.match(walk([ai({ kind: 'question', topic: 'are_you_bot' })]).said[0][0], /automated/)
+})
