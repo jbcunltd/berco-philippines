@@ -151,6 +151,8 @@ async function converse(e) {
       if ((await aiCallsToday(tx, e.psid)) > AI_CAP_PER_DAY) return {}
       ai = await read([...waiting, text].join('\n'), back ? chat : chat.slice(0, last + 1), { back: back || takeover })
     }
+    // ManyChat has just sent them a catalogue for this word: do not send it again later.
+    if (/^\s*(guide|plan|fitout)\W*$/i.test(text) && !(c.sent || []).includes('link:catalogue')) c = { ...c, sent: [...(c.sent || []), 'link:catalogue'] }
     const out = decide(c, ai, { back, takeover })
     if (c.status !== 'human' && !out.patch.status) out.patch.status = 'bot'
     for (const [i, m] of out.send.entries()) {

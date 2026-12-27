@@ -40,7 +40,7 @@ test('simple: what they already said is not asked again', () => {
 })
 test('simple: a question in the middle is answered, then we ask again', () => {
   const r = walk([ai({ kind: 'smalltalk' }), ai({ kind: 'question', topic: 'timeline' })])
-  assert.deepEqual(r.said, [[S.HELLO, S.ASK.start], [S.ANSWERS.timeline, S.ASK.space]])
+  assert.deepEqual(r.said, [[S.HELLO, S.ASK.space], [S.ANSWERS.timeline, S.ASK.space]])
 })
 test('simple: nothing is asked more than twice, and "not sure" moves on', () => {
   const q = ai({ kind: 'question', topic: 'materials' })
@@ -237,4 +237,9 @@ test('simple: a client who does not want plywood hears about the other materials
   assert.equal(S.noPlywood('Is it plywood?', ai({ kind: 'question', topic: 'materials' })).topic, 'materials')
   const out = S.decide({ status: 'bot', step: 'space', sent: ['ASK:space'] }, S.noPlywood('ayaw ko ng plywood', ai({})))
   assert.deepEqual(out.send.map((m) => m.text), [S.ANSWERS.other_materials, S.ASK.space])
+})
+
+test('simple: the first question is the space, then the location', () => {
+  const r = walk([ai({ kind: 'smalltalk' }), ai({ space: 'Kitchen', answered: true })])
+  assert.deepEqual(r.said, [[S.HELLO, S.ASK.space], [S.ACK.space, S.ASK.place]])
 })
