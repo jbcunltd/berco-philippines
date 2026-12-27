@@ -250,7 +250,7 @@ test('config: off unless switched on with every credential', () => {
   assert.equal(botState({ BOT_ENABLED: 'on' }), 'missing_env')
   const full = { BOT_ENABLED: 'on', META_APP_ID: 1, META_APP_SECRET: 1, MESSENGER_VERIFY_TOKEN: 1, MESSENGER_PAGE_TOKEN: 1, META_PAGE_ID: 1, BERCO_BOT_DB_URL: 1, ANTHROPIC_API_KEY: 1 }
   assert.equal(botState(full), 'on')
-  assert.ok(inTestScope('A', {}))
+  assert.ok(!inTestScope('A', {})) // empty means nobody since launch, 27 Dec 2026
   assert.ok(inTestScope('A', { BOT_TEST_PSIDS: 'A, B' }))
   assert.ok(!inTestScope('C', { BOT_TEST_PSIDS: 'A,B' }))
 })

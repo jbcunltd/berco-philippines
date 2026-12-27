@@ -1,8 +1,9 @@
 // Gates for the simple assistant: at most two messages, one question, nothing asked twice over.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { inTestScope, isTester } from '../lib/bot/config.js'
 import * as S from '../lib/bot/simple.js'
-import { parseEvents, someoneElse, typing, typingTime } from '../lib/bot/messenger.js'
+import { parseEvents, whoAnswered, isNoise, typing, typingTime } from '../lib/bot/messenger.js'
 
 const ai = (o) => ({ kind: 'info', topic: 'none', space: '', place: '', layout: '', when: '', choice: '', name: '', phone: '', answered: false, answer: '', ...o })
 function walk(turns, start = {}) {
@@ -69,16 +70,28 @@ test('simple: wording law', () => {
     assert.doesNotMatch(t, /[—–!]|\p{Extended_Pictographic}|\bnice\b|₱|nationwide|\d+ years/iu, t)
   }
 })
-test('simple: goes quiet when someone else replied', () => {
-  const now = Date.parse('2026-12-27T05:00:00Z'), P = 'PAGE'
-  const m = (id, message, t = '2026-12-27T04:59:00+0000') => ({ from: { id }, message, created_time: t })
-  assert.equal(someoneElse([m('U', 'hi'), m(P, 'Hello po, this is Tess'), m(P, 'Got it.')], ['Got it.'], P, now), true)
-  assert.equal(someoneElse([m('U', 'hi'), m(P, 'Got it.'), m(P, 'Hello po')], ['Got it.'], P, now), false)
-  assert.equal(someoneElse([m('U', 'hi'), m(P, 'old', '2026-12-20T04:59:00+0000')], [], P, now), false)
+test('simple: staff replies keep it quiet; greetings and automatic replies do not', () => {
+  const now = Date.parse('2026-12-27T05:00:00Z'), P = 'PAGE', G = 'Hi Ana! Please let us know how we can help you.'
+  const m = (id, message, sec, day = 27) => ({ from: { id }, message, created_time: new Date(Date.parse(`2026-12-${day}T04:00:00Z`) + sec * 1000).toISOString() })
+  const who = (rows, ours = ['Got it.']) => whoAnswered([...rows].reverse(), ours, P, now)
+  const staff = m(P, 'Hello po, this is Tess', 300)
+  assert.equal(who([m('U', 'hi', 0), m(P, 'Got it.', 5), staff, m('U', 'ok', 400)]), 'human')
+  assert.equal(who([staff, m('U', 'hi', 400), m(P, 'Got it.', 405), m('U', 'ok', 500)]), 'clear')
+  assert.equal(who([m('U', 'hi', 0, 19), m(P, 'Hello po', 300, 19), m('U', 'hi', 500)]), 'clear')
+  // A new client from an ad: Facebook's lines and greeting, before or after their message.
+  assert.equal(who([m(P, 'Ana Cruz replied to an ad.', 0), m(P, G, 0), m(P, '', 0), m('U', 'hm', 1)]), 'clear')
+  assert.equal(who([m('U', 'hm', 0), m(P, 'Ana Cruz replied to your automated welcome message.', 1), m(P, G, 2)]), 'clear')
+  // ManyChat or a page answer: silent on that message, free on the next, and staff behind it still count.
+  const cat = m(P, 'Here you go! Read the catalogue right here: x', 402)
+  assert.equal(who([m('U', 'View the catalogue', 400), cat]), 'answered')
+  assert.equal(who([m('U', 'View the catalogue', 400), cat, m('U', 'hm', 500)]), 'clear')
+  assert.equal(who([m('U', 'a', 0), staff, m('U', 'View the catalogue', 400), cat, m('U', 'hm', 500)]), 'human')
+  assert.equal(who([m('U', 'menu', 400), m(P, 'Any new automatic text', 403)]), 'answered')
+  // A photo sent by staff is a reply, an empty Facebook card is not.
+  assert.equal(isNoise({ from: { id: P }, message: '', attachments: { data: [{ id: 1 }] } }, P), false)
   const ev = parseEvents({ object: 'page', entry: [{ id: P, standby: [{ sender: { id: P }, recipient: { id: 'U' }, message: { mid: 'z', is_echo: true, app_id: 9 } }] }] }, { appId: '1', pageId: P })
   assert.deepEqual([ev[0].kind, ev[0].psid], ['human_echo', 'U'])
 })
-
 test('simple: someone from months ago is continued, not restarted', () => {
   const old = { step: null, status: 'bot', sent: [] }
   const hi = S.decide(old, ai({ kind: 'smalltalk', space: 'Kitchen', place: 'Laguna', stage: 'talking' }), { back: true })
@@ -158,4 +171,11 @@ test('simple: typing dots are sent, and a failure never stops a reply', async ()
     await typing('U')
   } finally { globalThis.fetch = real }
   assert.ok(typingTime('ok') < typingTime('a'.repeat(60)) && typingTime('a'.repeat(900)) === 3_500)
+})
+
+test('simple: replies go to everyone only when it says so, and only testers restart', () => {
+  assert.equal(inTestScope('1', { BOT_TEST_PSIDS: 'everyone' }), true)
+  for (const v of ['', 'pending', '2']) assert.equal(inTestScope('1', { BOT_TEST_PSIDS: v }), false)
+  assert.equal(isTester('1', { BOT_TEST_PSIDS: 'everyone', BOT_TESTERS: '1' }), true)
+  assert.equal(isTester('2', { BOT_TEST_PSIDS: 'everyone', BOT_TESTERS: '1' }), false)
 })

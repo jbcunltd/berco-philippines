@@ -6,11 +6,11 @@
 // contact, read typed text with Claude, decide with flow.js, send, log, and email
 // the team on a handover. A Page reply from any app but ours hands the chat to a person.
 import { waitUntil } from '@vercel/functions'
-import { validSignature, parseEvents, send, pause, typing, typingTime, someoneElse, chatRows, QUIET } from '../../../lib/bot/messenger.js'
+import { validSignature, parseEvents, send, pause, typing, typingTime, whoAnswered, isNoise, chatRows, QUIET } from '../../../lib/bot/messenger.js'
 import { read, decide } from '../../../lib/bot/simple.js'
 import { claimEvent, finishEvent, withContact, logMessage, aiCallsToday, recentMessages, hasNewer, ourTexts, glance } from '../../../lib/bot/store.js'
 import { notifyHandover } from '../../../lib/bot/notify.js'
-import { botState, inTestScope } from '../../../lib/bot/config.js'
+import { botState, inTestScope, isTester } from '../../../lib/bot/config.js'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -47,7 +47,10 @@ async function handle(e) {
   let error = null
   try {
     if (e.kind === 'human_echo') {
-      await withContact(e.psid, (c) => (c.status === 'human' ? {} : BY_PERSON()))
+      // Automatic replies are not a person. If the chat cannot be read, assume a person.
+      let who = 'human'
+      try { who = whoAnswered(await chatRows(e.psid), (await glance(e.psid)).ours, process.env.META_PAGE_ID) } catch { /* stay quiet */ }
+      if (who === 'human') await withContact(e.psid, (c) => (c.status === 'human' ? {} : BY_PERSON()))
     } else {
       error = await converse(e)
     }
@@ -58,6 +61,7 @@ async function handle(e) {
 }
 
 const DAY = 86_400_000
+const HOUR = 3_600_000
 const BY_PERSON = () => ({ status: 'human', step: 'handed_over', handover_reason: 'person_replied', handed_over_at: new Date() })
 const FRESH = { status: 'bot', step: null, area: null, path: null, pending: null, name: null, phone: null, email: null, address: null, sent: [], last_bot: null, handover_reason: null, handed_over_at: null }
 
@@ -65,7 +69,7 @@ const FRESH = { status: 'bot', step: null, area: null, path: null, pending: null
 async function showTyping(psid) {
   try {
     const { status, ours } = await glance(psid)
-    if (status !== 'human' && !someoneElse(await chatRows(psid), ours, process.env.META_PAGE_ID)) await typing(psid)
+    if (status !== 'human' && whoAnswered(await chatRows(psid), ours, process.env.META_PAGE_ID) === 'clear') await typing(psid)
   } catch { /* the reply matters, the dots do not */ }
 }
 
@@ -83,7 +87,7 @@ async function converse(e) {
     const history = await recentMessages(tx, e.psid)
     await logMessage(tx, e.psid, 'in', e.mid, text)
     // Test accounts only: "restart" clears the chat so it can be tried again.
-    if (process.env.BOT_TEST_PSIDS && text.trim().toLowerCase() === 'restart') {
+    if (isTester(e.psid) && text.trim().toLowerCase() === 'restart') {
       const done = 'Restarted. Please send your first message.'
       await send(e.psid, { text: done })
       await logMessage(tx, e.psid, 'out', 'RESTART', done)
@@ -94,23 +98,29 @@ async function converse(e) {
     let rows = []
     try { rows = await chatRows(e.psid) } catch (err) { note = String(err?.message || err).slice(0, 100) }
     const page = process.env.META_PAGE_ID
-    if (someoneElse(rows, ours, page)) return c.status === 'human' ? {} : BY_PERSON()
+    const who = whoAnswered(rows, ours, page)
+    if (who === 'human') return c.status === 'human' ? {} : BY_PERSON()
+    if (who === 'answered') return {}
     if (c.status === 'human') {
-      // Handed over: stay quiet until the Page has said nothing for a week.
-      const lastPage = rows.find((m) => String(m.from?.id) === String(page))
-      if (!lastPage || Date.now() - Date.parse(lastPage.created_time) < QUIET) return {}
+      // Handed over: stay quiet for a week, so the team can take it.
+      if (!c.handed_over_at || Date.now() - new Date(c.handed_over_at).getTime() < QUIET) return {}
       c = { ...c, status: 'bot' }
     }
     // The real Facebook chat, oldest first, so someone who wrote months ago is continued.
     // After a test restart, only what came after it.
-    let chat = rows.length
-      ? rows.map((m) => ({ who: String(m.from?.id) === String(page) ? 'assistant' : 'client', text: m.message || '[attachment]', at: m.created_time })).reverse()
+    const real = rows.filter((m) => !isNoise(m, page))
+    let chat = real.length
+      ? real.map((m) => ({ who: String(m.from?.id) === String(page) ? 'assistant' : 'client', text: m.message || '[attachment]', at: m.created_time })).reverse()
       : history
     chat = chat.slice(chat.findLastIndex((h) => h.text.startsWith('Restarted.')) + 1)
     if (chat.at(-1)?.who === 'client' && chat.at(-1).text === text) chat = chat.slice(0, -1)
     const last = chat.findLastIndex((h) => h.who === 'assistant')
     const prev = chat.at(-1)
-    const back = !!prev && (!c.step || (!!prev.at && Date.now() - Date.parse(prev.at) > DAY))
+    // Returning: they wrote before, over an hour ago if we never spoke, over a day ago if we did.
+    // A greeting or two quick first messages do not make someone a returning client.
+    const before = chat.findLast((h) => h.who === 'client')
+    const gap = (h) => (h?.at ? Date.now() - Date.parse(h.at) : 0)
+    const back = c.step ? gap(prev) > DAY : gap(before) > HOUR
     const waiting = back ? [] : chat.slice(last + 1).map((h) => h.text).filter((t) => t !== '[attachment]')
     let ai = null
     if (!photo) {
