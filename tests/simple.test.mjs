@@ -231,3 +231,10 @@ test('simple: "hm po site visit" is the fee question', () => {
   assert.equal(S.visitFee('hm po site visit sa Pasig?', v).topic, 'visit_fee'); assert.equal(S.visitFee('hm po site visit', v).choice, '')
   assert.equal(S.visitFee('pwede po site visit?', v).topic, 'site_visit')
 })
+
+test('simple: a client who does not want plywood hears about the other materials', () => {
+  for (const t of ['Modular cabinet Peru ayaw konsa plywood', 'I don\'t like plywood', 'aside from plywood po?']) assert.equal(S.noPlywood(t, ai({})).topic, 'other_materials', t)
+  assert.equal(S.noPlywood('Is it plywood?', ai({ kind: 'question', topic: 'materials' })).topic, 'materials')
+  const out = S.decide({ status: 'bot', step: 'space', sent: ['ASK:space'] }, S.noPlywood('ayaw ko ng plywood', ai({})))
+  assert.deepEqual(out.send.map((m) => m.text), [S.ANSWERS.other_materials, S.ASK.space])
+})
