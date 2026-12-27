@@ -114,3 +114,7 @@ test('simple: when they are not ready, one line and no question', () => {
     assert.deepEqual(r.alerts, ['still_deciding'])
   }
 })
+
+test('simple: where are you located is followed by where is your project', () => {
+  assert.deepEqual(walk([ai({ kind: 'question', topic: 'location' })]).said[0], [`${S.HELLO} ${S.ANSWERS.location}`, S.ASK.place])
+})
