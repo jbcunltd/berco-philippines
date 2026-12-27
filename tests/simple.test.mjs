@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as S from '../lib/bot/simple.js'
-import { parseEvents, someoneElse } from '../lib/bot/messenger.js'
+import { parseEvents, someoneElse, typing, typingTime } from '../lib/bot/messenger.js'
 
 const ai = (o) => ({ kind: 'info', topic: 'none', space: '', place: '', layout: '', when: '', choice: '', name: '', phone: '', answered: false, answer: '', ...o })
 function walk(turns, start = {}) {
@@ -136,4 +136,16 @@ test('simple: the time they give for the call is kept', () => {
   const r = walk([ai({ choice: 'call', call_time: 'tomorrow', answered: true }), ai({ phone: '09170000000', answered: true })], { step: 'choice', sent: ['space=a', 'place=b', 'layout=no', 'when=May', 'ASK:choice'] })
   assert.deepEqual(r.said, [[S.ACK.call_time, S.ASK.contact], S.END.call_time])
   assert.equal(S.details(r.c).call_time, 'tomorrow')
+})
+
+test('simple: typing dots are sent, and a failure never stops a reply', async () => {
+  const real = globalThis.fetch; const bodies = []
+  try {
+    globalThis.fetch = async (_, o) => { bodies.push(JSON.parse(o.body)); return { ok: true } }
+    await typing('U'); await typing('U', false)
+    assert.deepEqual(bodies.map((b) => b.sender_action), ['typing_on', 'typing_off'])
+    globalThis.fetch = async () => { throw new Error('down') }
+    await typing('U')
+  } finally { globalThis.fetch = real }
+  assert.ok(typingTime('ok') < typingTime('a'.repeat(60)) && typingTime('a'.repeat(900)) === 3_500)
 })

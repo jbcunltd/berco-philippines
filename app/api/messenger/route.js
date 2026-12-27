@@ -6,9 +6,9 @@
 // contact, read typed text with Claude, decide with flow.js, send, log, and email
 // the team on a handover. A Page reply from any app but ours hands the chat to a person.
 import { waitUntil } from '@vercel/functions'
-import { validSignature, parseEvents, send, pause, someoneElse, chatRows, QUIET } from '../../../lib/bot/messenger.js'
+import { validSignature, parseEvents, send, pause, typing, typingTime, someoneElse, chatRows, QUIET } from '../../../lib/bot/messenger.js'
 import { read, decide } from '../../../lib/bot/simple.js'
-import { claimEvent, finishEvent, withContact, logMessage, aiCallsToday, recentMessages, hasNewer, ourTexts } from '../../../lib/bot/store.js'
+import { claimEvent, finishEvent, withContact, logMessage, aiCallsToday, recentMessages, hasNewer, ourTexts, glance } from '../../../lib/bot/store.js'
 import { notifyHandover } from '../../../lib/bot/notify.js'
 import { botState, inTestScope } from '../../../lib/bot/config.js'
 
@@ -61,11 +61,19 @@ const DAY = 86_400_000
 const BY_PERSON = () => ({ status: 'human', step: 'handed_over', handover_reason: 'person_replied', handed_over_at: new Date() })
 const FRESH = { status: 'bot', step: null, area: null, path: null, pending: null, name: null, phone: null, email: null, address: null, sent: [], last_bot: null, handover_reason: null, handed_over_at: null }
 
+// Dots at once, but only where we will answer: never in a chat a person is handling.
+async function showTyping(psid) {
+  try {
+    const { status, ours } = await glance(psid)
+    if (status !== 'human' && !someoneElse(await chatRows(psid), ours, process.env.META_PAGE_ID)) await typing(psid)
+  } catch { /* the reply matters, the dots do not */ }
+}
+
 async function converse(e) {
   const photo = e.kind === 'attachment'
   const text = photo ? '[attachment]' : e.text || ''
   // People often send two short messages in a row. Wait a moment and answer them together.
-  if (!photo) await new Promise((r) => setTimeout(r, 2_500))
+  if (!photo) await Promise.all([showTyping(e.psid), new Promise((r) => setTimeout(r, 2_500))])
   const newer = !photo && (await hasNewer(e.mid, e.psid))
   let alerts = []
   let handover = null
@@ -112,10 +120,11 @@ async function converse(e) {
     const out = decide(c, ai, { back })
     if (c.status !== 'human' && !out.patch.status) out.patch.status = 'bot'
     for (const [i, m] of out.send.entries()) {
-      if (i) await pause(e.psid, 1_800)
+      if (i) await pause(e.psid, typingTime(m.text))
       await send(e.psid, m)
       await logMessage(tx, e.psid, 'out', m.id, m.text, ai?.kind || null)
     }
+    if (!out.send.length && !photo) await typing(e.psid, false)
     if (out.send.length) out.patch.last_bot = out.send.at(-1).text
     if (out.handover) Object.assign(out.patch, { handover_reason: out.handover, handed_over_at: new Date() })
     alerts = out.alerts
