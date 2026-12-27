@@ -249,3 +249,12 @@ test('simple: a line our team already said is not repeated', () => {
   const out = S.decide({ status: 'bot', step: null, sent }, ai({ space: 'Kitchen', place: 'Goa, Camarines Sur' }), { takeover: true })
   assert.deepEqual(out.send.map((m) => m.text), [S.ACK.place, S.ASK.photos])
 })
+
+test('simple: a client who says no does not get a link they already have', () => {
+  for (const [kind, url] of [['declined', 'prices'], ['later', 'catalogues']]) {
+    const sent = S.seen([], [{ who: 'client', text: 'hm' }, { who: 'assistant', text: `See https://www.bercohome.com/${url}` }])
+    const had = S.decide({ status: 'bot', step: null, sent }, ai({ kind }))
+    assert.deepEqual(had.send.map((m) => m.text), [S.SOFT[kind + '_short']]); assert.ok(!had.send[0].text.includes('http'))
+    assert.deepEqual(S.decide({ status: 'bot', step: 'space', sent: [] }, ai({ kind })).send.map((m) => m.text), [S.SOFT[kind]])
+  }
+})
