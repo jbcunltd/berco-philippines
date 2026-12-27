@@ -219,3 +219,9 @@ test('simple: alarms for the three goals, when they ask and again with the numbe
   const a = buildAlert({ reason: 'call_request_ready', contact: { name: 'Ana', phone: '09170000000', address: 'Pasig', sent: ['space=Kitchen'] } })
   assert.equal(a.subject, '🔔 CALL REQUEST: Ana, Kitchen, Pasig. Mobile 09170000000')
 })
+
+test('simple: "pwede po site visit?" is a site visit request, asking the fee is not', () => {
+  const ask = (topic) => S.decide({ status: 'bot', step: null, sent: [] }, ai({ kind: 'question', topic, space: 'Closet', place: 'Makati' }))
+  assert.deepEqual(ask('site_visit').alerts, ['visit_request']); assert.equal(ask('site_visit').send[1].text, S.ASK.contact)
+  assert.deepEqual(ask('visit_fee').alerts, [])
+})
