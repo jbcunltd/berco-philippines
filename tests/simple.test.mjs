@@ -243,3 +243,9 @@ test('simple: the first question is the space, then the location', () => {
   const r = walk([ai({ kind: 'smalltalk' }), ai({ space: 'Kitchen', answered: true })])
   assert.deepEqual(r.said, [[S.HELLO, S.ASK.space], [S.ACK.space, S.ASK.place]])
 })
+
+test('simple: a line our team already said is not repeated', () => {
+  const sent = S.seen([], [{ who: 'client', text: 'Kitchen set.' }, { who: 'assistant', text: S.ACK.space }])
+  const out = S.decide({ status: 'bot', step: null, sent }, ai({ space: 'Kitchen', place: 'Goa, Camarines Sur' }), { takeover: true })
+  assert.deepEqual(out.send.map((m) => m.text), [S.ACK.place, S.ASK.photos])
+})
