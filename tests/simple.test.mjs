@@ -10,7 +10,7 @@ function walk(turns, start = {}) {
   const said = []; const alerts = []
   for (const t of turns) {
     const out = S.decide(c, t)
-    assert.ok(out.send.length <= 2, 'more than two messages')
+    assert.ok(out.send.length <= (out.patch.step === 'done' ? 3 : 2), 'too many messages')
     assert.ok(out.send.map((m) => m.text).join(' ').split('?').length <= 2, 'more than one question')
     said.push(out.send.map((m) => m.text)); alerts.push(...out.alerts)
     c = { ...c, ...out.patch }
@@ -25,13 +25,13 @@ test('simple: Jumbo\'s checklist, in his order, answer then one question', () =>
   assert.deepEqual(r.said, [
     [`${S.HELLO} ${S.ANSWERS.materials}`, S.ASK.space], [S.ACK.space, S.ASK.place], [S.ACK.place, S.ASK.photos], [S.ACK.photos_no, S.ASK.layout],
     [S.ACK.layout_no, S.ASK.choice], [S.ACK.choice_call, S.ASK.contact], [S.ACK.contact, S.ASK.build], [S.ACK.build, S.ASK.design],
-    [S.ACK.design, S.ASK.budget], [S.ACK.budget, S.END.call[1]]])
+    [S.ACK.design, S.ASK.budget], [S.ACK.budget, S.END.call[1], 'Thank you.']])
   assert.deepEqual(r.alerts, ['call_request', 'info_complete'])
   assert.equal(r.c.phone, '09170000000'); assert.equal(S.details(r.c).budget, '300k')
 })
 test('simple: a no to the call still gathers the rest and ends with the site visit', () => {
   const r = walk([ai({ choice: 'no', answered: true }), ai({ build: 'new', answered: true }), ai({ answered: true }), ai({ answered: true })], { step: 'choice', sent: ['space=a', 'place=b', 'photos=no', 'layout=no', 'ASK:choice', 'link:price'] })
-  assert.deepEqual(r.said, [[S.ACK.other, S.ASK.build], [S.ACK.build, S.ASK.design], [S.ACK.design, S.ASK.budget], S.END.no])
+  assert.deepEqual(r.said, [[S.ACK.other, S.ASK.build], [S.ACK.build, S.ASK.design], [S.ACK.design, S.ASK.budget], [S.ACK.budget_short, S.END.no[1], 'Thank you.']])
 })
 test('simple: what they already said is not asked again', () => {
   assert.equal(walk([ai({ space: 'Kitchen', place: 'Laguna', photos: 'yes' })]).said[0][1], S.ASK.layout)
