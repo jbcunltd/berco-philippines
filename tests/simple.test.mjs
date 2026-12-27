@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { inTestScope, isTester } from '../lib/bot/config.js'
 import * as S from '../lib/bot/simple.js'
-import { parseEvents, whoAnswered, isNoise, typing, typingTime } from '../lib/bot/messenger.js'
+import { parseEvents, toManyChatBody, whoAnswered, isNoise, typing, typingTime } from '../lib/bot/messenger.js'
 
 const ai = (o) => ({ kind: 'info', topic: 'none', space: '', place: '', layout: '', when: '', choice: '', name: '', phone: '', answered: false, answer: '', ...o })
 function walk(turns, start = {}) {
@@ -178,4 +178,10 @@ test('simple: replies go to everyone only when it says so, and only testers rest
   for (const v of ['', 'pending', '2']) assert.equal(inTestScope('1', { BOT_TEST_PSIDS: v }), false)
   assert.equal(isTester('1', { BOT_TEST_PSIDS: 'everyone', BOT_TESTERS: '1' }), true)
   assert.equal(isTester('2', { BOT_TEST_PSIDS: 'everyone', BOT_TESTERS: '1' }), false)
+})
+
+test('simple: a reply through ManyChat keeps the full Messenger id', () => {
+  const b = toManyChatBody('24680135791234567', { text: 'Okay. "Sure"' })
+  assert.ok(b.startsWith('{"subscriber_id":24680135791234567,'))
+  assert.deepEqual(JSON.parse(b).data, { version: 'v2', content: { messages: [{ type: 'text', text: 'Okay. "Sure"' }] } })
 })

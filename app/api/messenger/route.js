@@ -48,9 +48,12 @@ async function handle(e) {
   try {
     if (e.kind === 'human_echo') {
       // Automatic replies are not a person. If the chat cannot be read, assume a person.
-      let who = 'human'
-      try { who = whoAnswered(await chatRows(e.psid), (await glance(e.psid)).ours, process.env.META_PAGE_ID) } catch { /* stay quiet */ }
-      if (who === 'human') await withContact(e.psid, (c) => (c.status === 'human' ? {} : BY_PERSON()))
+      // Read inside the lock: our own reply may still be on its way to being saved.
+      await withContact(e.psid, async (c, tx) => {
+        let who = 'human'
+        try { who = whoAnswered(await chatRows(e.psid), await ourTexts(tx, e.psid), process.env.META_PAGE_ID) } catch { /* stay quiet */ }
+        return who !== 'human' || c.status === 'human' ? {} : BY_PERSON()
+      })
     } else {
       error = await converse(e)
     }
