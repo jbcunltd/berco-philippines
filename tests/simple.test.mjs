@@ -79,3 +79,8 @@ test('simple: someone from months ago is continued, not restarted', () => {
   const again = S.decide({ step: 'when', sent: ['space=Closet', 'place=Cebu', 'layout=no', 'ASK:when', 'ASK:when'] }, ai({ kind: 'smalltalk' }), { back: true })
   assert.equal(again.send[1].text, S.ASK.when)
 })
+
+test('simple: answering a different question does not skip the one we asked', () => {
+  const r = walk([ai({ space: 'Closet', answered: true })], { step: 'place', sent: ['ASK:space', 'ASK:place'] })
+  assert.equal(r.said[0][1], S.ASK.place)
+})
