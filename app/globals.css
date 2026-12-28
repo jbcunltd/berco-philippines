@@ -984,31 +984,9 @@
 footer{ content-visibility:auto; contain-intrinsic-size: auto 600px }
 
 
-/* Phone-only quick-contact bar (Call / Messenger / Inquire). Hidden on desktop. */
-/* 1px border + 10px + 44px targets + 10px, plus whatever the device reserves. */
-:root{ --mobilebar-h: calc(65px + env(safe-area-inset-bottom)) }
-.mobilebar{display:none}
-@media (max-width:819px){
-  .mobilebar{position:fixed;bottom:0;left:0;right:0;z-index:60;display:flex;gap:8px;background:var(--ground);border-top:1px solid var(--hair);padding:10px max(14px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-right))}
-  /* 15px, not 12px: these three were 110x40 and this bar is the phone conversion
-     path. 15 + 14 + 15 = 44, the house minimum. */
-  .mobilebar a{flex:1;text-align:center;padding:15px 8px;font:500 14px/1 var(--sans);letter-spacing:.02em;color:var(--ink);border:1px solid var(--hair);border-radius:6px;text-decoration:none;background:#fff}
-  .mobilebar .mb-cta{background:var(--ink);color:#fff;border-color:var(--ink)}
-  body{padding-bottom:66px}
-
-  /* THE SHEET STACKS ABOVE THE BAR, it does not sit on top of it.
-     Both were fixed at bottom:0 with z-index:60, and the sheet comes later in
-     the DOM, so on every first visit it won all three hit tests: Call returned
-     BUTTON.consent-no, Messenger returned DIV.consent-acts and Inquire returned
-     BUTTON.consent-yes. The bar is the phone conversion path and all three of
-     its targets were answering the cookie question instead.
-     Offsetting the sheet rather than hiding the bar, because hiding it would
-     make the three CTAs unreachable until the banner is answered, which is the
-     same loss honestly labelled. The 65px comes from --mobilebar-h above so the
-     two cannot drift apart; the safe-area inset is already inside it, so the
-     sheet's own bottom padding goes back to a plain 12. */
-  .consent{ bottom:var(--mobilebar-h); padding-bottom:12px }
-}
+/* The phone quick-contact bar was removed 2026-12-28 (Jumbo). The round
+   .chatfab is the chat route on phones now, so the page needs no bottom
+   padding and the consent sheet sits at bottom:0 again. */
 
 
 /* ── HERO SCROLL-FILM ─────────────────────────────────────────────────────
@@ -1148,7 +1126,32 @@ footer{ content-visibility:auto; contain-intrinsic-size: auto 600px }
    ⚠️ This flipped twice in one day. Do not flip it again without reading
    both reasons: hidden on phones is correct ONLY while .mobilebar carries a
    chat button. If that bar ever loses it, this must come back. */
+/* 2026-12-28, Jumbo: the bar is gone, so the button shows on phones too, as a
+   round 56px Messenger button with no words (the aria-label carries them). */
 .chatfab { display: none }
+
+@media (max-width: 819px) {
+  .chatfab {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    z-index: 55;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--chatfab-bg);
+    color: #fff;
+    box-shadow: 0 6px 22px rgba(0, 70, 160, .28);
+  }
+  .chatfab-ico { width: 28px; height: 28px; flex: none }
+  .chatfab-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .chatfab:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px }
+  /* Same as desktop: the consent sheet owns the bottom until it is answered. */
+  body:has(.consent) .chatfab { display: none }
+}
 
 @media (min-width: 820px) {
   .chatfab {
@@ -1203,14 +1206,6 @@ footer{ content-visibility:auto; contain-intrinsic-size: auto 600px }
 .chatfab-bolt { fill: var(--chatfab-bg) }
 .chatfab:hover .chatfab-bolt { fill: var(--chatfab-bg-hover) }
 
-/* The bar's chat button wears the same Messenger blue as the pill, so the two
-   never look like different things. Same contrast reasoning: #0066E0, not
-   Meta's #0084FF, which fails AA with white text. */
-@media (max-width: 819px) {
-  .mobilebar .mb-chat { background: var(--chatfab-bg); border-color: var(--chatfab-bg); color: #fff;
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px }
-  .mobilebar .mb-chat svg { width: 18px; height: 18px; flex: none }
-}
 
   /* ── One-question-at-a-time inquiry (2026-12-09, ledger §137) ── */
   .qs-head{ display:flex; flex-direction:column; gap:8px }
