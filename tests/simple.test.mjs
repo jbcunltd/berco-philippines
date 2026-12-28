@@ -64,6 +64,15 @@ test('simple: a price question gets the price ranges, then the plan, then a site
   assert.ok(walk([q('own_price')], { step: 'choice', sent: ['space=a', 'place=b', 'photos=file sent'] }).said[0][1].endsWith(S.ASK.choice))
   assert.deepEqual(walk([ai({ choice: 'no', answered: true })], { step: 'choice', sent: ['space=a', 'place=b', 'layout=no', 'ASK:layout', 'ASK:choice'] }).said[0], S.END.no)
 })
+test('simple: "do you plan and install?" gets a yes, then the next question', () => {
+  const r = walk([ai({ kind: 'question', topic: 'services', space: 'Corner pull-out', answered: true }), ai({ place: 'Pasig', answered: true })], { step: 'space', sent: ['ASK:space'] })
+  assert.deepEqual(r.said[0], ['Yes, we do.', S.ASK.place])
+  assert.ok(r.said[1][0].includes(S.OFFER('')))
+})
+test('simple: a question stopped before sending can still be asked', () => {
+  assert.deepEqual(S.unsent(['ASK:space', 'space=a', 'ASK:place'], [{ id: 'ASK:place', text: 'x' }]), ['ASK:space', 'space=a'])
+  assert.deepEqual(S.unsent(['ASK:space'], [{ id: 'END', text: 'x' }]), ['ASK:space'])
+})
 test('simple: a catalogue asked for twice is sent twice, never just "Okay."', () => {
   const t = (x, o = {}) => S.shortAsks(x, ai(o))
   const r = walk([t('how do I see 2026 catalog?'), t('please send a catalogue')])

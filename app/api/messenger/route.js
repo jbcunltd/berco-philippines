@@ -7,7 +7,7 @@
 // the team on a handover. A Page reply from any app but ours hands the chat to a person.
 import { waitUntil } from '@vercel/functions'
 import { validSignature, parseEvents, send, pause, typing, typingTime, whoAnswered, teamWasHere, isWaiting, isNoise, chatRows, missed, recentChats } from '../../../lib/bot/messenger.js'
-import { read, decide, seen, alreadyAnswered } from '../../../lib/bot/simple.js'
+import { read, decide, seen, unsent, alreadyAnswered } from '../../../lib/bot/simple.js'
 import { claimEvent, finishEvent, withContact, logMessage, aiCallsToday, recentMessages, hasNewer, ourTexts, glance, waitingForTeam, finished, saveReply } from '../../../lib/bot/store.js'
 import { notifyHandover } from '../../../lib/bot/notify.js'
 import { botState, inTestScope, isTester } from '../../../lib/bot/config.js'
@@ -104,7 +104,7 @@ async function converse(e) {
   }
   const text = photo ? '[attachment]' : e.text || ''
   // People often send two short messages in a row. Wait a moment and answer them together.
-  if (!photo) await Promise.all([showTyping(e.psid), new Promise((r) => setTimeout(r, e.kind === 'payload' ? 4_000 : 2_500))])
+  if (!photo) await Promise.all([showTyping(e.psid), new Promise((r) => setTimeout(r, e.kind === 'payload' ? 4_000 : 6_000))])
   const newer = !photo && (await hasNewer(e.mid, e.psid))
   let alerts = []
   let handover = null
@@ -165,6 +165,14 @@ async function converse(e) {
     planned = out.patch
     for (const [i, m] of out.send.entries()) {
       if (i) await pause(e.psid, typingTime(m.text))
+      // They wrote again while we were typing: stop here, and the next reply answers both
+      // (Maria, 28 Dec 2026: her two messages came 8 seconds apart).
+      if (!e.late && (await hasNewer(e.mid, e.psid).catch(() => false))) {
+        if (!i) return {}
+        out.patch.sent = unsent(out.patch.sent, out.send.slice(i))
+        out.alerts.forEach((k) => alerts.push(k))
+        return { ...out.patch, last_bot: out.send[i - 1].text }
+      }
       await send(e.psid, m)
       gone.push(m)
       await logMessage(tx, e.psid, 'out', m.id, m.text, ai?.kind || null)
