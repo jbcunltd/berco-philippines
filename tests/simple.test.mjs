@@ -20,11 +20,11 @@ function walk(turns, start = {}) {
   return { c, said, alerts }
 }
 
-test('simple: two questions, then the free call, then the number, then we stop', () => {
-  const r = walk([ai({ kind: 'question', topic: 'materials' }), ai({ space: 'Kitchen', answered: true }), ai({ place: 'Quezon City', answered: true }), ai({ choice: 'call', answered: true }), ai({ name: 'Ana', phone: '09170000000', answered: true })])
+test('simple: two questions, then the site visit, then the free call if they say no, then we stop', () => {
+  const r = walk([ai({ kind: 'question', topic: 'materials' }), ai({ space: 'Kitchen', answered: true }), ai({ place: 'Quezon City', answered: true }), ai({ choice: 'no', answered: true }), ai({ choice: 'call', answered: true }), ai({ name: 'Ana', phone: '09170000000', answered: true })])
   assert.deepEqual(r.said, [
     [`${S.HELLO} ${S.ANSWERS.materials}`, S.ASK.space], [S.ACK.space, S.ASK.place],
-    ['Noted on that. Our architect can call you for free to talk about your kitchen.', 'May we call you?'],
+    [`Noted on that. ${S.OFFER_VISIT}`, S.ASK.visit], ['No problem. Our architect can call you for free to talk about your kitchen.', S.ASK.choice],
     [S.CALL_HERE, S.ASK.call_time], [...S.END.call, S.FILES]])
   assert.deepEqual(r.alerts, ['call_request', 'call_request_ready'])
   assert.equal(r.c.phone, '09170000000'); assert.equal(r.c.step, 'done')
@@ -34,16 +34,16 @@ test('simple: a no to the call ends with the site visit link and no more questio
   assert.deepEqual(r.said, [S.END.no, [S.ANSWERS.materials], [S.ACK.build]])
   assert.deepEqual(walk([ai({ choice: 'no', answered: true })], { step: 'choice', sent: ['ASK:choice'] }).said[0], S.END.no)
 })
-test('simple: a chat from the old long list goes on to the call', () => {
+test('simple: a chat from the old long list goes on to the offer', () => {
   for (const [step, a] of [['photos', { photos: 'no' }], ['layout', { layout: 'yes' }], ['build', { build: 'renovation' }], ['design', {}], ['budget', {}]]) {
     const r = walk([ai({ ...a, answered: true })], { step, sent: ['space=Kitchen', 'place=b', 'ASK:' + step] })
-    assert.ok(r.said[0].at(-1).endsWith(S.ASK.choice), step); assert.ok(r.said[0].join(' ').includes(S.OFFER('Kitchen')), step)
+    assert.ok(r.said[0].at(-1).endsWith(step === 'layout' ? S.ASK.choice : S.ASK.visit), step); assert.ok(r.said[0].join(' ').includes(step === 'layout' ? S.OFFER('Kitchen') : S.OFFER_VISIT), step)
   }
 })
 test('simple: someone asking for a survey, a quotation or how to order gets the offer at once', () => {
-  for (const topic of ['visit_fee', 'consultation']) {
+  for (const topic of ['visit_fee']) {
     const r = walk([ai({ kind: 'question', topic })])
-    assert.deepEqual(r.said[0], [`${S.HELLO} ${S.ANSWERS[topic]}`, `${S.OFFER('')} ${S.ASK.choice}`], topic)
+    assert.deepEqual(r.said[0], [`${S.HELLO} ${S.ANSWERS[topic]}`, `${S.OFFER_VISIT} ${S.ASK.visit}`], topic)
   }
   assert.equal(S.OFFER('A drawer organiser'), 'Our architect can call you for free to talk about your project.')
 })
@@ -58,16 +58,16 @@ test('simple: a price question gets the price ranges, then the plan, then a site
   const yes = walk([q('own_price', { place: 'Alabang' }), ai({ layout: 'yes', answered: true })], start)
   assert.deepEqual(yes.said[1], [`${S.ACK.layout_yes} ${S.OFFER('Kitchen')}`, S.ASK.choice])
   const twice = walk([q('own_price', { place: 'Alabang' }), q('price')], start)
-  assert.equal(twice.said[1][0], S.ANSWERS.own_price); assert.ok(twice.said[1][1].endsWith(S.ASK.choice))
+  assert.equal(twice.said[1][0], S.ANSWERS.own_price); assert.ok(twice.said[1][1].endsWith(S.ASK.visit))
   assert.deepEqual(walk([q('price')]).said[0], [`${S.HELLO} ${S.ANSWERS.price}`, S.ASK.space])
-  assert.deepEqual(walk([q('own_price')], { step: 'choice', sent: ['space=a', 'place=b', 'link:price', 'ASK:choice'] }).said[0], [S.ANSWERS.own_price, S.ASK.choice]) // never the plan twice in one reply
+  assert.deepEqual(walk([q('own_price')], { step: 'choice', sent: ['space=a', 'place=b', 'link:price', 'ASK:choice', 'offer=visit'] }).said[0], [S.ANSWERS.own_price, S.ASK.visit]) // never the plan twice in one reply
   assert.ok(walk([q('own_price')], { step: 'choice', sent: ['space=a', 'place=b', 'photos=file sent'] }).said[0][1].endsWith(S.ASK.choice))
   assert.deepEqual(walk([ai({ choice: 'no', answered: true })], { step: 'choice', sent: ['space=a', 'place=b', 'layout=no', 'ASK:layout', 'ASK:choice'] }).said[0], S.END.no)
 })
 test('simple: "do you plan and install?" gets a yes, then the next question', () => {
   const r = walk([ai({ kind: 'question', topic: 'services', space: 'Corner pull-out', answered: true }), ai({ place: 'Pasig', answered: true })], { step: 'space', sent: ['ASK:space'] })
   assert.deepEqual(r.said[0], ['Yes, we do.', S.ASK.place])
-  assert.ok(r.said[1][0].includes(S.OFFER('')))
+  assert.ok(r.said[1][0].includes(S.OFFER_VISIT))
 })
 test('simple: a question stopped before sending can still be asked', () => {
   assert.deepEqual(S.unsent(['ASK:space', 'space=a', 'ASK:place'], [{ id: 'ASK:place', text: 'x' }]), ['ASK:space', 'space=a'])
@@ -107,7 +107,7 @@ test('simple: "ok" after "May we call you?" is a yes', () => {
 test('simple: no minimum order, with the price ranges once', () => {
   const q = ai({ kind: 'question', topic: 'min_order' })
   const r = walk([q, q], { step: 'place', sent: ['space=Kitchen', 'ASK:place'] })
-  assert.deepEqual(r.said, [[S.ANSWERS.min_order, S.ASK.place], [S.ANSWERS.min_order_again, `${S.OFFER('Kitchen')} ${S.ASK.choice}`]])
+  assert.deepEqual(r.said, [[S.ANSWERS.min_order, S.ASK.place], [S.ANSWERS.min_order_again, `${S.OFFER_VISIT} ${S.ASK.visit}`]])
 })
 test('simple: a client outside our areas is told so, with no questions, offer or alarm', () => {
   const start = { step: 'place', sent: ['space=Kitchen', 'ASK:place'] }
@@ -116,9 +116,9 @@ test('simple: a client outside our areas is told so, with no questions, offer or
   assert.deepEqual(r.said, [said('Calbayog'), [], [S.ANSWERS.timeline]]); assert.deepEqual(r.alerts, [])
   assert.equal(S.OUTSIDE('Calbayog'), "Thank you for letting us know. We're sorry, we don't serve Calbayog yet.")
   assert.deepEqual(walk([ai({ kind: 'question', topic: 'coverage', place: 'Albay', area: 'outside' })]).said[0], [`${S.HELLO} ${S.OUTSIDE('Albay')}`, S.ANSWERS.coverage])
-  for (const area of ['served', 'unsure', '']) assert.ok(walk([ai({ place: 'San Jose', area, answered: true })], start).said[0][1].endsWith(S.ASK.choice), area)
+  for (const area of ['served', 'unsure', '']) assert.ok(walk([ai({ place: 'San Jose', area, answered: true })], start).said[0][1].endsWith(S.ASK.visit), area)
   const back = walk([ai({ place: 'Calbayog', area: 'outside' }), ai({ place: 'Makati', area: 'served' })], start)
-  assert.ok(back.said[1].join(' ').endsWith(S.ASK.choice)); assert.ok(back.c.sent.includes('place=Makati'))
+  assert.ok(back.said[1].join(' ').endsWith(S.ASK.visit)); assert.ok(back.c.sent.includes('place=Makati'))
   assert.ok(!S.decide(start, ai({ place: 'Davao', area: 'outside' }), { takeover: true }).send.some((m) => m.id === 'AREA'))
 })
 test('simple: "proces" is the price; the answer comes first, then the plan', () => {
@@ -128,6 +128,21 @@ test('simple: "proces" is the price; the answer comes first, then the plan', () 
   const r = walk([S.fixPrice('Kitchen cabinets proces pls', ai({ kind: 'question', topic: 'process', space: 'Kitchen' })), ai({ layout: 'no', answered: true }), ai({ place: 'Pasig', answered: true })], start)
   assert.deepEqual(r.said, [[S.ANSWERS.price, S.ASK.layout], [S.ACK.other, S.ASK.place], [`${S.ACK.place} ${S.OFFER_VISIT}`, S.ASK.visit]])
   assert.deepEqual(walk([ai({ kind: 'question', topic: 'process' })], start).said[0], [S.ANSWERS.process, S.ASK.layout])
+})
+test('simple: the site visit comes first; the call needs a plan, a no, or an unbuilt house', () => {
+  const at = (...more) => ({ step: 'place', sent: ['space=Kitchen', 'ASK:place', ...more] })
+  const last = (start) => walk([ai({ place: 'Pasig', answered: true })], start).said[0][1]
+  assert.equal(last(at()), S.ASK.visit); assert.equal(last(at('layout=no')), S.ASK.visit); assert.equal(last(at('photos=yes')), S.ASK.visit)
+  for (const k of ['layout=yes', 'layout=file sent', 'photos=file sent', 'build=new construction']) assert.equal(last(at(k)), S.ASK.choice, k)
+  const no = ai({ choice: 'no', answered: true })
+  const r = walk([ai({ place: 'Pasig', answered: true }), no, no, ai({ kind: 'question', topic: 'timeline' })], at())
+  assert.deepEqual(r.said.slice(1), [[`No problem. ${S.OFFER('Kitchen')}`, S.ASK.choice], S.END.no, [S.ANSWERS.timeline]])
+  assert.deepEqual(r.alerts, ['info_complete'])
+  const yes = walk([ai({ place: 'Pasig', answered: true }), ai({ choice: 'visit', answered: true })], at())
+  assert.deepEqual(yes.said[1], [S.ACK.choice_visit, S.ASK.contact]); assert.deepEqual(yes.alerts, ['visit_request'])
+  assert.deepEqual(walk([ai({ kind: 'question', topic: 'consultation' })], { step: 'choice', sent: ['space=a', 'place=b'] }).said[0], [S.ANSWERS.consultation, S.ASK.layout])
+  const changed = walk([no], { step: 'choice', sent: ['space=a', 'place=b', 'choice=visit', 'offer=visit', 'ASK:choice'] })
+  assert.ok(changed.c.sent.includes('space=a') && changed.c.sent.includes('ASK:choice'))
 })
 test('simple: a catalogue asked for twice is sent twice, never just "Okay."', () => {
   const t = (x, o = {}) => S.shortAsks(x, ai(o))
@@ -139,7 +154,7 @@ test('simple: a catalogue asked for twice is sent twice, never just "Okay."', ()
   assert.equal(t('Quezon City', { place: 'Quezon City' }).kind, 'info')
 })
 test('simple: what they already said is not asked again', () => {
-  assert.equal(walk([ai({ space: 'Kitchen', place: 'Laguna', photos: 'yes' })]).said[0][1], S.ASK.choice)
+  assert.equal(walk([ai({ space: 'Kitchen', place: 'Laguna', photos: 'yes' })]).said[0][1], S.ASK.visit)
 })
 test('simple: a question in the middle is answered, then we ask again', () => {
   const r = walk([ai({ kind: 'smalltalk' }), ai({ kind: 'question', topic: 'timeline' })])
@@ -149,7 +164,7 @@ test('simple: nothing is asked more than twice, and "not sure" moves on', () => 
   const q = ai({ kind: 'question', topic: 'materials' })
   const asks = walk(Array(24).fill(q)).said.flat().filter((t) => t.includes('?'))
   for (const t of new Set(asks)) assert.ok(asks.filter((x) => x === t).length <= 2, t)
-  assert.equal(walk([ai({ answered: true })], { step: 'layout', sent: ['space=a', 'place=b', 'photos=no', 'ASK:layout'] }).said[0][1], S.ASK.choice)
+  assert.equal(walk([ai({ answered: true })], { step: 'layout', sent: ['space=a', 'place=b', 'photos=no', 'ASK:layout'] }).said[0][1], S.ASK.visit)
 })
 test('simple: photos sent together get one reply; a plan later is thanked too', () => {
   const start = { status: 'bot', step: 'photos', sent: ['space=a', 'place=b', 'ASK:photos'] }
@@ -159,7 +174,7 @@ test('simple: photos sent together get one reply; a plan later is thanked too', 
   assert.deepEqual(S.decide(c, null, { now: 1_010_000 }).send, [])
   assert.deepEqual(S.decide(c, null, { now: 1_200_000 }).send.map((m) => m.text), [S.ACK.photo, S.ASK.choice])
   const late = S.decide({ status: 'bot', step: 'layout', sent: ['space=a', 'place=b', 'photos=yes', 'ASK:layout'] }, null, { now: 1 })
-  assert.equal(late.send[1].text, S.ASK.choice)
+  assert.equal(late.send[1].text, S.ASK.visit)
 })
 test('simple: a person, a complaint and an old quotation reach the team', () => {
   assert.deepEqual(walk([ai({ kind: 'person' })]).said[0], [`${S.HELLO} ${S.ACK.person}`, S.ASK.person])
@@ -170,7 +185,7 @@ test('simple: China only when asked again', () => {
   assert.doesNotMatch(r.said[0].join(), /China/); assert.match(r.said[1].join(), /China/)
 })
 test('simple: wording law', () => {
-  for (const t of [S.HELLO, ...Object.values(S.ANSWERS), ...Object.values(S.ACK), ...Object.values(S.ASK), ...Object.values(S.END).flat(), ...Object.values(S.SOFT), S.FILES, S.OFFER('Kitchen')]) {
+  for (const t of [S.HELLO, ...Object.values(S.ANSWERS), ...Object.values(S.ACK), ...Object.values(S.ASK), ...Object.values(S.END).flat(), ...Object.values(S.SOFT), S.FILES, S.OFFER('Kitchen'), S.OFFER_VISIT, S.CALL_HERE, S.CALL_THEN, S.OUTSIDE('Tacurong')]) {
     assert.doesNotMatch(t, /[—–!]|\p{Extended_Pictographic}|\bnice\b|₱|nationwide|\d+ years/iu, t)
   }
 })
@@ -199,12 +214,12 @@ test('simple: staff replies keep it quiet; greetings and automatic replies do no
 test('simple: someone from months ago is continued, not restarted', () => {
   const old = { step: null, status: 'bot', sent: [] }
   const hi = S.decide(old, ai({ kind: 'smalltalk', space: 'Kitchen', place: 'Laguna', stage: 'talking' }), { back: true })
-  assert.deepEqual(hi.send.map((m) => m.text), [`${S.HELLO_AGAIN} ${S.RECAP('Kitchen', 'Laguna')}`, `${S.OFFER('Kitchen')} ${S.ASK.choice}`])
+  assert.deepEqual(hi.send.map((m) => m.text), [`${S.HELLO_AGAIN} ${S.RECAP('Kitchen', 'Laguna')}`, `${S.OFFER_VISIT} ${S.ASK.visit}`])
   const q = S.decide(old, ai({ kind: 'question', topic: 'warranty', stage: 'ordered' }), { back: true })
   assert.deepEqual(q.send.map((m) => m.text), [`${S.HELLO_AGAIN} ${S.ANSWERS.warranty}`, S.CONTINUE])
   assert.equal(q.patch.status, 'human'); assert.equal(q.handover, 'returning_client')
   const again = S.decide({ step: 'build', sent: ['space=Closet', 'place=Cebu', 'photos=no', 'layout=no', 'choice=no', 'ASK:choice', 'ASK:choice'] }, ai({ kind: 'smalltalk' }), { back: true })
-  assert.equal(again.send[1].text, `${S.OFFER('Closet')} ${S.ASK.choice}`)
+  assert.equal(again.send[1].text, `${S.OFFER_VISIT} ${S.ASK.visit}`)
 })
 
 test('simple: answering a different question does not skip the one we asked', () => {
@@ -347,9 +362,9 @@ test('simple: the first question is the space, then the location', () => {
   assert.deepEqual(r.said, [[S.HELLO, S.ASK.space], [S.ACK.space, S.ASK.place]])
 })
 
-test('simple: taking over with the space and place known, we offer the call', () => {
+test('simple: taking over with the space and place known, we offer the visit', () => {
   const out = S.decide({ status: 'bot', step: null, sent: [] }, ai({ space: 'Kitchen', place: 'Goa, Camarines Sur' }), { takeover: true })
-  assert.deepEqual(out.send.map((m) => m.text), [`${S.ACK.space} ${S.OFFER('Kitchen')}`, S.ASK.choice])
+  assert.deepEqual(out.send.map((m) => m.text), [`${S.ACK.space} ${S.OFFER_VISIT}`, S.ASK.visit])
 })
 
 test('simple: a client who says no does not get a link they already have', () => {
