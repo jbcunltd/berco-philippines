@@ -60,6 +60,7 @@ test('simple: a price question gets the price ranges, then the plan, then a site
   const twice = walk([q('own_price', { place: 'Alabang' }), q('price')], start)
   assert.equal(twice.said[1][0], S.ANSWERS.own_price); assert.ok(twice.said[1][1].endsWith(S.ASK.choice))
   assert.deepEqual(walk([q('price')]).said[0], [`${S.HELLO} ${S.ANSWERS.price}`, S.ASK.space])
+  assert.deepEqual(walk([q('own_price')], { step: 'choice', sent: ['space=a', 'place=b', 'link:price', 'ASK:choice'] }).said[0], [S.ANSWERS.own_price, S.ASK.choice]) // never the plan twice in one reply
   assert.ok(walk([q('own_price')], { step: 'choice', sent: ['space=a', 'place=b', 'photos=file sent'] }).said[0][1].endsWith(S.ASK.choice))
   assert.deepEqual(walk([ai({ choice: 'no', answered: true })], { step: 'choice', sent: ['space=a', 'place=b', 'layout=no', 'ASK:layout', 'ASK:choice'] }).said[0], S.END.no)
 })
