@@ -41,7 +41,7 @@ test('simple: a chat from the old long list goes on to the call', () => {
   }
 })
 test('simple: someone asking for a survey, a quotation or how to order gets the offer at once', () => {
-  for (const topic of ['visit_fee', 'process', 'consultation']) {
+  for (const topic of ['visit_fee', 'consultation']) {
     const r = walk([ai({ kind: 'question', topic })])
     assert.deepEqual(r.said[0], [`${S.HELLO} ${S.ANSWERS[topic]}`, `${S.OFFER('')} ${S.ASK.choice}`], topic)
   }
@@ -120,6 +120,14 @@ test('simple: a client outside our areas is told so, with no questions, offer or
   const back = walk([ai({ place: 'Calbayog', area: 'outside' }), ai({ place: 'Makati', area: 'served' })], start)
   assert.ok(back.said[1].join(' ').endsWith(S.ASK.choice)); assert.ok(back.c.sent.includes('place=Makati'))
   assert.ok(!S.decide(start, ai({ place: 'Davao', area: 'outside' }), { takeover: true }).send.some((m) => m.id === 'AREA'))
+})
+test('simple: "proces" is the price; the answer comes first, then the plan', () => {
+  for (const x of ['Kitchen cabinets proces pls', 'pirce po', 'prices?', 'how much prizes']) assert.equal(S.fixPrice(x, ai({ kind: 'question', topic: 'process' })).topic, 'price', x)
+  for (const x of ['what is your process', 'how is the process po']) assert.equal(S.fixPrice(x, ai({ kind: 'question', topic: 'process' })).topic, 'process', x)
+  const start = { step: 'space', sent: ['link:catalogue', 'ASK:space'] }
+  const r = walk([S.fixPrice('Kitchen cabinets proces pls', ai({ kind: 'question', topic: 'process', space: 'Kitchen' })), ai({ layout: 'no', answered: true }), ai({ place: 'Pasig', answered: true })], start)
+  assert.deepEqual(r.said, [[S.ANSWERS.price, S.ASK.layout], [S.ACK.layout_no, S.ASK.place], [`${S.ACK.place} ${S.OFFER_VISIT}`, S.ASK.visit]])
+  assert.deepEqual(walk([ai({ kind: 'question', topic: 'process' })], start).said[0], [S.ANSWERS.process, S.ASK.layout])
 })
 test('simple: a catalogue asked for twice is sent twice, never just "Okay."', () => {
   const t = (x, o = {}) => S.shortAsks(x, ai(o))
