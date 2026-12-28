@@ -109,6 +109,18 @@ test('simple: no minimum order, with the price ranges once', () => {
   const r = walk([q, q], { step: 'place', sent: ['space=Kitchen', 'ASK:place'] })
   assert.deepEqual(r.said, [[S.ANSWERS.min_order, S.ASK.place], [S.ANSWERS.min_order_again, `${S.OFFER('Kitchen')} ${S.ASK.choice}`]])
 })
+test('simple: a client outside our areas is told so, with no questions, offer or alarm', () => {
+  const start = { step: 'place', sent: ['space=Kitchen', 'ASK:place'] }
+  const said = (p) => [S.OUTSIDE(p), S.ANSWERS.coverage]
+  const r = walk([ai({ place: 'Calbayog', area: 'outside', answered: true }), ai({ kind: 'smalltalk' }), ai({ kind: 'question', topic: 'timeline' })], start)
+  assert.deepEqual(r.said, [said('Calbayog'), [], [S.ANSWERS.timeline]]); assert.deepEqual(r.alerts, [])
+  assert.equal(S.OUTSIDE('Calbayog'), "Thank you for letting us know. We're sorry, we don't serve Calbayog yet.")
+  assert.deepEqual(walk([ai({ kind: 'question', topic: 'coverage', place: 'Albay', area: 'outside' })]).said[0], [`${S.HELLO} ${S.OUTSIDE('Albay')}`, S.ANSWERS.coverage])
+  for (const area of ['served', 'unsure', '']) assert.ok(walk([ai({ place: 'San Jose', area, answered: true })], start).said[0][1].endsWith(S.ASK.choice), area)
+  const back = walk([ai({ place: 'Calbayog', area: 'outside' }), ai({ place: 'Makati', area: 'served' })], start)
+  assert.ok(back.said[1].join(' ').endsWith(S.ASK.choice)); assert.ok(back.c.sent.includes('place=Makati'))
+  assert.ok(!S.decide(start, ai({ place: 'Davao', area: 'outside' }), { takeover: true }).send.some((m) => m.id === 'AREA'))
+})
 test('simple: a catalogue asked for twice is sent twice, never just "Okay."', () => {
   const t = (x, o = {}) => S.shortAsks(x, ai(o))
   const r = walk([t('how do I see 2026 catalog?'), t('please send a catalogue')])
