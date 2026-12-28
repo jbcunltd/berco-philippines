@@ -41,11 +41,27 @@ test('simple: a chat from the old long list goes on to the call', () => {
   }
 })
 test('simple: someone asking for a survey, a quotation or how to order gets the offer at once', () => {
-  for (const topic of ['visit_fee', 'own_price', 'process', 'consultation']) {
+  for (const topic of ['visit_fee', 'process', 'consultation']) {
     const r = walk([ai({ kind: 'question', topic })])
     assert.deepEqual(r.said[0], [`${S.HELLO} ${S.ANSWERS[topic]}`, `${S.OFFER('')} ${S.ASK.choice}`], topic)
   }
   assert.equal(S.OFFER('A drawer organiser'), 'Our architect can call you for free to talk about your project.')
+})
+test('simple: a price question gets the price ranges, then the plan, then a site visit', () => {
+  const start = { step: 'place', sent: ['space=Kitchen', 'ASK:space', 'ASK:place'] }
+  const q = (topic, o = {}) => ai({ kind: 'question', topic, ...o })
+  for (const topic of ['own_price', 'price']) { // Genelle, 28 Dec 2026: "Alabang. May i know the estimate amount?"
+    const r = walk([q(topic, { place: 'Alabang', answered: true, topic2: 'price' }), ai({ layout: 'no', answered: true }), ai({ choice: 'visit', answered: true })], start)
+    assert.deepEqual(r.said, [[S.ANSWERS.price, S.ASK.layout], [`Okay. ${S.OFFER_VISIT}`, S.ASK.visit], [S.ACK.choice_visit, S.ASK.contact]], topic)
+    assert.deepEqual(r.alerts, ['visit_request'])
+  }
+  const yes = walk([q('own_price', { place: 'Alabang' }), ai({ layout: 'yes', answered: true })], start)
+  assert.deepEqual(yes.said[1], [`${S.ACK.layout_yes} ${S.OFFER('Kitchen')}`, S.ASK.choice])
+  const twice = walk([q('own_price', { place: 'Alabang' }), q('price')], start)
+  assert.equal(twice.said[1][0], S.ANSWERS.own_price); assert.ok(twice.said[1][1].endsWith(S.ASK.choice))
+  assert.deepEqual(walk([q('price')]).said[0], [`${S.HELLO} ${S.ANSWERS.price}`, S.ASK.space])
+  assert.ok(walk([q('own_price')], { step: 'choice', sent: ['space=a', 'place=b', 'photos=file sent'] }).said[0][1].endsWith(S.ASK.choice))
+  assert.deepEqual(walk([ai({ choice: 'no', answered: true })], { step: 'choice', sent: ['space=a', 'place=b', 'layout=no', 'ASK:layout', 'ASK:choice'] }).said[0], S.END.no)
 })
 test('simple: a catalogue asked for twice is sent twice, never just "Okay."', () => {
   const t = (x, o = {}) => S.shortAsks(x, ai(o))
