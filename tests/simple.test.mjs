@@ -303,3 +303,16 @@ test('simple: the safety check sees only clients waiting 3 to 30 minutes', () =>
   assert.deepEqual(missed([c('9', 5), c('9', 1), c('9', 45), c('1', 5), { }], '1', now), [{ mid: 'm5', psid: '9', kind: 'text' }])
   assert.equal(missed([c('9', 6, '')], '1', now)[0].kind, 'attachment')
 })
+
+test('simple: a house not built yet is asked for the plan, never for photos of the space', () => {
+  const r = walk([ai({ build: 'new construction', place: 'Calbayog', answered: true }), ai({ layout: 'no', answered: true })], { step: 'place', sent: ['space=Kitchen', 'ASK:place'] })
+  assert.equal(r.said[0][1], S.ASK.layout)
+  assert.deepEqual(r.said[1], [S.ACK.other, S.ASK.choice])
+  assert.equal(walk([ai({ build: 'renovation' })], { step: 'place', sent: ['space=Kitchen', 'place=Cebu'] }).said[0][1], S.ASK.photos)
+})
+test('store: an old connection may finish its work before it closes', async () => {
+  const { retire } = await import('../lib/bot/store.js')
+  let given
+  retire({ end: async (o) => { given = o.timeout } })
+  assert.ok(given >= 35, 'longer than the longest reply')
+})

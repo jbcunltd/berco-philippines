@@ -8,7 +8,7 @@
 import { waitUntil } from '@vercel/functions'
 import { validSignature, parseEvents, send, pause, typing, typingTime, whoAnswered, teamWasHere, isWaiting, isNoise, chatRows, missed, recentChats } from '../../../lib/bot/messenger.js'
 import { read, decide, seen, alreadyAnswered } from '../../../lib/bot/simple.js'
-import { claimEvent, finishEvent, withContact, logMessage, aiCallsToday, recentMessages, hasNewer, ourTexts, glance, waitingForTeam, finished } from '../../../lib/bot/store.js'
+import { claimEvent, finishEvent, withContact, logMessage, aiCallsToday, recentMessages, hasNewer, ourTexts, glance, waitingForTeam, finished, saveReply } from '../../../lib/bot/store.js'
 import { notifyHandover } from '../../../lib/bot/notify.js'
 import { botState, inTestScope, isTester } from '../../../lib/bot/config.js'
 
@@ -110,6 +110,8 @@ async function converse(e) {
   let handover = null
   let current = null
   let note = null
+  const gone = [] // what the client has already received
+  let planned = null
   await withContact(e.psid, async (c, tx) => {
     const history = await recentMessages(tx, e.psid)
     if (!e.late) await logMessage(tx, e.psid, 'in', e.mid, text)
@@ -160,9 +162,11 @@ async function converse(e) {
     if (/^\s*(guide|plan)\W*$/i.test(text) && !(c.sent || []).includes('link:catalogue')) c = { ...c, sent: [...(c.sent || []), 'link:catalogue'] }
     const out = decide(c, ai, { back, takeover })
     if (c.status !== 'human' && !out.patch.status) out.patch.status = 'bot'
+    planned = out.patch
     for (const [i, m] of out.send.entries()) {
       if (i) await pause(e.psid, typingTime(m.text))
       await send(e.psid, m)
+      gone.push(m)
       await logMessage(tx, e.psid, 'out', m.id, m.text, ai?.kind || null)
     }
     if (!out.send.length && !photo) await typing(e.psid, false)
@@ -172,6 +176,10 @@ async function converse(e) {
     handover = out.handover
     current = { ...c, ...out.patch }
     return out.patch
+  }).catch(async (err) => {
+    if (!gone.length) throw err
+    await saveReply(e.psid, gone, planned)
+    note = `saved_again: ${String(err?.message || err).slice(0, 80)}`
   })
   const errs = [note]
   for (const kind of alerts) errs.push(await notifyHandover({ reason: kind, contact: current, lastText: text, stopped: false }))
