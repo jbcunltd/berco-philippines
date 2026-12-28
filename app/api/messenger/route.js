@@ -44,7 +44,7 @@ export async function POST(req) {
   return new Response('EVENT_RECEIVED', { status: 200 })
 }
 
-// Every few minutes: a client our team was talking to has waited 10 minutes. Continue the chat.
+// Every minute: a client our team was talking to has waited a minute. Continue the chat.
 // Called by the Vercel schedule with CRON_SECRET, never by the public.
 async function sweep() {
   if (botState() !== 'on') return 0

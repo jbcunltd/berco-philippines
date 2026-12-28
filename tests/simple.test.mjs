@@ -96,6 +96,14 @@ test('simple: a good time to call is asked once and goes in the call request ema
   const change = walk([ai({ call_time: '5 pm' })], { step: 'done', sent: [...start.sent, 'call_time=3 pm', 'ALERT:call_request_time'] })
   assert.equal(S.details(change.c).call_time, '5 pm'); assert.deepEqual(change.alerts, ['call_request_time'])
 })
+test('simple: "ok" after "May we call you?" is a yes', () => {
+  const offer = `${S.OFFER('Kitchen')} ${S.ASK.choice}`
+  for (const x of ['ok', 'Ok po', 'okay sure', 'yes please', 'Sige po', 'opo', 'Sure!']) assert.equal(S.saidYes(x, ai({ kind: 'smalltalk' }), offer).choice, 'call', x)
+  assert.equal(S.saidYes('yes', ai({}), S.ASK.visit).choice, 'visit')
+  for (const x of ['ok noted, will think about it', 'thank you', 'no', 'ok bye']) assert.equal(S.saidYes(x, ai({ kind: 'smalltalk' }), offer).choice, '', x)
+  assert.equal(S.saidYes('ok', ai({ kind: 'smalltalk' }), S.ASK.space).choice, '')
+  assert.equal(S.saidYes('ok', ai({ choice: 'no' }), offer).choice, 'no')
+})
 test('simple: a catalogue asked for twice is sent twice, never just "Okay."', () => {
   const t = (x, o = {}) => S.shortAsks(x, ai(o))
   const r = walk([t('how do I see 2026 catalog?'), t('please send a catalogue')])
