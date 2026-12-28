@@ -104,6 +104,11 @@ test('simple: "ok" after "May we call you?" is a yes', () => {
   assert.equal(S.saidYes('ok', ai({ kind: 'smalltalk' }), S.ASK.space).choice, '')
   assert.equal(S.saidYes('ok', ai({ choice: 'no' }), offer).choice, 'no')
 })
+test('simple: no minimum order, with the price ranges once', () => {
+  const q = ai({ kind: 'question', topic: 'min_order' })
+  const r = walk([q, q], { step: 'place', sent: ['space=Kitchen', 'ASK:place'] })
+  assert.deepEqual(r.said, [[S.ANSWERS.min_order, S.ASK.place], [S.ANSWERS.min_order_again, `${S.OFFER('Kitchen')} ${S.ASK.choice}`]])
+})
 test('simple: a catalogue asked for twice is sent twice, never just "Okay."', () => {
   const t = (x, o = {}) => S.shortAsks(x, ai(o))
   const r = walk([t('how do I see 2026 catalog?'), t('please send a catalogue')])
