@@ -126,7 +126,7 @@ test('simple: "proces" is the price; the answer comes first, then the plan', () 
   for (const x of ['what is your process', 'how is the process po']) assert.equal(S.fixPrice(x, ai({ kind: 'question', topic: 'process' })).topic, 'process', x)
   const start = { step: 'space', sent: ['link:catalogue', 'ASK:space'] }
   const r = walk([S.fixPrice('Kitchen cabinets proces pls', ai({ kind: 'question', topic: 'process', space: 'Kitchen' })), ai({ layout: 'no', answered: true }), ai({ place: 'Pasig', answered: true })], start)
-  assert.deepEqual(r.said, [[S.ANSWERS.price, S.ASK.layout], [S.ACK.layout_no, S.ASK.place], [`${S.ACK.place} ${S.OFFER_VISIT}`, S.ASK.visit]])
+  assert.deepEqual(r.said, [[S.ANSWERS.price, S.ASK.layout], [S.ACK.other, S.ASK.place], [`${S.ACK.place} ${S.OFFER_VISIT}`, S.ASK.visit]])
   assert.deepEqual(walk([ai({ kind: 'question', topic: 'process' })], start).said[0], [S.ANSWERS.process, S.ASK.layout])
 })
 test('simple: a catalogue asked for twice is sent twice, never just "Okay."', () => {
