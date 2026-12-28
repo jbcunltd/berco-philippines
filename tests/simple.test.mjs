@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { inTestScope, isTester } from '../lib/bot/config.js'
 import { buildAlert } from '../lib/bot/notify.js'
 import * as S from '../lib/bot/simple.js'
-import { parseEvents, toManyChatBody, whoAnswered, teamWasHere, isWaiting, isNoise, typing, typingTime } from '../lib/bot/messenger.js'
+import { parseEvents, toManyChatBody, whoAnswered, teamWasHere, isWaiting, isNoise, typing, typingTime, pickSubscriber, missed } from '../lib/bot/messenger.js'
 
 const ai = (o) => ({ kind: 'info', topic: 'none', space: '', place: '', layout: '', when: '', choice: '', name: '', phone: '', answered: false, answer: '', ...o })
 function walk(turns, start = {}) {
@@ -284,4 +284,22 @@ test('simple: FITOUT typed in Messenger gets the catalogues and a question', () 
   const out = S.decide({ status: 'bot', step: null, sent: [] }, S.catalogueTap('FITOUT', ai({ kind: 'smalltalk' })))
   assert.ok(out.send[0].text.includes('bercohome.com/catalogues')); assert.equal(out.send[1].text, S.ASK.space)
   assert.notEqual(S.catalogueTap('do you do fitout for offices?', ai({ kind: 'question', topic: 'other' })).topic, 'catalogue')
+})
+
+test('simple: a commenter is found in ManyChat only when there is no doubt who it is', () => {
+  const now = Date.parse('2026-12-28T09:20:00+08:00')
+  const s = (id, name, last, status = 'active') => ({ id, name, status, last_interaction: last })
+  const a = s('111', 'Ana Cruz', '2026-12-28T09:13:00+08:00')
+  assert.equal(pickSubscriber([a], 'ana  cruz', now), '111')
+  assert.equal(pickSubscriber([a, s('222', 'Ana Cruz', '2026-12-28T08:00:00+08:00')], 'Ana Cruz', now), null)
+  assert.equal(pickSubscriber([a, s('222', 'Ana Cruz', '2026-11-01T08:00:00+08:00')], 'Ana Cruz', now), '111')
+  assert.equal(pickSubscriber([s('333', 'Ana Cruz Reyes', '2026-12-28T09:13:00+08:00')], 'Ana Cruz', now), null)
+  assert.equal(pickSubscriber([s('444', '', '2026-12-28T09:13:00+08:00')], '', now), null)
+  assert.equal(pickSubscriber([], 'Ana Cruz', now), null)
+})
+test('simple: the safety check sees only clients waiting 3 to 30 minutes', () => {
+  const now = Date.parse('2026-12-28T01:30:00Z')
+  const c = (from, min, message = 'Kitchen') => ({ messages: { data: [{ id: `m${min}`, from: { id: from }, message, created_time: new Date(now - min * 60_000).toISOString() }] } })
+  assert.deepEqual(missed([c('9', 5), c('9', 1), c('9', 45), c('1', 5), { }], '1', now), [{ mid: 'm5', psid: '9', kind: 'text' }])
+  assert.equal(missed([c('9', 6, '')], '1', now)[0].kind, 'attachment')
 })

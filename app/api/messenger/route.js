@@ -6,9 +6,9 @@
 // contact, read typed text with Claude, decide with flow.js, send, log, and email
 // the team on a handover. A Page reply from any app but ours hands the chat to a person.
 import { waitUntil } from '@vercel/functions'
-import { validSignature, parseEvents, send, pause, typing, typingTime, whoAnswered, teamWasHere, isWaiting, isNoise, chatRows } from '../../../lib/bot/messenger.js'
+import { validSignature, parseEvents, send, pause, typing, typingTime, whoAnswered, teamWasHere, isWaiting, isNoise, chatRows, missed, recentChats } from '../../../lib/bot/messenger.js'
 import { read, decide, seen, alreadyAnswered } from '../../../lib/bot/simple.js'
-import { claimEvent, finishEvent, withContact, logMessage, aiCallsToday, recentMessages, hasNewer, ourTexts, glance, waitingForTeam } from '../../../lib/bot/store.js'
+import { claimEvent, finishEvent, withContact, logMessage, aiCallsToday, recentMessages, hasNewer, ourTexts, glance, waitingForTeam, finished } from '../../../lib/bot/store.js'
 import { notifyHandover } from '../../../lib/bot/notify.js'
 import { botState, inTestScope, isTester } from '../../../lib/bot/config.js'
 
@@ -50,7 +50,12 @@ async function sweep() {
   if (botState() !== 'on') return 0
   const list = (await waitingForTeam()).filter((e) => inTestScope(e.psid))
   await Promise.allSettled(list.map((e) => handle({ mid: `${e.mid}:takeover`, psid: e.psid, kind: e.kind, late: true })))
-  return list.length
+  // Safety net: a message we never finished (lost connection, failed send) is tried once more.
+  const waiting = missed(await recentChats(), process.env.META_PAGE_ID).filter((e) => inTestScope(e.psid))
+  const done = new Set(await finished(waiting.map((e) => e.mid)))
+  const lost = waiting.filter((e) => !done.has(e.mid)).slice(0, 4)
+  await Promise.allSettled(lost.map((e) => handle({ mid: `${e.mid}:retry`, psid: e.psid, kind: e.kind, late: true, retry: true })))
+  return list.length + lost.length
 }
 
 async function handle(e) {
@@ -119,7 +124,7 @@ async function converse(e) {
     const ours = await ourTexts(tx, e.psid)
     let rows = []
     try { rows = await chatRows(e.psid) } catch (err) { note = String(err?.message || err).slice(0, 100) }
-    const who = whoAnswered(rows, ours, page, Date.now(), e.late ? 0 : undefined)
+    const who = whoAnswered(rows, ours, page, Date.now(), e.late && !e.retry ? 0 : undefined)
     if (who === 'human') return c.status === 'human' ? {} : BY_PERSON()
     if (alreadyAnswered(who, text)) return {}
     if (c.status === 'human') {
