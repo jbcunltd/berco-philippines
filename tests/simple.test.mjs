@@ -144,6 +144,21 @@ test('simple: the site visit comes first; the call needs a plan, a no, or an unb
   const changed = walk([no], { step: 'choice', sent: ['space=a', 'place=b', 'choice=visit', 'offer=visit', 'ASK:choice'] })
   assert.ok(changed.c.sent.includes('space=a') && changed.c.sent.includes('ASK:choice'))
 })
+test('simple: an answer typed together with the catalogue button is answered', () => {
+  assert.deepEqual(S.typed('kitchen\nView the catalogue'), { text: 'kitchen', tapped: true })
+  assert.deepEqual(S.typed('View the catalogue 📖\nHow much'), { text: 'How much', tapped: true })
+  assert.deepEqual(S.typed('View the catalogue'), { text: 'View the catalogue', tapped: false })
+  assert.equal(S.typed('View the catalogue\nView the catalogue').tapped, false)
+  assert.deepEqual(S.typed('kitchen\nPasig'), { text: 'kitchen\nPasig', tapped: false })
+  const r = walk([ai({ space: 'Kitchen', answered: true, tapped: true })], { step: 'space', sent: ['ASK:space'] })
+  assert.deepEqual(r.said[0], [S.ACK.space, S.ASK.place]); assert.ok(r.c.sent.includes('link:catalogue'))
+})
+test('simple: a client waiting for a quotation goes to the team without the price ranges', () => {
+  const out = S.decide({ status: 'bot', sent: [] }, ai({ kind: 'question', topic: 'own_price', stage: 'quoted' }), { back: true })
+  assert.deepEqual(out.send.map((m) => m.text), [S.HELLO_AGAIN, S.CONTINUE]); assert.equal(out.handover, 'returning_client')
+  assert.equal(S.decide({ status: 'bot', sent: [] }, ai({ kind: 'question', topic: 'timeline', stage: 'quoted' }), { back: true }).send[0].text, `${S.HELLO_AGAIN} ${S.ANSWERS.timeline}`)
+  assert.ok(walk([ai({ kind: 'question', topic: 'hours' })]).said[0][0].includes('Monday to Friday, 9am to 6pm'))
+})
 test('simple: a catalogue asked for twice is sent twice, never just "Okay."', () => {
   const t = (x, o = {}) => S.shortAsks(x, ai(o))
   const r = walk([t('how do I see 2026 catalog?'), t('please send a catalogue')])
