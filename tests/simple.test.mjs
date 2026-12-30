@@ -523,3 +523,15 @@ test('when the quotation comes: 7 working days after measuring, not the project 
   // Someone already waiting for theirs goes to the team.
   assert.equal(S.quoteTime('When will I get my quotation?', q({ kind: 'existing_quote', topic: 'none' })).kind, 'existing_quote')
 })
+
+test('holiday: every promise to message or call says January 4 onwards', () => {
+  const before = BACK_AT - 1
+  const one = (text, now) => away({ send: [{ id: 'END', text }] }, 'Our team resumes work on January 4.', now).send[0].text
+  const said = [S.CALL_HERE, S.CALL_THEN, S.CONTINUE, S.ACK.person, S.ACK.complaint, S.ACK.existing_quote, S.END.call[1], S.END.call_time[1], S.END.person[1], S.END.visit[1], S.END.showroom[1]]
+  for (const t of said) { assert.ok(one(t, before).includes('January 4'), t); assert.equal(one(t, BACK_AT), t) }
+  // A new promise in the script must be added here too.
+  const all = [S.CALL_HERE, S.CALL_THEN, S.CONTINUE, ...Object.values(S.ACK), ...Object.values(S.END).flat(), ...Object.values(S.ANSWERS)]
+  for (const t of all.filter((x) => /Our team will/.test(x))) assert.ok(one(t, before).includes('January 4'), t)
+  const call = one(`${S.CALL_HERE} ${S.ASK.call_time}`, before)
+  assert.ok(call.endsWith(S.ASK.call_time))
+})
