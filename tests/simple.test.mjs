@@ -4,6 +4,8 @@ import assert from 'node:assert/strict'
 import { inTestScope, isTester } from '../lib/bot/config.js'
 import { buildAlert } from '../lib/bot/notify.js'
 import * as S from '../lib/bot/simple.js'
+import { away, awayText } from '../lib/bot/away.js'
+import { BACK_AT, awayFact } from '../lib/bot/holiday.js'
 import { parseEvents, toManyChatBody, whoAnswered, teamWasHere, isWaiting, isNoise, typing, typingTime, pickSubscriber, missed } from '../lib/bot/messenger.js'
 
 const ai = (o) => ({ kind: 'info', topic: 'none', space: '', place: '', layout: '', when: '', choice: '', name: '', phone: '', answered: false, answer: '', ...o })
@@ -475,4 +477,24 @@ test('store: an old connection may finish its work before it closes', async () =
   let given
   retire({ end: async (o) => { given = o.timeout } })
   assert.ok(given >= 35, 'longer than the longest reply')
+})
+
+test('holiday: visits are scheduled from January 4, a yes is still a yes, and it ends by itself', () => {
+  const before = BACK_AT - 1
+  const start = { status: 'bot', step: 'place', sent: ['ASK:place'] }
+  const ask = away(S.decide(start, ai({ place: 'Pasig', answered: true })), '', before)
+  const last = ask.send.at(-1).text
+  assert.ok(last.includes('January 4') && last.endsWith(S.ASK.visit), last)
+  assert.equal(S.saidYes('yes po', ai({ kind: 'smalltalk' }), last).choice, 'visit')
+  const yes = S.decide({ ...start, ...ask.patch }, ai({ choice: 'visit', answered: true }))
+  assert.equal(away(yes, last, before).send[0].text, S.ACK.choice_visit) // told in the message just before
+  assert.ok(away(yes, '', before).send[0].text.includes('January 4'))
+  for (const t of [S.END.visit[1], S.END.showroom[1], S.ACK.showroom_yes, S.ANSWERS.site_visit, S.ANSWERS.hours, S.ANSWERS.available]) {
+    assert.ok(awayText(t, before).includes('January 4'), t); assert.equal(awayText(t, BACK_AT), t)
+  }
+  const f = awayText(S.FOLLOW_VISIT, before)
+  assert.ok(f.includes('January 4')); assert.equal(S.saidYes('yes', ai({ kind: 'smalltalk' }), f).choice, 'visit')
+  assert.deepEqual(away(yes, '', BACK_AT), yes)
+  assert.ok(awayFact(before).includes('January 4')); assert.equal(awayFact(BACK_AT), '')
+  assert.ok(!/[\u2014\u2013]/.test(awayFact(before) + f + last))
 })

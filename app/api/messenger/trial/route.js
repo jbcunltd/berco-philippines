@@ -3,6 +3,7 @@
 // client sees it. Needs the verify token; answers 404 otherwise.
 import { timingSafeEqual } from 'node:crypto'
 import { read, decide, seen } from '../../../../lib/bot/simple.js'
+import { away } from '../../../../lib/bot/away.js'
 import { botState } from '../../../../lib/bot/config.js'
 
 export const runtime = 'nodejs'
@@ -28,7 +29,7 @@ export async function POST(req) {
     if (c.status === 'human') { log.push({ in: t.text, sent: [], note: 'chat is with a person' }); continue }
     const text = String(t.text || '').slice(0, 2000)
     const ai = t.photo ? null : await read(text, history, { back: back || takeover })
-    const out = decide(c, ai, { back, takeover })
+    const out = away(decide(c, ai, { back, takeover }), history.findLast((h) => h.who === 'assistant')?.text)
     back = takeover = false
     history.push({ who: 'client', text: t.photo ? '[attachment]' : text })
     for (const m of out.send) history.push({ who: 'assistant', text: m.text })

@@ -8,6 +8,7 @@
 import { waitUntil } from '@vercel/functions'
 import { validSignature, parseEvents, send, pause, typing, typingTime, whoAnswered, teamWasHere, isWaiting, isNoise, chatRows, missed, recentChats } from '../../../lib/bot/messenger.js'
 import { read, decide, seen, unsent, alreadyAnswered, followUp, daytime } from '../../../lib/bot/simple.js'
+import { away, awayText } from '../../../lib/bot/away.js'
 import { claimEvent, finishEvent, withContact, logMessage, aiCallsToday, recentMessages, hasNewer, ourTexts, glance, waitingForTeam, goneQuiet, finished, saveReply } from '../../../lib/bot/store.js'
 import { notifyHandover } from '../../../lib/bot/notify.js'
 import { botState, inTestScope, isTester } from '../../../lib/bot/config.js'
@@ -71,6 +72,7 @@ async function followUpOnce(psid) {
     await withContact(psid, async (c, tx) => {
       const f = followUp(c)
       if (!f) return {}
+      f.text = f.patch.last_bot = awayText(f.text)
       const rows = await chatRows(psid)
       if (whoAnswered(rows, await ourTexts(tx, psid), process.env.META_PAGE_ID, Date.now(), DAY) === 'human') return BY_PERSON()
       const theirs = rows.find((r) => String(r.from?.id) !== String(process.env.META_PAGE_ID))
@@ -193,7 +195,7 @@ async function converse(e) {
     }
     // ManyChat has just sent them a catalogue for this word: do not send it again later.
     if (/^\s*(guide|plan)\W*$/i.test(text) && !(c.sent || []).includes('link:catalogue')) c = { ...c, sent: [...(c.sent || []), 'link:catalogue'] }
-    const out = decide(c, ai, { back, takeover })
+    const out = away(decide(c, ai, { back, takeover }), chat.findLast((h) => h.who === 'assistant')?.text)
     if (c.status !== 'human' && !out.patch.status) out.patch.status = 'bot'
     planned = out.patch
     for (const [i, m] of out.send.entries()) {
