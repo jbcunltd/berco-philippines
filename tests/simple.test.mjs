@@ -512,3 +512,14 @@ test('holiday: when they ask if we are away or when the architect is back, the d
   }
   for (const [t, a] of [['Is the consultation free?', q('consultation')], ['How much po', q('price')], ['Can your architect call me tomorrow?', ai({ kind: 'person', choice: 'call' })]]) assert.deepEqual(asksAway(t, a, before), a, t)
 })
+
+test('when the quotation comes: 7 working days after measuring, not the project time', () => {
+  const q = (o) => ai({ kind: 'question', topic: 'timeline', ...o })
+  for (const t of ['When can I get the quotation if I send my plan today?', 'How long is the quotation po', 'kailan po makukuha ang quote']) {
+    const r = S.quoteTime(t, q()); assert.equal(r.topic, 'quote_time', t)
+    assert.ok(S.decide({ status: 'bot', sent: [] }, r).send[0].text.endsWith(S.ANSWERS.quote_time))
+  }
+  assert.equal(S.quoteTime('How long does it take to build?', q()).topic, 'timeline')
+  // Someone already waiting for theirs goes to the team.
+  assert.equal(S.quoteTime('When will I get my quotation?', q({ kind: 'existing_quote', topic: 'none' })).kind, 'existing_quote')
+})
