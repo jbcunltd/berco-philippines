@@ -27,9 +27,9 @@ test('simple: one question, then the site visit, then the free call if they say 
   assert.deepEqual(r.said, [
     [`${S.HELLO} ${S.ANSWERS.materials}`, S.ASK.place],
     [`${S.ACK.place} ${S.OFFER_VISIT}`, S.ASK.visit], ['No problem. Our architect can call you for free to talk about your kitchen.', S.ASK.choice],
-    [S.CALL_HERE, S.ASK.call_time], [...S.END.call, S.FILES]])
+    ['Sure.', S.ASK.phone], [S.END.call[0], S.ASK.call_time]])
   assert.deepEqual(r.alerts, ['call_request', 'call_request_ready'])
-  assert.equal(r.c.phone, '09170000000'); assert.equal(r.c.step, 'done')
+  assert.equal(r.c.phone, '09170000000'); assert.equal(r.c.step, 'call_time')
 })
 test('simple: a no to the call ends with the site visit link and no more questions', () => {
   const r = walk([ai({ choice: 'no', answered: true }), ai({ kind: 'question', topic: 'materials' }), ai({ build: 'new', answered: true })], { step: 'choice', sent: ['space=a', 'place=b', 'ASK:choice'] })
@@ -75,25 +75,27 @@ test('simple: a question stopped before sending can still be asked', () => {
   assert.deepEqual(S.unsent(['ASK:space', 'space=a', 'ASK:place'], [{ id: 'ASK:place', text: 'x' }]), ['ASK:space', 'space=a'])
   assert.deepEqual(S.unsent(['ASK:space'], [{ id: 'END', text: 'x' }]), ['ASK:space'])
 })
-test('simple: every call is a request for call, with no name or number asked', () => {
+test('simple: every call asks for the number, twice at most (Jumbo, 30 Dec 2026)', () => {
   const at = (step, more = []) => ({ step, sent: ['space=Kitchen', 'ASK:choice', ...more] })
   for (const t of [ai({ choice: 'call', answered: true }), ai({ kind: 'person', choice: 'call' }), ai({ choice: 'consult' })]) { // Maria, 28 Dec 2026
     const r = walk([t, ai({ choice: 'call' })], at('choice'))
-    assert.deepEqual(r.said, [[S.CALL_HERE, S.ASK.call_time], [S.CALL_HERE, S.FILES]]); assert.equal(r.alerts.filter((k) => k === 'call_request').length, 1)
-    assert.equal(r.c.step, 'done')
+    assert.deepEqual(r.said, [['Sure.', S.ASK.phone], ['Sure.', S.ASK.phone]]); assert.equal(r.alerts.filter((k) => k === 'call_request').length, 1)
+    assert.equal(r.c.step, 'contact')
   }
-  assert.deepEqual(walk([ai({ kind: 'question', topic: 'timeline' })], at('contact', ['choice=call', 'ASK:contact'])).said[0], [S.ANSWERS.timeline])
-  assert.deepEqual(walk([ai({ kind: 'question', topic: 'consultation', choice: 'consult' })], at('choice')).said[0], [S.ANSWERS.consultation, `${S.CALL_HERE} ${S.ASK.call_time}`])
+  assert.deepEqual(walk([ai({ kind: 'question', topic: 'timeline' })], at('contact', ['choice=call', 'ASK:contact'])).said[0], [S.ANSWERS.timeline, S.ASK.phone])
+  // They would rather not give it: we call in this chat, and stop asking.
+  assert.deepEqual(walk([ai({ answered: true })], at('contact', ['choice=call', 'ASK:contact'])).said[0], [S.CALL_HERE, S.ASK.call_time])
+  assert.deepEqual(walk([ai({ kind: 'question', topic: 'consultation', choice: 'consult' })], at('choice')).said[0], [S.ANSWERS.consultation, S.ASK.phone])
   assert.equal(buildAlert({ reason: 'call_request', contact: { sent: ['space=Kitchen'], address: 'Pasig' }, fbName: 'Ana' }).subject, '🔔 CALL REQUEST: Ana, Kitchen, Pasig. Please call in Messenger')
 })
 test('simple: a good time to call is asked once and goes in the call request email', () => {
   const r = walk([ai({ choice: 'call', answered: true }), ai({ call_time: 'tomorrow 3 pm', answered: true })], { step: 'choice', sent: ['space=Kitchen', 'ASK:choice'] })
-  assert.deepEqual(r.said[1], [S.CALL_THEN, S.FILES]); assert.deepEqual(r.alerts, ['call_request', 'call_request_time'])
+  assert.deepEqual(r.said[1], ['Noted on the time.', S.ASK.phone]); assert.deepEqual(r.alerts, ['call_request', 'call_request_time'])
   assert.equal(buildAlert({ reason: 'call_request_time', contact: { ...r.c, address: 'Pasig' }, fbName: 'Ana' }).subject, '🔔 CALL REQUEST: Ana, Kitchen, Pasig. Please call in Messenger. Good time: tomorrow 3 pm')
   const one = walk([ai({ choice: 'call', call_time: 'now', answered: true })], { step: 'choice', sent: ['ASK:choice'] })
-  assert.deepEqual(one.alerts, ['call_request']); assert.deepEqual(one.said[0], [S.CALL_THEN, S.FILES])
+  assert.deepEqual(one.alerts, ['call_request']); assert.deepEqual(one.said[0], ['Noted on the time.', S.ASK.phone])
   const start = { step: 'call_time', sent: ['choice=call', 'ALERT:call_request', 'ASK:call_time'] }
-  assert.deepEqual(walk([ai({ answered: true })], start).said[0], [S.CALL_HERE, S.FILES]) // "ok" is not a time: never asked twice
+  assert.deepEqual(walk([ai({ answered: true })], start).said[0], ['Sure.', S.ASK.phone]) // "ok" is not a time: never asked twice. A chat from before gets the number question
   assert.deepEqual(walk([ai({ kind: 'question', topic: 'timeline' }), ai({ call_time: '5 pm' })], start).alerts, ['call_request_time'])
   const change = walk([ai({ call_time: '5 pm' })], { step: 'done', sent: [...start.sent, 'call_time=3 pm', 'ALERT:call_request_time'] })
   assert.equal(S.details(change.c).call_time, '5 pm'); assert.deepEqual(change.alerts, ['call_request_time'])
@@ -286,13 +288,13 @@ test('simple: name, number and address only after they want a visit or a call', 
   assert.deepEqual(visit.said.map((s) => s[1]), [S.ASK.contact, S.ASK.address, S.ASK.space])
   assert.equal(visit.c.address, '1 Test St')
   const later = walk([ai({ choice: 'no', answered: true }), ai({ choice: 'call' }), ai({ phone: '09170000000', answered: true })], full)
-  assert.deepEqual(later.said.slice(1), [[S.CALL_HERE, S.ASK.call_time], [...S.END.call, S.FILES]])
+  assert.deepEqual(later.said.slice(1), [['Sure.', S.ASK.phone], [S.END.call[0], S.ASK.call_time]])
   assert.deepEqual(later.alerts, ['info_complete', 'call_request', 'call_request_ready'])
 })
 
 test('simple: a call request from someone who asked for a person, and no second visit offer', () => {
   const r = walk([ai({ kind: 'person', choice: 'call' })])
-  assert.deepEqual(r.said[0], [`${S.HELLO} ${S.CALL_HERE}`, S.ASK.call_time])
+  assert.deepEqual(r.said[0], [`${S.HELLO} Sure.`, S.ASK.phone])
   const v = walk([ai({ layout: 'no', answered: true })], { step: 'layout', phone: '09170000000', sent: ['choice=visit', 'address=x', 'space=a', 'photos=no', 'ASK:layout'] })
   assert.deepEqual(v.said[0], [...S.END.visit, S.FILES])
 })
@@ -324,7 +326,7 @@ test('simple: "hm" always means how much', () => {
 })
 test('simple: the time they give for the call is kept', () => {
   const r = walk([ai({ choice: 'call', call_time: 'tomorrow', answered: true }), ai({ phone: '09170000000', answered: true })], { step: 'choice', sent: ['space=a', 'place=b', 'photos=no', 'layout=no', 'build=new', 'design=x', 'budget=y', 'ASK:choice'] })
-  assert.deepEqual(r.said, [[S.CALL_THEN, S.FILES], [...S.END.call_time, S.FILES]])
+  assert.deepEqual(r.said, [['Noted on the time.', S.ASK.phone], [...S.END.call_time, S.FILES]])
   assert.equal(S.details(r.c).call_time, 'tomorrow')
 })
 
@@ -534,4 +536,15 @@ test('holiday: every promise to message or call says January 4 onwards', () => {
   for (const t of all.filter((x) => /Our team will/.test(x))) assert.ok(one(t, before).includes('January 4'), t)
   const call = one(`${S.CALL_HERE} ${S.ASK.call_time}`, before)
   assert.ok(call.endsWith(S.ASK.call_time))
+})
+
+test('holiday: a call takes the number, then we say January 4, with no question about the time', () => {
+  let c = { status: 'bot', step: 'choice', sent: ['space=Kitchen', 'place=Pasig', 'offer=call', 'ASK:choice'] }
+  const said = []
+  for (const t of [ai({ choice: 'call', answered: true }), ai({ phone: '09170000000', answered: true })]) {
+    const out = away(S.decide(c, t, { away: true }), '', BACK_AT - 1)
+    said.push(out.send.map((m) => m.text)); c = { ...c, ...out.patch }
+  }
+  assert.deepEqual(said, [['Sure.', 'May I have your mobile number?'], ['Okay, thank you.', 'Our team will call you on January 4.', S.FILES]])
+  assert.equal(c.step, 'done')
 })

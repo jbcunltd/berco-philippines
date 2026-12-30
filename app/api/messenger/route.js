@@ -9,6 +9,7 @@ import { waitUntil } from '@vercel/functions'
 import { validSignature, parseEvents, send, pause, typing, typingTime, whoAnswered, teamWasHere, isWaiting, isNoise, chatRows, missed, recentChats } from '../../../lib/bot/messenger.js'
 import { read, decide, seen, unsent, alreadyAnswered, followUp, daytime } from '../../../lib/bot/simple.js'
 import { away, awayText } from '../../../lib/bot/away.js'
+import { isAway } from '../../../lib/bot/holiday.js'
 import { claimEvent, finishEvent, withContact, logMessage, aiCallsToday, recentMessages, hasNewer, ourTexts, glance, waitingForTeam, goneQuiet, finished, saveReply } from '../../../lib/bot/store.js'
 import { notifyHandover } from '../../../lib/bot/notify.js'
 import { botState, inTestScope, isTester } from '../../../lib/bot/config.js'
@@ -195,7 +196,7 @@ async function converse(e) {
     }
     // ManyChat has just sent them a catalogue for this word: do not send it again later.
     if (/^\s*(guide|plan)\W*$/i.test(text) && !(c.sent || []).includes('link:catalogue')) c = { ...c, sent: [...(c.sent || []), 'link:catalogue'] }
-    const out = away(decide(c, ai, { back, takeover }), chat.findLast((h) => h.who === 'assistant')?.text)
+    const out = away(decide(c, ai, { back, takeover, away: isAway() }), chat.findLast((h) => h.who === 'assistant')?.text)
     if (c.status !== 'human' && !out.patch.status) out.patch.status = 'bot'
     planned = out.patch
     for (const [i, m] of out.send.entries()) {
