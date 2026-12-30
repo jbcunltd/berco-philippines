@@ -547,4 +547,6 @@ test('holiday: a call takes the number, then we say January 4, with no question 
   }
   assert.deepEqual(said, [['Sure.', 'May I have your mobile number?'], ['Okay, thank you.', 'Our team will call you on January 4.', S.FILES]])
   assert.equal(c.step, 'done')
+  // "Can you call me tomorrow?" is not a yes to tomorrow.
+  assert.equal(S.decide({ status: 'bot', step: 'choice', sent: ['ASK:choice'] }, ai({ choice: 'call', call_time: 'tomorrow' }), { away: true }).send[0].text, 'Sure.')
 })
