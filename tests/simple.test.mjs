@@ -5,7 +5,7 @@ import { inTestScope, isTester } from '../lib/bot/config.js'
 import { buildAlert } from '../lib/bot/notify.js'
 import * as S from '../lib/bot/simple.js'
 import { away, awayText } from '../lib/bot/away.js'
-import { BACK_AT, awayFact } from '../lib/bot/holiday.js'
+import { BACK_AT, asksAway, awayFact } from '../lib/bot/holiday.js'
 import { parseEvents, toManyChatBody, whoAnswered, teamWasHere, isWaiting, isNoise, typing, typingTime, pickSubscriber, missed } from '../lib/bot/messenger.js'
 
 const ai = (o) => ({ kind: 'info', topic: 'none', space: '', place: '', layout: '', when: '', choice: '', name: '', phone: '', answered: false, answer: '', ...o })
@@ -498,4 +498,17 @@ test('holiday: visits are scheduled from January 4, a yes is still a yes, and it
   assert.deepEqual(away(yes, '', BACK_AT), yes)
   assert.ok(awayFact(before).includes('January 4')); assert.equal(awayFact(BACK_AT), '')
   assert.ok(!/[\u2014\u2013]/.test(awayFact(before) + f + last))
+})
+
+test('holiday: when they ask if we are away or when the architect is back, the date is the answer', () => {
+  const before = BACK_AT - 1
+  const q = (topic) => ai({ kind: 'question', topic })
+  for (const [t, topic] of [['Are you on holiday?', 'other'], ['Is the architect available this week?', 'consultation'], ['When is your architect available?', 'available'], ['When can you call me?', 'hours'], ['kailan po kayo babalik sa work', 'hours']]) {
+    const r = asksAway(t, q(topic), before)
+    assert.equal(r.answer, 'Our team resumes work on January 4.', t)
+    const out = S.decide({ status: 'bot', sent: [] }, r)
+    assert.ok(out.send[0].text.includes('January 4'), t); assert.ok(!out.alerts.includes('team_question'))
+    assert.equal(asksAway(t, q(topic), BACK_AT).answer, '')
+  }
+  for (const [t, a] of [['Is the consultation free?', q('consultation')], ['How much po', q('price')], ['Can your architect call me tomorrow?', ai({ kind: 'person', choice: 'call' })]]) assert.deepEqual(asksAway(t, a, before), a, t)
 })
