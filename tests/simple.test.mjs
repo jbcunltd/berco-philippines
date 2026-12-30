@@ -492,6 +492,7 @@ test('holiday: visits are scheduled from January 4, a yes is still a yes, and it
   for (const t of [S.END.visit[1], S.END.showroom[1], S.ACK.showroom_yes, S.ANSWERS.site_visit, S.ANSWERS.hours, S.ANSWERS.available]) {
     assert.ok(awayText(t, before).includes('January 4'), t); assert.equal(awayText(t, BACK_AT), t)
   }
+  assert.ok(!awayText(S.ANSWERS.site_visit, before).startsWith('Yes')) // "Can you visit this week?"
   const f = awayText(S.FOLLOW_VISIT, before)
   assert.ok(f.includes('January 4')); assert.equal(S.saidYes('yes', ai({ kind: 'smalltalk' }), f).choice, 'visit')
   assert.deepEqual(away(yes, '', BACK_AT), yes)
