@@ -186,6 +186,11 @@ test('simple: one follow-up to a client who went quiet, never to the others', ()
   const f = S.followUp(at('place', 'offer=visit', 'ASK:place'))
   assert.equal(f.text, S.FOLLOW_VISIT); assert.equal(S.followUp({ status: 'bot', ...f.patch }), null)
   assert.equal(S.followUp(at('choice', 'space=Kitchen', 'offer=visit', 'ASK:choice')).text, `Hi, this is Jan from Berco. ${S.ASK.layout}`)
+  // Jumbo, 31 Dec 2026: "most important goal of all is always the site visit". They went quiet, they did not say no:
+  // no plan leads back to the visit, a plan leads to the call.
+  const fq = { status: 'bot', ...S.followUp(at('choice', 'space=Kitchen', 'place=Pasig', 'offer=visit', 'ASK:choice')).patch }
+  assert.equal(walk([ai({ layout: 'no', answered: true })], fq).said[0].at(-1), S.ASK.visit)
+  assert.equal(walk([ai({ layout: 'yes', answered: true })], fq).said[0].at(-1), S.ASK.choice)
   assert.ok(S.followUp(at('choice', 'space=Kitchen', 'layout=no', 'ASK:layout', 'offer=visit', 'ASK:choice')).text.endsWith(`${S.OFFER('Kitchen')} ${S.ASK.choice}`))
   assert.ok(S.followUp(at('place', 'layout=yes')).text.endsWith(S.ASK.choice))
   assert.equal(S.followUp(at('choice', 'offer=visit', 'offer=call', 'ASK:choice')), null)
