@@ -7,10 +7,10 @@
 // the team on a handover. A Page reply from any app but ours hands the chat to a person.
 import { waitUntil } from '@vercel/functions'
 import { validSignature, parseEvents, send, pause, typing, typingTime, whoAnswered, teamWasHere, isWaiting, isNoise, chatRows, missed, recentChats } from '../../../lib/bot/messenger.js'
-import { read, decide, seen, unsent, alreadyAnswered, followUp, daytime } from '../../../lib/bot/simple.js'
+import { read, decide, seen, unsent, alreadyAnswered, followUp, nextDay, nextDayDue, daytime } from '../../../lib/bot/simple.js'
 import { away, awayText } from '../../../lib/bot/away.js'
 import { isAway } from '../../../lib/bot/holiday.js'
-import { claimEvent, finishEvent, withContact, logMessage, aiCallsToday, recentMessages, hasNewer, ourTexts, glance, waitingForTeam, goneQuiet, finished, saveReply } from '../../../lib/bot/store.js'
+import { claimEvent, finishEvent, withContact, logMessage, aiCallsToday, recentMessages, hasNewer, ourTexts, glance, waitingForTeam, goneQuiet, quietNextDay, finished, saveReply } from '../../../lib/bot/store.js'
 import { notifyHandover } from '../../../lib/bot/notify.js'
 import { botState, inTestScope, isTester } from '../../../lib/bot/config.js'
 
@@ -59,37 +59,41 @@ async function sweep() {
   await Promise.allSettled(lost.map((e) => handle({ mid: `${e.mid}:retry`, psid: e.psid, kind: e.kind, late: true, retry: true })))
   const quiet = daytime() ? (await goneQuiet()).filter((c) => inTestScope(c.psid) && !isTester(c.psid) && followUp(c)).slice(0, 4) : []
   await Promise.allSettled(quiet.map((c) => followUpOnce(c.psid)))
-  return list.length + lost.length + quiet.length
+  const stale = daytime() ? (await quietNextDay()).filter((c) => inTestScope(c.psid) && !isTester(c.psid) && nextDay(c) && nextDayDue(+new Date(c.theirs))).slice(0, 4) : []
+  await Promise.allSettled(stale.map((c) => followUpOnce(c.psid, true)))
+  return list.length + lost.length + quiet.length + stale.length
 }
 
 // One message to a client who went quiet. Never where a person on our team answered last, and
 // never twice: the id is claimed before sending, so a failed send is not repeated either.
-async function followUpOnce(psid) {
-  const mid = `followup:${psid}`
+// next: the last message, the day after.
+async function followUpOnce(psid, next = false) {
+  const mid = `${next ? 'nextday' : 'followup'}:${psid}`
+  const id = next ? 'NEXTDAY' : 'FOLLOWUP'
   let claimed = false
   let sentOut = null
   let error = null
   try {
     await withContact(psid, async (c, tx) => {
-      const f = followUp(c)
+      const f = next ? nextDay(c) : followUp(c)
       if (!f) return {}
       f.text = f.patch.last_bot = awayText(f.text)
       const rows = await chatRows(psid)
       if (whoAnswered(rows, await ourTexts(tx, psid), process.env.META_PAGE_ID, Date.now(), DAY) === 'human') return BY_PERSON()
       const theirs = rows.find((r) => String(r.from?.id) !== String(process.env.META_PAGE_ID))
       const age = Date.now() - Date.parse(theirs?.created_time)
-      if (!(age > 3 * HOUR && age < 23 * HOUR)) return {}
+      if (next ? !nextDayDue(Date.now() - age) : !(age > 3 * HOUR && age < 23 * HOUR)) return {}
       claimed = await claimEvent({ mid, psid, kind: 'followup' })
       if (!claimed) return {}
-      await send(psid, { id: 'FOLLOWUP', text: f.text })
+      await send(psid, { id, text: f.text })
       sentOut = f
-      await logMessage(tx, psid, 'out', 'FOLLOWUP', f.text)
+      await logMessage(tx, psid, 'out', id, f.text)
       return f.patch
     })
   } catch (err) {
     error = String(err?.message || err).slice(0, 200)
     // Sent but not saved: save it again, or our own words would look like a person's.
-    if (sentOut) await saveReply(psid, [{ id: 'FOLLOWUP', text: sentOut.text }], sentOut.patch).catch(() => {})
+    if (sentOut) await saveReply(psid, [{ id, text: sentOut.text }], sentOut.patch).catch(() => {})
   }
   if (claimed) await finishEvent(mid, error)
 }

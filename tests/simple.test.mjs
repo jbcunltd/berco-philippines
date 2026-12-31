@@ -550,3 +550,39 @@ test('holiday: a call takes the number, then we say January 4, with no question 
   // "Can you call me tomorrow?" is not a yes to tomorrow.
   assert.equal(S.decide({ status: 'bot', step: 'choice', sent: ['ASK:choice'] }, ai({ choice: 'call', call_time: 'tomorrow' }), { away: true }).send[0].text, 'Sure.')
 })
+
+test('next day: one last message, then the goals start again when they reply (Jumbo, 31 Dec 2026)', () => {
+  const at = (step, ...sent) => ({ status: 'bot', step, sent })
+  const quiet = at('choice', 'space=Kitchen', 'place=Pasig', 'offer=visit', 'ASK:choice', 'FOLLOWUP', 'offer=call', 'ASK:choice')
+  const f = S.nextDay(quiet)
+  assert.equal(f.text, S.NEXT_DAY); assert.equal(S.nextDay({ status: 'bot', ...f.patch }), null); assert.equal(S.followUp({ status: 'bot', ...f.patch }), null)
+  for (const x of ['outside', 'declined', 'later', 'person', 'choice=visit', 'choice=no', 'showroom=yes', 'NEXTDAY']) assert.equal(S.nextDay(at('place', x)), null, x)
+  for (const step of ['done', 'handed_over', 'planning', null]) assert.equal(S.nextDay(at(step)), null, String(step))
+  assert.equal(S.nextDay({ ...at('place'), status: 'human' }), null)
+  const reply = (text, o = {}) => S.stillPlanning(text, ai({ kind: 'smalltalk', ...o }), S.NEXT_DAY)
+  const start = { step: 'planning', sent: f.patch.sent }
+  for (const t of ['Yes', 'opo', 'Yes po, still planning', 'oo naman', 'Still planning']) {
+    const r = walk([reply(t, { kind: 'later' }), ai({ choice: 'visit', answered: true })], start)
+    assert.deepEqual(r.said[0], [`${S.ACK.other} ${S.OFFER_VISIT}`, S.ASK.visit], t); assert.ok(r.alerts.includes('visit_request'), t)
+  }
+  // The free call is offered again after a no to the visit.
+  assert.equal(walk([reply('yes'), ai({ choice: 'no', answered: true })], start).said[1].at(-1), S.ASK.choice)
+  for (const t of ['No', 'not yet po', 'hindi na po', 'wala pa']) {
+    const r = walk([reply(t, { choice: 'no' })], start); assert.deepEqual(r.said, [[S.NOT_YET]], t); assert.equal(r.c.step, 'done'); assert.deepEqual(r.alerts, [])
+  }
+  assert.equal(reply('Maybe next year', { kind: 'later' }).planning, 'no')
+  // A question is answered first, then we continue. The rule never touches other chats.
+  assert.deepEqual(walk([ai({ kind: 'question', topic: 'timeline' })], start).said[0], [S.ANSWERS.timeline, `${S.OFFER_VISIT} ${S.ASK.visit}`])
+  assert.deepEqual(walk([ai({ kind: 'question', topic: 'timeline' })], { step: 'planning', sent: ['ASK:place', 'ASK:place', 'NEXTDAY'] }).said[0], [S.ANSWERS.timeline, S.ASK.place])
+  assert.equal(S.stillPlanning('no', ai({ choice: 'no' }), S.ASK.visit).planning, undefined)
+})
+test('next day: always inside 24 hours and between 9 am and 6 pm', () => {
+  const H = 3_600_000; const day = Date.UTC(2026, 11, 30) - 8 * H // midnight in the Philippines
+  for (let h = 0; h < 24; h += 0.25) {
+    const theirs = day + h * H
+    const due = []
+    for (let t = theirs; t < theirs + 30 * H; t += 60_000) if (S.nextDayDue(theirs, t)) due.push(t)
+    if (h >= 10.25 || h <= 3) assert.ok(due.length > 0, `never sent for ${h}`)
+    for (const t of [due[0], due.at(-1)].filter(Boolean)) { assert.ok(t - theirs < 23 * H && t - theirs >= 14 * H, String(h)); assert.ok(S.daytime(t), String(h)) }
+  }
+})
