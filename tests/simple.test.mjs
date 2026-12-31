@@ -26,7 +26,7 @@ test('simple: one question, then the site visit, then the free call if they say 
   const r = walk([ai({ kind: 'question', topic: 'materials' }), ai({ space: 'Kitchen', place: 'Quezon City', answered: true }), ai({ choice: 'no', answered: true }), ai({ choice: 'call', answered: true }), ai({ name: 'Ana', phone: '09170000000', answered: true })])
   assert.deepEqual(r.said, [
     [`${S.HELLO} ${S.ANSWERS.materials}`, S.ASK.place],
-    [`${S.ACK.place} ${S.OFFER_VISIT}`, S.ASK.visit], ['No problem. Our architect can call you for free to talk about your kitchen.', S.ASK.choice],
+    [`${S.ACK.place} ${S.OFFER_VISIT}`, S.ASK.visit], ['No problem.', S.ASK.layout],
     ['Sure.', S.ASK.phone], [S.END.call[0], S.ASK.call_time]])
   assert.deepEqual(r.alerts, ['call_request', 'call_request_ready'])
   assert.equal(r.c.phone, '09170000000'); assert.equal(r.c.step, 'call_time')
@@ -137,10 +137,14 @@ test('simple: the site visit comes first; the call needs a plan, a no, or an unb
   const at = (...more) => ({ step: 'place', sent: ['space=Kitchen', 'ASK:place', ...more] })
   const last = (start) => walk([ai({ place: 'Pasig', answered: true })], start).said[0][1]
   assert.equal(last(at()), S.ASK.visit); assert.equal(last(at('layout=no')), S.ASK.visit); assert.equal(last(at('photos=yes')), S.ASK.visit)
-  for (const k of ['layout=yes', 'layout=file sent', 'photos=file sent', 'build=new construction']) assert.equal(last(at(k)), S.ASK.choice, k)
+  for (const k of ['layout=yes', 'layout=file sent', 'photos=file sent']) assert.equal(last(at(k)), S.ASK.choice, k)
+  assert.equal(last(at('build=new construction')), S.ASK.layout)
   const no = ai({ choice: 'no', answered: true })
-  const r = walk([ai({ place: 'Pasig', answered: true }), no, no, ai({ kind: 'question', topic: 'timeline' })], at())
-  assert.deepEqual(r.said.slice(1), [[`No problem. ${S.OFFER('Kitchen')}`, S.ASK.choice], S.END.no, [S.ANSWERS.timeline]])
+  // Jumbo, 31 Dec 2026: the plan question comes before the call offer.
+  const r = walk([ai({ place: 'Pasig', answered: true }), no, ai({ layout: 'no', answered: true }), no, ai({ kind: 'question', topic: 'timeline' })], at())
+  assert.deepEqual(r.said.slice(1), [['No problem.', S.ASK.layout], [`${S.ACK.other} ${S.OFFER('Kitchen')}`, S.ASK.choice], S.END.no, [S.ANSWERS.timeline]])
+  const plan = walk([ai({ place: 'Pasig', answered: true }), no, ai({ layout: 'yes', answered: true })], at())
+  assert.deepEqual(plan.said[2], [`${S.ACK.layout_yes} ${S.OFFER('Kitchen')}`, S.ASK.choice])
   assert.deepEqual(r.alerts, ['info_complete'])
   const yes = walk([ai({ place: 'Pasig', answered: true }), ai({ choice: 'visit', answered: true })], at())
   assert.deepEqual(yes.said[1], [S.ACK.choice_visit, S.ASK.contact]); assert.deepEqual(yes.alerts, ['visit_request'])
@@ -181,7 +185,8 @@ test('simple: one follow-up to a client who went quiet, never to the others', ()
   const at = (step, ...sent) => ({ status: 'bot', step, sent })
   const f = S.followUp(at('place', 'offer=visit', 'ASK:place'))
   assert.equal(f.text, S.FOLLOW_VISIT); assert.equal(S.followUp({ status: 'bot', ...f.patch }), null)
-  assert.ok(S.followUp(at('choice', 'space=Kitchen', 'offer=visit', 'ASK:choice')).text.endsWith(`${S.OFFER('Kitchen')} ${S.ASK.choice}`))
+  assert.equal(S.followUp(at('choice', 'space=Kitchen', 'offer=visit', 'ASK:choice')).text, `Hi, this is Jan from Berco. ${S.ASK.layout}`)
+  assert.ok(S.followUp(at('choice', 'space=Kitchen', 'layout=no', 'ASK:layout', 'offer=visit', 'ASK:choice')).text.endsWith(`${S.OFFER('Kitchen')} ${S.ASK.choice}`))
   assert.ok(S.followUp(at('place', 'layout=yes')).text.endsWith(S.ASK.choice))
   assert.equal(S.followUp(at('choice', 'offer=visit', 'offer=call', 'ASK:choice')), null)
   for (const x of ['outside', 'declined', 'later', 'person', 'choice=visit', 'choice=no', 'showroom=yes']) assert.equal(S.followUp(at('place', x)), null, x)
@@ -565,8 +570,9 @@ test('next day: one last message, then the goals start again when they reply (Ju
     const r = walk([reply(t, { kind: 'later' }), ai({ choice: 'visit', answered: true })], start)
     assert.deepEqual(r.said[0], [`${S.ACK.other} ${S.OFFER_VISIT}`, S.ASK.visit], t); assert.ok(r.alerts.includes('visit_request'), t)
   }
-  // The free call is offered again after a no to the visit.
-  assert.equal(walk([reply('yes'), ai({ choice: 'no', answered: true })], start).said[1].at(-1), S.ASK.choice)
+  // After a no to the visit: the plan question, then the free call again.
+  const again = walk([reply('yes'), ai({ choice: 'no', answered: true }), ai({ layout: 'no', answered: true })], start)
+  assert.equal(again.said[1].at(-1), S.ASK.layout); assert.equal(again.said[2].at(-1), S.ASK.choice)
   for (const t of ['No', 'not yet po', 'hindi na po', 'wala pa']) {
     const r = walk([reply(t, { choice: 'no' })], start); assert.deepEqual(r.said, [[S.NOT_YET]], t); assert.equal(r.c.step, 'done'); assert.deepEqual(r.alerts, [])
   }
