@@ -59,6 +59,7 @@ export default function Prices() {
         <h1>Project Price Ranges</h1>
         <p className="lead">Custom kitchens, closets, TV consoles, vanities and cabinets, made to your size. Installation is included. We can work around your budget.</p>
         <p className="plist-jump"><a href="#price-list">View full price list</a></p>
+        <h2 className="shop-h2">Browse by Product</h2>
         <ShopGrid items={CARDS} cats={CATS} />
       </div></section>
 

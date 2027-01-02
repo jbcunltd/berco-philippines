@@ -1,5 +1,6 @@
 import './globals.css'
-import { Libre_Bodoni, Jost } from 'next/font/google'
+import { Libre_Bodoni } from 'next/font/google'
+import localFont from 'next/font/local'
 // Vercel Web Analytics. Cookieless - it is the half of the measurement stack
 // that needs no consent banner. Flipping the toggle in the Vercel dashboard is
 // not enough on Next.js: without this component the dashboard stays at zero.
@@ -8,7 +9,20 @@ import Consent from './components/Consent'
 import ChatButton from './components/ChatButton'
 
 const serif = Libre_Bodoni({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-serif', display: 'swap' })
-const sans = Jost({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-sans', display: 'swap' })
+// Gontserrat on every JBC site, Jumbo's call on 2 January 2027. It is Montserrat
+// with Gotham's crossbar on the capital G; Gotham itself has no web licence.
+// SIL Open Font License, see OFL.txt beside the files. Renamed JBC Sans, because
+// the licence reserves the name Gontserrat for the unchanged font.
+const sans = localFont({
+  src: [
+    { path: './fonts/jbc-sans-400.woff2', weight: '400' },
+    { path: './fonts/jbc-sans-500.woff2', weight: '500' },
+    { path: './fonts/jbc-sans-600.woff2', weight: '600' },
+    { path: './fonts/jbc-sans-700.woff2', weight: '700' },
+  ],
+  variable: '--font-sans',
+  display: 'swap',
+})
 
 // Messenger deep-link. Ported verbatim from Skybass 2026-11-24 after Jumbo
 // proved the difference on his own phone: Skybass opened the Messenger app

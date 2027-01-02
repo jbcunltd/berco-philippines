@@ -5,12 +5,15 @@ import { PRICES, PRICED_ON } from '../collections/prices'
 export default function PriceGuide({ slug, compact }) {
   const rows = PRICES[slug]
   if (!rows) return null
+  // Beside a single design there is no section title above it, so the card's own
+  // name is the H2. Under "How much does it cost?" it is an H3.
+  const Name = compact ? 'h2' : 'h3'
   const body = (
     <>
       <div className="pricegrid">
         {rows.map((r) => (
           <div className="pricecard" key={r.name}>
-            <h3>{r.name}</h3>
+            <Name>{r.name}</Name>
             <p className="pricerange">{r.range}</p>
             {!compact && <p>{r.line}</p>}
           </div>

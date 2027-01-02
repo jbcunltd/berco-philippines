@@ -65,6 +65,9 @@ await pool(pages, 6, async (p) => {
     const title = decode((/<title[^>]*>([\s\S]*?)<\/title>/i.exec(r.html) || [])[1] || '').trim();
     if (!title) why.push('no title'); else if (/\u2014/.test(title)) why.push('em dash in the title');
     const h1 = (r.html.match(/<h1[\s>]/gi) || []).length; if (h1 !== 1) why.push(`${h1} main headings, wanted 1`);
+    const hs = [...r.html.replace(/<(script|style|noscript|template)\b[\s\S]*?<\/\1>/gi, '').matchAll(/<h([1-6])[\s>]/gi)].map((m) => +m[1]);
+    if (hs[0] !== 1) why.push(`the first heading is H${hs[0]}, wanted H1`);
+    const jump = hs.findIndex((l, i) => i && l > hs[i - 1] + 1); if (jump > 0) why.push(`headings skip from H${hs[jump - 1]} to H${hs[jump]}`);
     if (!/<meta[^>]+name=["']description["'][^>]+content=["'][^"']{20,}/i.test(r.html)) why.push('no description for search and sharing');
     for (const [re, what] of BAD) { const m = re.exec(r.text); if (m) why.push(`${what}: "...${r.text.slice(Math.max(0, m.index - 40), m.index + 30).trim()}..."`); }
     const body = r.html.replace(/<script\b[\s\S]*?<\/script>/gi, ' ');
