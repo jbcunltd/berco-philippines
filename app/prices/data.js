@@ -11,9 +11,9 @@
 // 3. Never a client name, a location, a cost, a margin or a supplier model code.
 //
 // Rooms are rounded UP to the next 10,000 and pull-outs to the next 5,000, at
-// December 2026 prices. Recompute together with collections/prices.js.
+// December 2026 prices. Recompute together with lib/settings.js.
 
-import { rangeText } from './range'
+import { rangeText } from './range.js'
 
 const C = '/img/collections/'
 const K = `${C}kitchens/`
@@ -558,5 +558,7 @@ export const SECTIONS = [
   },
 ]
 
-// Flat list for the product grid and the product pages.
-export const PRODUCTS = SECTIONS.flatMap((s) => s.items.filter((it) => !it.waiting).map((it) => ({ ...it, price: rangeText(it.price), specs: it.specs.map(([k, v]) => [k, rangeText(v)]), cat: s.id, catName: s.name, note: s.note })))
+// Flat list of what is on the site. `price` here is still the one stored figure, so nothing
+// may show it. Pages show products(lowEnd), where every price is a range.
+export const ITEMS = SECTIONS.flatMap((s) => s.items.filter((it) => !it.waiting).map((it) => ({ ...it, cat: s.id, catName: s.name, note: s.note })))
+export const products = (lowEnd) => ITEMS.map((it) => ({ ...it, price: rangeText(it.price, lowEnd), specs: it.specs.map(([k, v]) => [k, rangeText(v, lowEnd)]) }))

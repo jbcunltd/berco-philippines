@@ -1,6 +1,6 @@
-import { PRICE_LIST } from './list'
-import { PRODUCTS } from './data'
-import { low } from './range'
+import { PRICE_LIST } from './list.js'
+import { ITEMS } from './data.js'
+import { low } from './range.js'
 
 // The price list shows one line per TYPE of cabinet, lowest to highest (Jumbo,
 // 2026-12-13: "group all small kitchens and range them from lowest to highest.
@@ -84,7 +84,7 @@ const NOTES = {
   'Whole Home, 3 Floors': 'Kitchen, pantry, living areas, office, bedrooms and bathrooms',
 }
 
-export const PRICE_GROUPS = PRICE_LIST.map((g) => {
+export const priceGroups = (lowEnd) => PRICE_LIST.map((g) => {
   const lines = new Map(GROUPS[g.id].map(([name]) => [name, { name, note: NOTES[name], prices: [], designs: new Set() }]))
   for (const [price, name, inc, design] of g.items) {
     const text = `${name} | ${design || ''} ${g.id === 'list-dirty-kitchens' ? inc : ''}`
@@ -97,10 +97,10 @@ export const PRICE_GROUPS = PRICE_LIST.map((g) => {
   const rows = [...lines.values()].filter((l) => l.prices.length).map((l) => {
     const designs = [...l.designs]
     // One design opens its page. Several open the products above, on that category.
-    const cat = designs.length > 1 && PRODUCTS.find((p) => p.slug === designs[designs.length - 1]).cat
+    const cat = designs.length > 1 && ITEMS.find((p) => p.slug === designs[designs.length - 1]).cat
     return {
       name: l.name, note: l.note, count: l.prices.length,
-      min: low(Math.min(...l.prices)), max: Math.max(...l.prices),
+      min: low(Math.min(...l.prices), lowEnd), max: Math.max(...l.prices),
       href: designs.length === 1 ? `/prices/${designs[0]}` : cat ? `#${cat}` : null,
       link: designs.length === 1 ? 'View design' : 'View designs',
     }

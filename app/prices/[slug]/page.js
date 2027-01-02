@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
-import { PRODUCTS } from '../data'
-import { PRICED_ON } from '../../collections/prices'
+import { ITEMS, products } from '../data'
+import { getSettings } from '../../../lib/settings'
 import Pic from '../../components/Pic'
 import SiteFooter from '../../components/SiteFooter'
 import PricesNav from '../PricesNav'
@@ -16,11 +16,12 @@ const size = (it, src) => (it.w ? [it.w, it.h]
   : src.includes('outdoor-kitchen-island') ? [1480, 833]
   : src.startsWith('/img/prices/') || /charcoal-taupe-l-shaped-kitchen-v[34]/.test(src) ? [1200, 675] : [1600, 900])
 
-export const dynamicParams = false
-export function generateStaticParams() { return PRODUCTS.map((p) => ({ slug: p.slug })) }
+// Not `dynamicParams = false`: with it, `next start` on Next 14 answers 404 for every product
+// after a price is saved, until the next build (seen 2 Jan 2027). A slug we do not have still gives a 404, from notFound().
+export function generateStaticParams() { return ITEMS.map((p) => ({ slug: p.slug })) }
 
-export function generateMetadata({ params }) {
-  const it = PRODUCTS.find((p) => p.slug === params.slug)
+export async function generateMetadata({ params }) {
+  const it = products((await getSettings()).low_end).find((p) => p.slug === params.slug)
   if (!it) return {}
   const title = `${it.name} Price Philippines | Berco`
   const description = `${it.name}: ${it.price}. ${it.desc} ${it.cat === 'pull-outs' ? 'Add-on for Berco kitchens.' : 'Installation included.'}`
@@ -32,20 +33,22 @@ export function generateMetadata({ params }) {
   }
 }
 
-export default function Product({ params }) {
-  const it = PRODUCTS.find((p) => p.slug === params.slug)
+export default async function Product({ params }) {
+  const settings = await getSettings()
+  const all = products(settings.low_end)
+  const it = all.find((p) => p.slug === params.slug)
   if (!it) notFound()
   const addon = it.cat === 'pull-outs'
   // The next four in the same category, going back to the first at the end
-  const same = PRODUCTS.filter((p) => p.cat === it.cat)
+  const same = all.filter((p) => p.cat === it.cat)
   const at = same.findIndex((p) => p.id === it.id)
-  const more = [...same.slice(at + 1), ...same.slice(0, at), ...PRODUCTS.filter((p) => p.cat !== it.cat)].slice(0, 4)
+  const more = [...same.slice(at + 1), ...same.slice(0, at), ...all.filter((p) => p.cat !== it.cat)].slice(0, 4)
   // Whole homes also show every room as its own card, with its own price
-  const rooms = (it.rooms || []).map((s) => PRODUCTS.find((p) => p.slug === s))
+  const rooms = (it.rooms || []).map((s) => all.find((p) => p.slug === s))
   const [w, h] = size(it, it.gallery[0])
   const specs = [...it.specs, ...(addon ? [] : [['Size', 'Made to fit your space']])]
   const info = [
-    ['Price', `This is a sample price range as of ${PRICED_ON}. Your final price depends on the size, design and materials. We will send you a quotation after we measure your space. Quotations are valid for 30 days. We can work around your budget.`],
+    ['Price', `This is a sample price range as of ${settings.priced_on}. Your final price depends on the size, design and materials. We will send you a quotation after we measure your space. Quotations are valid for 30 days.${settings.budget_line && ` ${settings.budget_line}`}`],
     ['Delivery & Installation', `${addon ? 'We install the organizer together with your Berco kitchen. ' : 'Installation is included in the price. '}Completion takes 45 to 90 days, depending on the project, after you approve the design and pay the down payment. This includes production, shipping, customs and installation. Remote areas may have an additional delivery fee, which we will include in your quotation.`],
     ['Payment Terms', '60% down payment, 30% before delivery and 10% after installation.'],
     ['Warranty', 'Warranty terms are written in your quotation. Hardware is covered by the manufacturer warranty.'],

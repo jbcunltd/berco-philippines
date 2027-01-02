@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import Pic from '../../../components/Pic'
 import SiteFooter from '../../../components/SiteFooter'
 import PriceGuide from '../../../components/PriceGuide'
+import { getSettings } from '../../../../lib/settings'
 
 const SITE = 'https://www.bercohome.com'
 
@@ -52,7 +53,7 @@ export function generateMetadata({ params }) {
   }
 }
 
-export default function Reference({ params }) {
+export default async function Reference({ params }) {
   const f = find(params.slug, params.ref)
   if (!f) notFound()
   const { c, im, i } = f
@@ -164,7 +165,7 @@ export default function Reference({ params }) {
 
         <div className="refbody reveal">
           <p className="refblurb">{im.blurb}</p>
-          <PriceGuide slug={params.slug} compact />
+          <PriceGuide settings={await getSettings()} slug={params.slug} compact />
           <p className="refnote">{im.proposal
             ? 'This is a 3D design we made for a client, not a finished project. We will make a design based on your own space and measurements.'
             : 'This is a sample design, not a finished project. We can change the size, color and layout for your space.'}</p>

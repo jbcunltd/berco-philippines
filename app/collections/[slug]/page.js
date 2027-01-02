@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import Pic from '../../components/Pic'
 import SiteFooter from '../../components/SiteFooter'
 import PriceGuide from '../../components/PriceGuide'
+import { getSettings } from '../../../lib/settings'
 
 const SITE = 'https://www.bercohome.com'
 const base = (slug) => `${SITE}/img/collections/${slug}`
@@ -27,7 +28,7 @@ export function generateMetadata({ params }) {
   }
 }
 
-export default function Collection({ params }) {
+export default async function Collection({ params }) {
   const c = CATS[params.slug]
   if (!c) notFound()
   const img = (s) => `/img/collections/${params.slug}/${s}`
@@ -134,7 +135,7 @@ export default function Collection({ params }) {
         <p className="refnote">All images are sample designs, not finished projects. We can change the size, color and layout for your space.</p>
       </div></section>
 
-      <PriceGuide slug={params.slug} />
+      <PriceGuide settings={await getSettings()} slug={params.slug} />
 
       {c.types && (
         <section className="band"><div className="shell">

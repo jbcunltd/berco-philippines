@@ -1,5 +1,5 @@
-import { SECTIONS, PRODUCTS } from './data'
-import { PRICED_ON } from '../collections/prices'
+import { SECTIONS, products } from './data'
+import { getSettings } from '../../lib/settings'
 import ShopGrid from './ShopGrid'
 import PriceList from './PriceList'
 import PricesNav from './PricesNav'
@@ -42,11 +42,12 @@ const FAQ = [
 
 const CATS = SECTIONS.filter((s) => s.items.some((it) => !it.waiting)).map((s) => ({ id: s.id, name: s.name }))
 // Featured order takes one product from each category in turn, so "All" starts with a mix.
-const CARDS = SECTIONS.flatMap((s) => PRODUCTS.filter((p) => p.cat === s.id).map((p, n) => ({ n, p })))
+const cards = (all) => SECTIONS.flatMap((s) => all.filter((p) => p.cat === s.id).map((p, n) => ({ n, p })))
   .sort((a, b) => a.n - b.n)
   .map(({ p: { id, slug, name, price, cat, catName } }) => ({ id, slug, name, price, cat, catName }))
 
-export default function Prices() {
+export default async function Prices() {
+  const settings = await getSettings()
   return (
     <>
       <PricesNav />
@@ -55,18 +56,18 @@ export default function Prices() {
       <main id="main">
 
       <section className="band shop"><div className="shell">
-        <div className="masthead"><span><a href="/" className="crumb">Home</a> · Project Price Ranges</span><span>{PRICED_ON}</span></div>
+        <div className="masthead"><span><a href="/" className="crumb">Home</a> · Project Price Ranges</span><span>{settings.priced_on}</span></div>
         <h1>Project Price Ranges</h1>
-        <p className="lead">Custom kitchens, closets, TV consoles, vanities and cabinets, made to your size. Installation is included. We can work around your budget.</p>
+        <p className="lead">{['Custom kitchens, closets, TV consoles, vanities and cabinets, made to your size. Installation is included.', settings.budget_line].filter(Boolean).join(' ')}</p>
         <p className="plist-jump"><a href="#price-list">View full price list</a></p>
         <h2 className="shop-h2">Browse by Product</h2>
-        <ShopGrid items={CARDS} cats={CATS} />
+        <ShopGrid items={cards(products(settings.low_end))} cats={CATS} />
       </div></section>
 
       <section className="band" id="price-list"><div className="shell">
         <div className="sh"><h2>Full Price List</h2></div>
-        <p className="lead-txt">Based on our actual quotations, with prices updated in {PRICED_ON}. Installation is included. Quotations are valid for 30 days. Tap a category to see the lowest and highest price for each type of cabinet, and tap View design to see the cabinets. Your price depends on your room size, design and materials.</p>
-        <PriceList />
+        <p className="lead-txt">Based on our actual quotations, with prices updated in {settings.priced_on}. Installation is included. Quotations are valid for 30 days. Tap a category to see the lowest and highest price for each type of cabinet, and tap View design to see the cabinets. Your price depends on your room size, design and materials.</p>
+        <PriceList settings={settings} />
       </div></section>
 
       <section className="band"><div className="shell">

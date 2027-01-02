@@ -1,9 +1,9 @@
-import { PRICES, PRICED_ON } from '../collections/prices'
+import { pricesFor } from '../collections/prices'
 
 // Two sizes of one price guide: the full section on a collection page, and the
 // compact block beside a single design. Collections without a range show nothing.
-export default function PriceGuide({ slug, compact }) {
-  const rows = PRICES[slug]
+export default function PriceGuide({ slug, compact, settings }) {
+  const rows = pricesFor(slug, settings)
   if (!rows) return null
   // Beside a single design there is no section title above it, so the card's own
   // name is the H2. Under "How much does it cost?" it is an H3.
@@ -21,7 +21,7 @@ export default function PriceGuide({ slug, compact }) {
       </div>
       <p className="pricenote">
         {compact ? 'Price range for similar projects. ' : ''}
-        Installation included. Final price depends on the size, design and materials. We can work around your budget. Demolition and renovation are not included. Prices as of {PRICED_ON}. <a href="/prices">See all prices</a>
+        {`Installation included. Final price depends on the size, design and materials. ${settings.budget_line && `${settings.budget_line} `}Demolition and renovation are not included. Prices as of `}{settings.priced_on}. <a href="/prices">See all prices</a>
       </p>
     </>
   )
