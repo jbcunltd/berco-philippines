@@ -85,16 +85,20 @@
   .pg{background:linear-gradient(158deg,#F9F1E4,#E4D2B2)}
   /* NAV / masthead */
   nav{position:sticky; top:0; z-index:30; background:color-mix(in srgb,var(--ground) 90%,transparent); backdrop-filter:blur(9px); border-bottom:1px solid var(--hair)}
-  .navin{display:flex; align-items:center; justify-content:space-between; height:66px}
+  /* One line, always (2 Jan 2027). With Gontserrat the seven links and the button needed
+     1,155px in a 1,136px row: the links wrapped to two lines, touched the logo and the
+     button stood taller than its neighbours. Measured at 1245px and 2000px: 32px clear each side. */
+  .navin{display:flex; align-items:center; justify-content:space-between; gap:28px; height:66px}
+  .navin .logo{flex-shrink:0}
   /* Logo files are sized for a 3x screen at their display size (100x24 and 212x71) and
      served as lossless WebP with a PNG fallback. The originals are 700px and 1400px wide
      and cost 36 KB + 105 KB on every page load for two small marks. Same master artwork,
      resized once - not redrawn. website-speed-protocol.md, 2026-09-17. */
   .logo{background-image:url('/berco-wordmark-300.png'); background-image:image-set(url('/berco-wordmark-300.webp') type('image/webp'), url('/berco-wordmark-300.png') type('image/png')); background-repeat:no-repeat; background-position:left center; background-size:contain; width:100px; height:44px; text-indent:-9999px; overflow:hidden; display:block}
-  .navlinks{display:flex; gap:24px}
-  .navlinks a{font-size:12px; letter-spacing:.08em; text-transform:uppercase; text-decoration:none; color:var(--ink-soft)}
+  .navlinks{display:flex; gap:18px}
+  .navlinks a{font-size:11.5px; letter-spacing:.06em; white-space:nowrap; text-transform:uppercase; text-decoration:none; color:var(--ink-soft)}
   .navlinks a:hover{color:var(--ink)}
-  .navcta{font-size:11px; letter-spacing:.09em; text-transform:uppercase; font-weight:600; padding:11px 16px; border:1px solid var(--ink); border-radius:2px; text-decoration:none}
+  .navcta{font-size:11px; letter-spacing:.09em; text-transform:uppercase; font-weight:600; padding:11px 14px; white-space:nowrap; flex-shrink:0; border:1px solid var(--ink); border-radius:2px; text-decoration:none}
   .navcta:hover{background:var(--ink); color:var(--ground)}
   /* mobile menu (hamburger) */
   .navtoggle{display:none; background:none; border:0; cursor:pointer; width:44px; height:44px; padding:0; position:relative; margin-left:2px}
